@@ -182,10 +182,9 @@ Todos os endpoints, exceto login e cadastro, exigem o token JWT. Coluna **Papel*
 
 **Planejamentos (T11), contrato:**
 
-- `POST /alunos/{id}/planejamentos` recebe `{ "nome", "principal"?, "semestres": [ { "disciplinas": [ids] }, … ] }`. A posição em `semestres` é o semestre simulado (0 → 1º). Usa o fluxo atual do aluno, e `semestreInicial` é o semestre letivo atual. O primeiro planejamento do aluno já nasce principal.
+- `POST /alunos/{id}/planejamentos` recebe `{ "nome", "principal"?, "semestres": [ { "disciplinas": [ids] }, … ] }`. A posição em `semestres` é o semestre simulado (0 → 1º). Usa o fluxo atual do aluno, e `semestreInicial` é o semestre letivo atual.
 - `PUT /planejamentos/{id}` é parcial: `nome`, `principal` e `semestres` ausentes ficam como estão. `principal: true` tira o principal do anterior.
-- `DELETE` de um planejamento principal passa o principal para o editado mais recentemente.
-- Seleção que não respeita a regra da seção 5 (pré-requisito pendente, já cursada ou cursando, externa ou repetida) → 409, com um detalhe por disciplina (`campo` = `semestres[i].disciplinas`). Disciplina de outro fluxo → 404. Nome repetido, sem diferenciar maiúsculas → 409.
+- Seleção que não respeita a regra da seção 5 (pré-requisito pendente, já cursada ou cursando, externa ou repetida) → 409, com um detalhe por disciplina (`campo` = `semestres[i].disciplinas`). Disciplina de outro fluxo → 404. Nome repetido → 409.
 - Se as marcações mudam depois de salvar, o planejamento continua salvo: `GET` devolve `valido: false` e a lista `problemas`, e a seleção afetada não conta para desbloqueio nem créditos.
 - `totais` (lista, detalhe e fluxograma): créditos concluídos, cursando, planejados e pendentes em relação ao total exigido. Optativos acima do exigido não contam no total.
 - `GET /planejamentos/{id}/fluxograma` devolve o fluxo com os estados reais e, por semestre simulado, `disponiveis`, `selecionadas` e `liberadas` (ids), além de `disponiveisAoFinal` e `obrigatoriasPendentes`. O front da simulação (T12) recalcula os desbloqueios na hora com os pré-requisitos do fluxo, e o back confere de novo ao salvar.

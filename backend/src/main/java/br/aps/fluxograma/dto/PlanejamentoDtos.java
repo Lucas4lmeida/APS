@@ -27,7 +27,7 @@ public final class PlanejamentoDtos {
 	public record CriarPlanejamentoRequest(
 			@NotBlank(message = "Informe o nome do planejamento")
 			@Size(max = 100, message = "O nome tem no máximo 100 caracteres") String nome,
-			@Schema(description = "Marcar como principal. O primeiro planejamento do aluno já nasce principal")
+			@Schema(description = "Marcar como principal (o anterior deixa de ser)")
 			Boolean principal,
 			@NotNull(message = "Informe os semestres simulados")
 			@Size(max = 30, message = "No máximo 30 semestres simulados")

@@ -1,7 +1,6 @@
 package br.aps.fluxograma.repository;
 
 import java.util.List;
-import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -21,16 +20,12 @@ public interface PlanejamentoRepository extends JpaRepository<Planejamento, Long
 
 	@Query("""
 			select count(p) > 0 from Planejamento p
-			where p.aluno.id = :alunoId and lower(p.nome) = lower(:nome) and p.id <> :excetoId
+			where p.aluno.id = :alunoId and p.nome = :nome and p.id <> :excetoId
 			""")
 	boolean existeNome(Long alunoId, String nome, Long excetoId);
-
-	boolean existsByAlunoIdAndPrincipalTrue(Long alunoId);
 
 	/** Tira o principal dos outros planejamentos do aluno, antes de marcar um novo. */
 	@Modifying(flushAutomatically = true)
 	@Query("update Planejamento p set p.principal = false where p.aluno.id = :alunoId and p.principal = true and p.id <> :excetoId")
 	int desmarcarPrincipal(Long alunoId, Long excetoId);
-
-	Optional<Planejamento> findFirstByAlunoIdOrderByAtualizadoEmDescIdDesc(Long alunoId);
 }

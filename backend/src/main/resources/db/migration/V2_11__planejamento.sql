@@ -13,12 +13,10 @@ CREATE TABLE planejamento (
     principal        BOOLEAN      NOT NULL DEFAULT FALSE,
     criado_em        TIMESTAMPTZ  NOT NULL,
     atualizado_em    TIMESTAMPTZ  NOT NULL,
+    CONSTRAINT uk_planejamento_aluno_nome UNIQUE (aluno_id, nome),
     CONSTRAINT ck_planejamento_nome CHECK (btrim(nome) <> ''),
     CONSTRAINT ck_planejamento_semestre_inicial CHECK (semestre_inicial ~ '^[0-9]{4}\.[12]$')
 );
-
--- Nome único por aluno, sem diferenciar maiúsculas e minúsculas
-CREATE UNIQUE INDEX uk_planejamento_aluno_nome ON planejamento (aluno_id, lower(nome));
 
 -- No máximo um planejamento principal por aluno
 CREATE UNIQUE INDEX uk_planejamento_principal ON planejamento (aluno_id) WHERE principal;

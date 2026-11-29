@@ -81,10 +81,7 @@ public class PlanejamentoService {
 		}).toList();
 	}
 
-	/**
-	 * Salva um planejamento no fluxo atual do aluno. O 1º semestre simulado é o semestre
-	 * letivo atual; o primeiro planejamento do aluno já nasce principal.
-	 */
+	/** Salva um planejamento no fluxo atual do aluno. O 1º semestre simulado é o semestre letivo atual. */
 	@Transactional
 	public PlanejamentoDetalhe criar(Long alunoId, CriarPlanejamentoRequest requisicao) {
 		Aluno aluno = aluno(alunoId);
@@ -100,7 +97,7 @@ public class PlanejamentoService {
 		String semestreInicial = fluxoService.semestreLetivoAtual(fluxo.getCurso().getId()).toString();
 		Planejamento planejamento = new Planejamento(aluno, fluxo, nome, semestreInicial, agora());
 		planejamento.substituirDisciplinas(selecao);
-		if (Boolean.TRUE.equals(requisicao.principal()) || !planejamentoRepository.existsByAlunoIdAndPrincipalTrue(alunoId)) {
+		if (Boolean.TRUE.equals(requisicao.principal())) {
 			planejamentoRepository.desmarcarPrincipal(alunoId, NENHUM);
 			planejamento.setPrincipal(true);
 		}
@@ -139,18 +136,9 @@ public class PlanejamentoService {
 		return detalhe(planejamento, contexto);
 	}
 
-	/** Remove o planejamento. Se era o principal, o editado mais recentemente assume o lugar. */
 	@Transactional
 	public void remover(Long id, UsuarioAutenticado usuario) {
-		Planejamento planejamento = doAluno(id, usuario);
-		Long alunoId = planejamento.getAluno().getId();
-		boolean eraPrincipal = planejamento.isPrincipal();
-		planejamentoRepository.delete(planejamento);
-		planejamentoRepository.flush();
-		if (eraPrincipal) {
-			planejamentoRepository.findFirstByAlunoIdOrderByAtualizadoEmDescIdDesc(alunoId)
-				.ifPresent(outro -> outro.setPrincipal(true));
-		}
+		planejamentoRepository.delete(doAluno(id, usuario));
 	}
 
 	@Transactional(readOnly = true)

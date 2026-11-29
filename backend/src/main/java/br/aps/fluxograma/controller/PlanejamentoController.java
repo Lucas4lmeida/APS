@@ -69,7 +69,7 @@ public class PlanejamentoController {
 
 	@DeleteMapping("/planejamentos/{id}")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
-	@Operation(summary = "Remover (se era o principal, o editado mais recentemente vira principal)")
+	@Operation(summary = "Remover o planejamento")
 	public void remover(@PathVariable Long id, @AuthenticationPrincipal Jwt jwt) {
 		planejamentoService.remover(id, UsuarioAutenticado.de(jwt));
 	}

@@ -67,10 +67,10 @@ class ApiPlanejamentoIntegracaoTest {
 		// CC128 exige CC122, selecionada no semestre anterior; CL179 é optativa (12 créditos)
 		String corpoA = semestres(ids, List.of(List.of("CC122", "CC125", "CL179"), List.of("CC128")));
 		ResultActions criado = autenticado(json(post("/alunos/" + aluno.id() + "/planejamentos"),
-				"{\"nome\": \"  Plano A \", " + corpoA + "}"), aluno)
+				"{\"nome\": \"  Plano A \", \"principal\": true, " + corpoA + "}"), aluno)
 			.andExpect(status().isCreated())
 			.andExpect(jsonPath("$.planejamento.nome").value("Plano A"))
-			.andExpect(jsonPath("$.planejamento.principal").value(true)) // o primeiro nasce principal
+			.andExpect(jsonPath("$.planejamento.principal").value(true))
 			.andExpect(jsonPath("$.planejamento.quantidadeSemestres").value(2))
 			.andExpect(jsonPath("$.planejamento.quantidadeDisciplinas").value(4))
 			.andExpect(jsonPath("$.planejamento.valido").value(true))
@@ -106,8 +106,8 @@ class ApiPlanejamentoIntegracaoTest {
 			.andExpect(status().isConflict())
 			.andExpect(jsonPath("$.detalhes", hasSize(2)));
 
-		// Nome repetido (sem diferenciar maiúsculas), nome vazio e disciplina de fora do fluxo
-		autenticado(json(post("/alunos/" + aluno.id() + "/planejamentos"), "{\"nome\": \"plano a\", \"semestres\": []}"),
+		// Nome repetido, nome vazio e disciplina de fora do fluxo
+		autenticado(json(post("/alunos/" + aluno.id() + "/planejamentos"), "{\"nome\": \"Plano A\", \"semestres\": []}"),
 				aluno)
 			.andExpect(status().isConflict())
 			.andExpect(jsonPath("$.detalhes[0].campo").value("nome"));
@@ -156,7 +156,7 @@ class ApiPlanejamentoIntegracaoTest {
 		autenticado(json(put("/planejamentos/" + planoA), "{\"principal\": true}"), aluno).andExpect(status().isOk())
 			.andExpect(jsonPath("$.planejamento.principal").value(true));
 		autenticado(get("/planejamentos/" + planoB), aluno).andExpect(jsonPath("$.planejamento.principal").value(false));
-		autenticado(json(put("/planejamentos/" + planoB), "{\"nome\": \"PLANO RENOMEADO\"}"), aluno)
+		autenticado(json(put("/planejamentos/" + planoB), "{\"nome\": \"Plano Renomeado\"}"), aluno)
 			.andExpect(status().isConflict());
 
 		// Trocar a seleção
@@ -177,12 +177,11 @@ class ApiPlanejamentoIntegracaoTest {
 			.andExpect(jsonPath("$.problemas[0].preRequisitosPendentes[0]").value("CC117"));
 		marcar(aluno, ids.get("CC117"), "CURSADA");
 
-		// Remover o principal: o editado mais recentemente assume
+		// Remover
 		autenticado(delete("/planejamentos/" + planoA), aluno).andExpect(status().isNoContent());
 		autenticado(get("/planejamentos/" + planoA), aluno).andExpect(status().isNotFound());
 		autenticado(get("/alunos/" + aluno.id() + "/planejamentos"), aluno).andExpect(jsonPath("$", hasSize(1)))
-			.andExpect(jsonPath("$[0].nome").value("Plano B"))
-			.andExpect(jsonPath("$[0].principal").value(true));
+			.andExpect(jsonPath("$[0].nome").value("Plano B"));
 	}
 
 	@Test
