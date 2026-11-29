@@ -1,14 +1,5 @@
+import { DESTINOS, hrefDe, type Destino } from '../navegacao'
 import type { Usuario } from '../tipos'
-
-// Navegação única do aluno (docs/prototipo-figma.md, item D10). Só a Matriz faz parte do MVP.
-const DESTINOS = [
-  'Matriz',
-  'Simulação',
-  'Matrícula do período',
-  'Troca de fluxo',
-  'Meus planejamentos',
-  'Previsão de formatura',
-]
 
 export function Marca() {
   return (
@@ -34,10 +25,12 @@ export function Topo({
   usuario,
   aoSair,
   mostrarNavegacao,
+  destino,
 }: {
   usuario: Usuario
   aoSair: () => void
   mostrarNavegacao: boolean
+  destino?: Destino
 }) {
   const iniciais = usuario.nome
     .split(' ')
@@ -51,17 +44,16 @@ export function Topo({
       <Marca />
       {mostrarNavegacao && (
         <nav className="destinos" aria-label="Navegação do aluno">
-          {DESTINOS.map((destino, i) =>
-            i === 0 ? (
-              <span key={destino} className="destino ativo" aria-current="page">
-                {destino}
-              </span>
-            ) : (
-              <span key={destino} className="destino desativado" title="Em breve: fora do MVP">
-                {destino}
-              </span>
-            ),
-          )}
+          {DESTINOS.map((d) => (
+            <a
+              key={d.id}
+              href={hrefDe(d.id)}
+              className={d.id === destino ? 'destino ativo' : 'destino'}
+              aria-current={d.id === destino ? 'page' : undefined}
+            >
+              {d.nome}
+            </a>
+          ))}
         </nav>
       )}
       <div className="perfil">

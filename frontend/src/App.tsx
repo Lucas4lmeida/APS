@@ -5,10 +5,13 @@ import { Acesso } from './telas/Acesso'
 import { SelecionarFluxo } from './telas/SelecionarFluxo'
 import { Matriz } from './telas/Matriz'
 import { Topo } from './componentes/Topo'
+import { EmConstrucao } from './telas/EmConstrucao'
+import { useDestino } from './navegacao'
 
 export function App() {
   const [sessao, setSessao] = useState<Sessao | null>(() => lerSessao())
   const [trocandoFluxo, setTrocandoFluxo] = useState(false)
+  const destino = useDestino()
 
   const atualizarSessao = useCallback((nova: Sessao | null) => {
     salvarSessao(nova)
@@ -52,10 +55,25 @@ export function App() {
     )
   }
 
+  // Telas do aluno: cada task troca o <EmConstrucao> do seu destino pelo próprio componente.
+  let tela
+  switch (destino) {
+    case 'matriz':
+      tela = <Matriz alunoId={usuario.id} aoAlterarFluxo={() => setTrocandoFluxo(true)} />
+      break
+    case 'simulacao': // T12
+    case 'matricula': // T19
+    case 'troca-de-fluxo': // T16
+    case 'planejamentos': // T13
+    case 'previsao': // T14
+      tela = <EmConstrucao destino={destino} />
+      break
+  }
+
   return (
     <>
-      <Topo usuario={usuario} aoSair={sair} mostrarNavegacao />
-      <Matriz alunoId={usuario.id} aoAlterarFluxo={() => setTrocandoFluxo(true)} />
+      <Topo usuario={usuario} aoSair={sair} mostrarNavegacao destino={destino} />
+      {tela}
     </>
   )
 }
