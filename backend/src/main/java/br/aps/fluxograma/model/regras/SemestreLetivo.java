@@ -32,6 +32,12 @@ public record SemestreLetivo(int ano, int periodo) implements Comparable<Semestr
 		return new SemestreLetivo(data.getYear(), data.getMonthValue() <= 6 ? 1 : 2);
 	}
 
+	/** O semestre letivo {@code semestres} à frente (ex.: 2026.2 + 1 = 2027.1). */
+	public SemestreLetivo somar(int semestres) {
+		int indice = ano * 2 + (periodo - 1) + semestres;
+		return new SemestreLetivo(Math.floorDiv(indice, 2), Math.floorMod(indice, 2) + 1);
+	}
+
 	@Override
 	public int compareTo(SemestreLetivo outro) {
 		return Integer.compare(ano * 10 + periodo, outro.ano * 10 + outro.periodo);

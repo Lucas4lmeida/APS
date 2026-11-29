@@ -1,0 +1,337 @@
+package br.aps.fluxograma.service;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import br.aps.fluxograma.dto.FluxoDtos.FluxoDetalhe;
+import br.aps.fluxograma.dto.PlanejamentoDtos.AtualizarPlanejamentoRequest;
+import br.aps.fluxograma.dto.PlanejamentoDtos.CriarPlanejamentoRequest;
+import br.aps.fluxograma.dto.PlanejamentoDtos.DisciplinaPlanejada;
+import br.aps.fluxograma.dto.PlanejamentoDtos.PlanejamentoDetalhe;
+import br.aps.fluxograma.dto.PlanejamentoDtos.PlanejamentoFluxograma;
+import br.aps.fluxograma.dto.PlanejamentoDtos.PlanejamentoResumo;
+import br.aps.fluxograma.dto.PlanejamentoDtos.ProblemaPlanejamento;
+import br.aps.fluxograma.dto.PlanejamentoDtos.SemestrePlanejado;
+import br.aps.fluxograma.dto.PlanejamentoDtos.SemestreRequest;
+import br.aps.fluxograma.dto.PlanejamentoDtos.SemestreSimulado;
+import br.aps.fluxograma.erro.ApiException;
+import br.aps.fluxograma.erro.DetalheErro;
+import br.aps.fluxograma.model.Aluno;
+import br.aps.fluxograma.model.Cursa;
+import br.aps.fluxograma.model.Disciplina;
+import br.aps.fluxograma.model.Fluxo;
+import br.aps.fluxograma.model.Planejamento;
+import br.aps.fluxograma.model.Situacao;
+import br.aps.fluxograma.model.regras.CalculoEstados;
+import br.aps.fluxograma.model.regras.SemestreLetivo;
+import br.aps.fluxograma.model.regras.SimulacaoPlanejamento;
+import br.aps.fluxograma.model.regras.SimulacaoPlanejamento.Problema;
+import br.aps.fluxograma.model.regras.SimulacaoPlanejamento.Resultado;
+import br.aps.fluxograma.repository.AlunoRepository;
+import br.aps.fluxograma.repository.CursaRepository;
+import br.aps.fluxograma.repository.PlanejamentoRepository;
+import br.aps.fluxograma.security.UsuarioAutenticado;
+
+/** Planejamentos do aluno e o fluxograma simulado semestre a semestre (HU10, HU11, HU15). */
+@Service
+public class PlanejamentoService {
+
+	/** Id que nenhum planejamento tem, para consultas "exceto este" quando ainda não há id. */
+	private static final Long NENHUM = -1L;
+
+	private final PlanejamentoRepository planejamentoRepository;
+
+	private final AlunoRepository alunoRepository;
+
+	private final CursaRepository cursaRepository;
+
+	private final FluxoService fluxoService;
+
+	private final MapeadorFluxo mapeador;
+
+	private final Clock relogio;
+
+	public PlanejamentoService(PlanejamentoRepository planejamentoRepository, AlunoRepository alunoRepository,
+			CursaRepository cursaRepository, FluxoService fluxoService, MapeadorFluxo mapeador, Clock relogio) {
+		this.planejamentoRepository = planejamentoRepository;
+		this.alunoRepository = alunoRepository;
+		this.cursaRepository = cursaRepository;
+		this.fluxoService = fluxoService;
+		this.mapeador = mapeador;
+		this.relogio = relogio;
+	}
+
+	@Transactional(readOnly = true)
+	public List<PlanejamentoResumo> listar(Long alunoId) {
+		aluno(alunoId);
+		Map<Long, Contexto> porFluxo = new HashMap<>();
+		return planejamentoRepository.findDoAluno(alunoId).stream().map(p -> {
+			Contexto contexto = porFluxo.computeIfAbsent(p.getFluxo().getId(), f -> contexto(alunoId, f));
+			return resumo(p, contexto.simular(p));
+		}).toList();
+	}
+
+	/**
+	 * Salva um planejamento no fluxo atual do aluno. O 1º semestre simulado é o semestre
+	 * letivo atual; o primeiro planejamento do aluno já nasce principal.
+	 */
+	@Transactional
+	public PlanejamentoDetalhe criar(Long alunoId, CriarPlanejamentoRequest requisicao) {
+		Aluno aluno = aluno(alunoId);
+		Fluxo fluxo = aluno.getFluxo();
+		if (fluxo == null) {
+			throw ApiException.conflito("Selecione o seu fluxo antes de montar um planejamento");
+		}
+		String nome = nome(requisicao.nome());
+		exigirNomeLivre(alunoId, nome, NENHUM);
+		Contexto contexto = contexto(alunoId, fluxo.getId());
+		Map<Long, Integer> selecao = validar(contexto, requisicao.semestres());
+
+		String semestreInicial = fluxoService.semestreLetivoAtual(fluxo.getCurso().getId()).toString();
+		Planejamento planejamento = new Planejamento(aluno, fluxo, nome, semestreInicial, agora());
+		planejamento.substituirDisciplinas(selecao);
+		if (Boolean.TRUE.equals(requisicao.principal()) || !planejamentoRepository.existsByAlunoIdAndPrincipalTrue(alunoId)) {
+			planejamentoRepository.desmarcarPrincipal(alunoId, NENHUM);
+			planejamento.setPrincipal(true);
+		}
+		planejamentoRepository.save(planejamento);
+		return detalhe(planejamento, contexto);
+	}
+
+	@Transactional(readOnly = true)
+	public PlanejamentoDetalhe abrir(Long id, UsuarioAutenticado usuario) {
+		Planejamento planejamento = doAluno(id, usuario);
+		return detalhe(planejamento, contexto(planejamento));
+	}
+
+	/** Alteração parcial: renomear, trocar a seleção e marcar ou desmarcar como principal. */
+	@Transactional
+	public PlanejamentoDetalhe atualizar(Long id, UsuarioAutenticado usuario, AtualizarPlanejamentoRequest requisicao) {
+		Planejamento planejamento = doAluno(id, usuario);
+		Long alunoId = planejamento.getAluno().getId();
+		if (requisicao.nome() != null) {
+			String nome = nome(requisicao.nome());
+			exigirNomeLivre(alunoId, nome, planejamento.getId());
+			planejamento.setNome(nome);
+		}
+		Contexto contexto = contexto(planejamento);
+		if (requisicao.semestres() != null) {
+			planejamento.substituirDisciplinas(validar(contexto, requisicao.semestres()));
+		}
+		if (Boolean.TRUE.equals(requisicao.principal()) && !planejamento.isPrincipal()) {
+			planejamentoRepository.desmarcarPrincipal(alunoId, planejamento.getId());
+			planejamento.setPrincipal(true);
+		}
+		else if (Boolean.FALSE.equals(requisicao.principal())) {
+			planejamento.setPrincipal(false);
+		}
+		planejamento.tocar(agora());
+		return detalhe(planejamento, contexto);
+	}
+
+	/** Remove o planejamento. Se era o principal, o editado mais recentemente assume o lugar. */
+	@Transactional
+	public void remover(Long id, UsuarioAutenticado usuario) {
+		Planejamento planejamento = doAluno(id, usuario);
+		Long alunoId = planejamento.getAluno().getId();
+		boolean eraPrincipal = planejamento.isPrincipal();
+		planejamentoRepository.delete(planejamento);
+		planejamentoRepository.flush();
+		if (eraPrincipal) {
+			planejamentoRepository.findFirstByAlunoIdOrderByAtualizadoEmDescIdDesc(alunoId)
+				.ifPresent(outro -> outro.setPrincipal(true));
+		}
+	}
+
+	@Transactional(readOnly = true)
+	public PlanejamentoFluxograma fluxograma(Long id, UsuarioAutenticado usuario) {
+		Planejamento planejamento = doAluno(id, usuario);
+		Contexto contexto = contexto(planejamento);
+		Resultado resultado = contexto.simular(planejamento);
+		SemestreLetivo inicial = SemestreLetivo.parse(planejamento.getSemestreInicial());
+
+		FluxoCarregado carregado = contexto.carregado();
+		FluxoDetalhe fluxo = mapeador.detalhe(carregado, fluxoService.rotuloDe(carregado.fluxo()),
+				CalculoEstados.calcular(carregado.nos(), contexto.marcacoes()));
+		List<SemestreSimulado> semestres = resultado.semestres()
+			.stream()
+			.map(s -> new SemestreSimulado(s.numero(), inicial.somar(s.numero() - 1).toString(), s.disponiveis(),
+					s.selecionadas(), s.liberadas(), s.creditos(), s.creditosOptativos()))
+			.toList();
+		return new PlanejamentoFluxograma(resumo(planejamento, resultado), fluxo, semestres,
+				resultado.disponiveisAoFinal(), resultado.obrigatoriasPendentes(), problemas(contexto, resultado));
+	}
+
+	private PlanejamentoDetalhe detalhe(Planejamento planejamento, Contexto contexto) {
+		Resultado resultado = contexto.simular(planejamento);
+		SemestreLetivo inicial = SemestreLetivo.parse(planejamento.getSemestreInicial());
+		Map<Long, Disciplina> porId = contexto.porId();
+		List<SemestrePlanejado> semestres = resultado.semestres()
+			.stream()
+			.map(s -> new SemestrePlanejado(s.numero(), inicial.somar(s.numero() - 1).toString(),
+					s.selecionadas().stream().map(porId::get).map(PlanejamentoService::planejada).toList(),
+					s.creditos(), s.creditosOptativos()))
+			.toList();
+		return new PlanejamentoDetalhe(resumo(planejamento, resultado), semestres, problemas(contexto, resultado));
+	}
+
+	private static PlanejamentoResumo resumo(Planejamento p, Resultado resultado) {
+		int quantidadeSemestres = resultado.semestres().size();
+		String conclusao = quantidadeSemestres == 0 ? null
+				: SemestreLetivo.parse(p.getSemestreInicial()).somar(quantidadeSemestres - 1).toString();
+		int quantidadeDisciplinas = resultado.semestres().stream().mapToInt(s -> s.selecionadas().size()).sum();
+		return new PlanejamentoResumo(p.getId(), p.getNome(), p.isPrincipal(), p.getFluxo().getId(),
+				p.getFluxo().getNome(), p.getSemestreInicial(), conclusao, quantidadeSemestres, quantidadeDisciplinas,
+				resultado.totais(), resultado.valido(), p.getCriadoEm(), p.getAtualizadoEm());
+	}
+
+	private static DisciplinaPlanejada planejada(Disciplina d) {
+		return new DisciplinaPlanejada(d.getId(), d.getCodigo(), d.getNome(), d.getCreditos(), d.getTipo(),
+				d.getSemestre());
+	}
+
+	/**
+	 * Confere a seleção enviada: disciplinas do fluxo do planejamento e regra de desbloqueio
+	 * (409 com um detalhe por disciplina). Devolve id → semestre simulado.
+	 */
+	private static Map<Long, Integer> validar(Contexto contexto, List<SemestreRequest> semestres) {
+		List<List<Long>> selecao = semestres.stream().map(SemestreRequest::disciplinas).toList();
+		List<Long> desconhecidas = selecao.stream()
+			.flatMap(List::stream)
+			.filter(id -> !contexto.porId().containsKey(id))
+			.distinct()
+			.toList();
+		if (!desconhecidas.isEmpty()) {
+			throw ApiException.naoEncontrado("Disciplina não encontrada no fluxo do planejamento: "
+					+ desconhecidas.stream().map(String::valueOf).collect(Collectors.joining(", ")));
+		}
+		Resultado resultado = contexto.simular(selecao);
+		if (!resultado.valido()) {
+			List<DetalheErro> detalhes = problemas(contexto, resultado).stream()
+				.map(p -> DetalheErro.campo("semestres[" + (p.semestre() - 1) + "].disciplinas", p.mensagem()))
+				.toList();
+			throw ApiException.conflito("Algumas disciplinas não podem entrar no semestre simulado escolhido",
+					detalhes);
+		}
+		Map<Long, Integer> porDisciplina = new HashMap<>();
+		for (int i = 0; i < selecao.size(); i++) {
+			for (Long id : selecao.get(i)) {
+				porDisciplina.put(id, i + 1);
+			}
+		}
+		return porDisciplina;
+	}
+
+	private static List<ProblemaPlanejamento> problemas(Contexto contexto, Resultado resultado) {
+		Map<Long, Disciplina> porId = contexto.porId();
+		List<ProblemaPlanejamento> problemas = new ArrayList<>();
+		for (Problema p : resultado.problemas()) {
+			Disciplina d = porId.get(p.disciplinaId());
+			String rotulo = d.getCodigo() + " — " + d.getNome();
+			List<String> pendentes = p.preRequisitosPendentes().stream().map(r -> porId.get(r).getCodigo()).toList();
+			String mensagem = switch (p.motivo()) {
+				case JA_CURSADA -> rotulo + " já está cursada";
+				case JA_CURSANDO -> rotulo
+						+ " está como cursando e já conta como concluída a partir do 1º semestre simulado";
+				case EXTERNA -> rotulo + " é um pré-requisito externo e não entra no planejamento";
+				case REPETIDA -> rotulo + " aparece em mais de um semestre simulado";
+				case PRE_REQUISITOS_PENDENTES -> rotulo + " no " + p.semestre()
+						+ "º semestre simulado: faltam os pré-requisitos " + String.join(", ", pendentes);
+			};
+			problemas.add(new ProblemaPlanejamento(p.semestre(), d.getId(), d.getCodigo(), p.motivo(), pendentes,
+					mensagem));
+		}
+		return problemas;
+	}
+
+	private Planejamento doAluno(Long id, UsuarioAutenticado usuario) {
+		Planejamento planejamento = planejamentoRepository.findById(id)
+			.orElseThrow(() -> ApiException.naoEncontrado("Planejamento não encontrado"));
+		if (!usuario.ehAluno() || !planejamento.getAluno().getId().equals(usuario.id())) {
+			throw ApiException.proibido("Acesso negado: o aluno só acessa os próprios planejamentos");
+		}
+		return planejamento;
+	}
+
+	private static String nome(String nome) {
+		String limpo = nome == null ? "" : nome.trim();
+		if (limpo.isEmpty()) {
+			throw new ApiException(HttpStatus.BAD_REQUEST, "Dados inválidos",
+					List.of(DetalheErro.campo("nome", "Informe o nome do planejamento")));
+		}
+		return limpo;
+	}
+
+	private void exigirNomeLivre(Long alunoId, String nome, Long excetoId) {
+		if (planejamentoRepository.existeNome(alunoId, nome, excetoId)) {
+			throw ApiException.conflito("Você já tem um planejamento chamado \"" + nome + "\"",
+					List.of(DetalheErro.campo("nome", "Escolha outro nome")));
+		}
+	}
+
+	private Aluno aluno(Long alunoId) {
+		return alunoRepository.findById(alunoId).orElseThrow(() -> ApiException.naoEncontrado("Aluno não encontrado"));
+	}
+
+	private Instant agora() {
+		return Instant.now(relogio);
+	}
+
+	private Contexto contexto(Planejamento planejamento) {
+		return contexto(planejamento.getAluno().getId(), planejamento.getFluxo().getId());
+	}
+
+	private Contexto contexto(Long alunoId, Long fluxoId) {
+		FluxoCarregado carregado = fluxoService.carregar(fluxoId);
+		Map<Long, Situacao> marcacoes = cursaRepository.findDoAlunoNoFluxo(alunoId, fluxoId)
+			.stream()
+			.collect(Collectors.toMap(Cursa::getDisciplinaId, Cursa::getSituacao));
+		return new Contexto(carregado, marcacoes);
+	}
+
+	/** Fluxo carregado e marcações do aluno nele: o necessário para simular. */
+	private record Contexto(FluxoCarregado carregado, Map<Long, Situacao> marcacoes) {
+
+		Map<Long, Disciplina> porId() {
+			return carregado.porId();
+		}
+
+		Resultado simular(List<List<Long>> selecao) {
+			Map<Long, Set<Long>> preRequisitos = carregado.preRequisitos();
+			List<SimulacaoPlanejamento.Item> itens = carregado.disciplinas()
+				.stream()
+				.map(d -> new SimulacaoPlanejamento.Item(d.getId(), d.getTipo(), d.getCreditos(),
+						preRequisitos.get(d.getId())))
+				.toList();
+			return SimulacaoPlanejamento.simular(itens, marcacoes, selecao,
+					carregado.fluxo().getCreditosOptativosExigidos());
+		}
+
+		/** A seleção salva, como lista por semestre simulado, na ordem do fluxo. */
+		Resultado simular(Planejamento planejamento) {
+			Map<Long, Integer> salvas = planejamento.getDisciplinas();
+			int quantidade = salvas.values().stream().mapToInt(Integer::intValue).max().orElse(0);
+			List<List<Long>> selecao = new ArrayList<>();
+			for (int i = 0; i < quantidade; i++) {
+				selecao.add(new ArrayList<>());
+			}
+			for (Disciplina d : carregado.disciplinas()) {
+				Integer semestre = salvas.get(d.getId());
+				if (semestre != null) {
+					selecao.get(semestre - 1).add(d.getId());
+				}
+			}
+			return simular(selecao);
+		}
+	}
+}

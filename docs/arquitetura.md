@@ -180,6 +180,16 @@ Todos os endpoints, exceto login e cadastro, exigem o token JWT. Coluna **Papel*
 | GET, POST | `/alunos/{id}/horarios-indisponiveis` | Al | HU17 | Listar e cadastrar |
 | PUT, DELETE | `/horarios-indisponiveis/{id}` | Al | HU17 | Editar ou remover |
 
+**Planejamentos (T11), contrato:**
+
+- `POST /alunos/{id}/planejamentos` recebe `{ "nome", "principal"?, "semestres": [ { "disciplinas": [ids] }, … ] }`. A posição em `semestres` é o semestre simulado (0 → 1º). Usa o fluxo atual do aluno, e `semestreInicial` é o semestre letivo atual. O primeiro planejamento do aluno já nasce principal.
+- `PUT /planejamentos/{id}` é parcial: `nome`, `principal` e `semestres` ausentes ficam como estão. `principal: true` tira o principal do anterior.
+- `DELETE` de um planejamento principal passa o principal para o editado mais recentemente.
+- Seleção que não respeita a regra da seção 5 (pré-requisito pendente, já cursada ou cursando, externa ou repetida) → 409, com um detalhe por disciplina (`campo` = `semestres[i].disciplinas`). Disciplina de outro fluxo → 404. Nome repetido, sem diferenciar maiúsculas → 409.
+- Se as marcações mudam depois de salvar, o planejamento continua salvo: `GET` devolve `valido: false` e a lista `problemas`, e a seleção afetada não conta para desbloqueio nem créditos.
+- `totais` (lista, detalhe e fluxograma): créditos concluídos, cursando, planejados e pendentes em relação ao total exigido. Optativos acima do exigido não contam no total.
+- `GET /planejamentos/{id}/fluxograma` devolve o fluxo com os estados reais e, por semestre simulado, `disponiveis`, `selecionadas` e `liberadas` (ids), além de `disponiveisAoFinal` e `obrigatoriasPendentes`. O front da simulação (T12) recalcula os desbloqueios na hora com os pré-requisitos do fluxo, e o back confere de novo ao salvar.
+
 ### 4.6 Contrato e erros
 
 Códigos: 200, 201, 204, 400 (requisição malformada), 401 (não autenticado), 403 (sem permissão ou recurso de outro usuário), 404, 409 (conflito: período sobreposto, equivalência repetida, publicação com avisos, remoção de disciplina marcada, confirmação com conflito de horário) e 422 (CSV ou oferta inválidos). Formato único de erro:
