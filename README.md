@@ -30,7 +30,7 @@ Protótipo: [Fluxograma Acadêmico no Figma](https://www.figma.com/design/9nVlzI
 
 ## Situação
 
-Especificação revisada e alinhada com o protótipo (novembro de 2026). Primeira entrega: o MVP da jornada do aluno, em `backend/` e `frontend/`, que roda sem Docker (veja [Como rodar](#como-rodar-mvp-sem-docker); escopo na [arquitetura](docs/arquitetura.md#7-entregas)). As telas que faltavam (D1 a D9, D11 e D12) já foram desenhadas; falta só unificar no Figma a navegação do aluno (D10), que o MVP já implementa. Detalhes em [Telas que faltam](docs/prototipo-figma.md#telas-que-faltam).
+Especificação revisada e alinhada com o protótipo (novembro de 2026). Primeira entrega: o MVP da jornada do aluno, em `backend/` e `frontend/`, que roda sem Docker (veja [Como rodar](#como-rodar-mvp-sem-docker); escopo na [arquitetura](docs/arquitetura.md#7-entregas)). Todas as telas que faltavam (D1 a D12) já foram desenhadas, inclusive a navegação única do aluno (D10), que o front-end já implementa. Detalhes em [Telas que faltam](docs/prototipo-figma.md#telas-que-faltam).
 
 ## Equipe
 
