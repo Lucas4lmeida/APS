@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type ReactNode } from 'react'
 
 /**
  * Diálogo modal (elemento <dialog> nativo): foco preso, Esc fecha e o fundo fica inerte.
@@ -19,6 +19,7 @@ export function Dialogo({
   acoes: ReactNode
 }) {
   const ref = useRef<HTMLDialogElement>(null)
+  const idTitulo = useId()
 
   useEffect(() => {
     const dialogo = ref.current
@@ -31,7 +32,7 @@ export function Dialogo({
     <dialog
       ref={ref}
       className="dialogo"
-      aria-labelledby="dialogo-titulo"
+      aria-labelledby={idTitulo}
       onCancel={(e) => {
         e.preventDefault()
         aoFechar()
@@ -43,7 +44,7 @@ export function Dialogo({
     >
       {aberto && (
         <div className="dialogo-caixa">
-          <h2 id="dialogo-titulo">{titulo}</h2>
+          <h2 id={idTitulo}>{titulo}</h2>
           {children}
           <div className="dialogo-acoes">{acoes}</div>
         </div>
