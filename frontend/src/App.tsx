@@ -6,6 +6,7 @@ import { SelecionarFluxo } from './telas/SelecionarFluxo'
 import { Matriz } from './telas/Matriz'
 import { Topo } from './componentes/Topo'
 import { EmConstrucao } from './telas/EmConstrucao'
+import { MeusPlanejamentos } from './telas/MeusPlanejamentos'
 import { useDestino } from './navegacao'
 
 export function App() {
@@ -61,10 +62,12 @@ export function App() {
     case 'matriz':
       tela = <Matriz alunoId={usuario.id} aoAlterarFluxo={() => setTrocandoFluxo(true)} />
       break
+    case 'planejamentos':
+      tela = <MeusPlanejamentos usuario={usuario} />
+      break
     case 'simulacao': // T12
     case 'matricula': // T19
     case 'troca-de-fluxo': // T16
-    case 'planejamentos': // T13
     case 'previsao': // T14
       tela = <EmConstrucao destino={destino} />
       break
