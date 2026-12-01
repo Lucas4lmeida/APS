@@ -1111,3 +1111,34 @@ a.destino:focus-visible {
 .acesso-marca .marca-sub {
   display: none;
 }
+
+/* ---------- Diálogo ---------- */
+.dialogo {
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: var(--superficie);
+  color: var(--texto);
+  width: min(440px, calc(100% - 32px));
+  box-shadow: 0 18px 48px rgba(40, 43, 50, 0.18);
+}
+
+.dialogo::backdrop {
+  background: rgba(40, 43, 50, 0.35);
+}
+
+.dialogo-caixa {
+  padding: 24px;
+}
+
+.dialogo-caixa h2 {
+  font-size: 1.35rem;
+  margin-bottom: 8px;
+}
+
+.dialogo-acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
