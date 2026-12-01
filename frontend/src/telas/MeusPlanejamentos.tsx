@@ -65,11 +65,20 @@ export function MeusPlanejamentos({ usuario }: { usuario: Usuario }) {
   }, [carregar])
 
   useEffect(() => {
-    api
-      .cursos()
-      .then((cursos) => setCurso(cursos.find((c) => c.id === usuario.cursoId)?.nome ?? null))
+    // O login do aluno traz o fluxo, não o curso: o curso é o que tem o fluxo do aluno.
+    async function buscarCurso() {
+      const cursos = await api.cursos()
+      if (cursos.length === 1) return cursos[0].nome
+      for (const c of cursos) {
+        const fluxos = await api.fluxos(c.id)
+        if (fluxos.some((f) => f.id === usuario.fluxoId)) return c.nome
+      }
+      return null
+    }
+    buscarCurso()
+      .then(setCurso)
       .catch(() => setCurso(null))
-  }, [usuario.cursoId])
+  }, [usuario.fluxoId])
 
   const ordenados = useMemo(() => {
     if (!planejamentos) return []
