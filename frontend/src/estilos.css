@@ -1094,8 +1094,16 @@ a.destino:focus-visible {
     width: min(400px, 100%);
   }
 
+  /* Em telas estreitas a navegação do aluno desce para uma linha própria, rolável, em vez de sumir. */
+  .topo:has(.destinos) {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+
   .destinos {
-    display: none;
+    order: 3;
+    flex-basis: 100%;
+    margin-left: 0;
   }
 
   .cartao-fluxo {
