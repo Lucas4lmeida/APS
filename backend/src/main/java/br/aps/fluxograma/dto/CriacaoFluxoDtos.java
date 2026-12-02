@@ -41,6 +41,23 @@ public final class CriacaoFluxoDtos {
 			Long baseFluxoId) {
 	}
 
+	/**
+	 * Campos do formulário enviados junto com o arquivo na importação. Os semestres vêm do CSV;
+	 * {@code quantidadeSemestres}, se maior, acrescenta semestres vazios no fim.
+	 */
+	public record ImportacaoRequest(
+			@NotBlank(message = "Informe o nome do fluxo")
+			@Size(max = 20, message = "O nome tem no máximo 20 caracteres") String nome,
+			@NotBlank(message = "Informe a vigência")
+			@Pattern(regexp = "^[0-9]{4}\\.[12]$", message = "Formato AAAA.S, ex.: 2027.1") String vigenciaInicio,
+			@Min(value = 1, message = "Pelo menos 1 semestre")
+			@Max(value = MAX_SEMESTRES, message = "No máximo " + MAX_SEMESTRES + " semestres")
+			Integer quantidadeSemestres,
+			@NotNull(message = "Informe os créditos optativos exigidos (pode ser 0)")
+			@Min(value = 0, message = "Não pode ser negativo")
+			Integer creditosOptativosExigidos) {
+	}
+
 	/** Disciplina lida do CSV, como na tabela de pré-visualização (Figma "Importar CSV"). */
 	public record LinhaPrevia(int linha, String codigo, String nome, int semestre, int creditos, int cargaHoraria,
 			List<String> preRequisitos, boolean optativa) {

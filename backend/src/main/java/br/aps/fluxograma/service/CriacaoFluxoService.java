@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
+import br.aps.fluxograma.dto.CriacaoFluxoDtos.ImportacaoRequest;
 import br.aps.fluxograma.dto.CriacaoFluxoDtos.LinhaPrevia;
 import br.aps.fluxograma.dto.CriacaoFluxoDtos.NovoFluxoRequest;
 import br.aps.fluxograma.dto.CriacaoFluxoDtos.PreviaImportacao;
@@ -58,9 +59,12 @@ public class CriacaoFluxoService {
 
 	private final AutorizacaoCurso autorizacaoCurso;
 
+	private final ImportacaoFluxoService importacao;
+
 	public CriacaoFluxoService(CursoRepository cursoRepository, FluxoRepository fluxoRepository,
 			SemestreFluxoRepository semestreRepository, DisciplinaRepository disciplinaRepository,
-			FluxoService fluxoService, MapeadorFluxo mapeador, AutorizacaoCurso autorizacaoCurso) {
+			FluxoService fluxoService, MapeadorFluxo mapeador, AutorizacaoCurso autorizacaoCurso,
+			ImportacaoFluxoService importacao) {
 		this.cursoRepository = cursoRepository;
 		this.fluxoRepository = fluxoRepository;
 		this.semestreRepository = semestreRepository;
@@ -68,6 +72,7 @@ public class CriacaoFluxoService {
 		this.fluxoService = fluxoService;
 		this.mapeador = mapeador;
 		this.autorizacaoCurso = autorizacaoCurso;
+		this.importacao = importacao;
 	}
 
 	/** Do zero (semestres vazios) ou duplicando um fluxo do mesmo curso. */
@@ -91,6 +96,23 @@ public class CriacaoFluxoService {
 			fluxo = novoRascunho(curso, nome, requisicao);
 			duplicar(base, fluxo, requisicao.quantidadeSemestres());
 		}
+		return detalhe(fluxo.getId());
+	}
+
+	/**
+	 * Cria o rascunho a partir do CSV. Erro de formato → 422 com linha e campo, e nada é criado;
+	 * pré-requisito que não está no arquivo vira disciplina externa pendente (aviso no editor).
+	 */
+	@Transactional
+	public FluxoDetalhe importar(Long cursoId, ImportacaoRequest requisicao, MultipartFile arquivo,
+			UsuarioAutenticado usuario) {
+		Curso curso = cursoGerido(cursoId, usuario);
+		String nome = requisicao.nome().trim();
+		exigirNomeLivre(curso, nome);
+		LeitorCsvFluxo.Resultado csv = lerCsv(arquivo);
+		int semestres = requisicao.quantidadeSemestres() == null ? 0 : requisicao.quantidadeSemestres();
+		Fluxo fluxo = importacao.criarFluxo(curso, nome, requisicao.vigenciaInicio(),
+				requisicao.creditosOptativosExigidos(), StatusFluxo.RASCUNHO, csv, semestres);
 		return detalhe(fluxo.getId());
 	}
 

@@ -1,6 +1,7 @@
 package br.aps.fluxograma.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -259,6 +260,62 @@ class ApiCriacaoFluxoIntegracaoTest {
 		Sessao outroCoordenador = login(DadosDesenvolvimento.COORDENADOR_EMAIL,
 				DadosDesenvolvimento.COORDENADOR_SENHA);
 		autenticado(upload("/importacao/validacao", CSV_BASE), outroCoordenador).andExpect(status().isForbidden());
+	}
+
+	@Test
+	@DisplayName("HU03: importar CSV cria rascunho com créditos, carga horária e pré-requisitos; não encontrado vira externa pendente")
+	void importarCsv() throws Exception {
+		String corpo = autenticado(importacao(CSV_BASE, "2027.1", "2027.1", "12", "3"), coordenador)
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.status").value("RASCUNHO"))
+			.andExpect(jsonPath("$.creditosOptativosExigidos").value(12))
+			// O CSV usa 2 semestres; o 3º pedido vem vazio
+			.andExpect(jsonPath("$.semestres", hasSize(3)))
+			.andExpect(jsonPath("$.semestres[1].disciplinas[*].codigo", contains("AA102", "AA103")))
+			.andReturn()
+			.getResponse()
+			.getContentAsString();
+		Map<String, Map<String, Object>> disciplinas = porCodigo(corpo);
+		assertThat(disciplinas.get("AA103").get("creditos")).isEqualTo(6);
+		assertThat(disciplinas.get("AA103").get("cargaHoraria")).isEqualTo(96);
+		assertThat(codigosDosRequisitos(disciplinas, "AA102")).containsExactlyInAnyOrder("AA101", "MT01");
+		assertThat(disciplinas.get("ZZ999")).containsEntry("tipo", "EXTERNA").containsEntry("pendente", true);
+		assertThat(disciplinas.get("MT01")).containsEntry("tipo", "EXTERNA").containsEntry("pendente", false);
+
+		// Sem quantidade de semestres: só os do CSV
+		autenticado(importacao(CSV_BASE, "2028.1", "2028.1", "0", null), coordenador).andExpect(status().isCreated())
+			.andExpect(jsonPath("$.semestres", hasSize(2)));
+		// Nome repetido
+		autenticado(importacao(CSV_BASE, "2027.1", "2029.1", "0", null), coordenador).andExpect(status().isConflict());
+		autenticado(get(fluxos()), coordenador).andExpect(jsonPath("$", hasSize(2)));
+	}
+
+	@Test
+	@DisplayName("HU03: CSV com erro de formato dá 422 com linha e campo, e nada é criado")
+	void importarCsvInvalido() throws Exception {
+		autenticado(importacao(CSV_BASE + "AA104;Redes;3;x;64;;Não\n", "2027.1", "2027.1", "0", null), coordenador)
+			.andExpect(status().isUnprocessableContent())
+			.andExpect(jsonPath("$.erro").value("Arquivo CSV inválido. Nenhuma disciplina foi cadastrada."))
+			.andExpect(jsonPath("$.detalhes[0].linha").value(6))
+			.andExpect(jsonPath("$.detalhes[0].campo").value("creditos"));
+
+		ResultActions semNome = autenticado(importacao(CSV_BASE, "", "2027.9", "-1", null), coordenador)
+			.andExpect(status().isBadRequest());
+		assertThat(campos(semNome)).contains("nome", "vigenciaInicio", "creditosOptativosExigidos");
+
+		autenticado(get(fluxos()), coordenador).andExpect(jsonPath("$", hasSize(0)));
+		Sessao outroCoordenador = login(DadosDesenvolvimento.COORDENADOR_EMAIL,
+				DadosDesenvolvimento.COORDENADOR_SENHA);
+		autenticado(importacao(CSV_BASE, "2027.1", "2027.1", "0", null), outroCoordenador)
+			.andExpect(status().isForbidden());
+	}
+
+	private MockMultipartHttpServletRequestBuilder importacao(String csv, String nome, String vigencia,
+			String optativos, String semestres) {
+		MockMultipartHttpServletRequestBuilder requisicao = upload("/importacao", csv).param("nome", nome)
+			.param("vigenciaInicio", vigencia)
+			.param("creditosOptativosExigidos", optativos);
+		return semestres == null ? requisicao : requisicao.param("quantidadeSemestres", semestres);
 	}
 
 	private MockMultipartHttpServletRequestBuilder upload(String caminho, String csv) {
