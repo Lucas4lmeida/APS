@@ -1,5 +1,8 @@
 package br.aps.fluxograma.dto;
 
+import java.util.List;
+
+import br.aps.fluxograma.erro.DetalheErro;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -36,5 +39,20 @@ public final class CriacaoFluxoDtos {
 			Integer creditosOptativosExigidos,
 			@Schema(description = "Fluxo do mesmo curso a duplicar; ausente para começar do zero")
 			Long baseFluxoId) {
+	}
+
+	/** Disciplina lida do CSV, como na tabela de pré-visualização (Figma "Importar CSV"). */
+	public record LinhaPrevia(int linha, String codigo, String nome, int semestre, int creditos, int cargaHoraria,
+			List<String> preRequisitos, boolean optativa) {
+	}
+
+	/**
+	 * Resultado da validação do CSV, sem gravar nada. {@code erros} impedem a importação (422 se
+	 * enviado mesmo assim); {@code avisos} (pré-requisito que não está no arquivo) não impedem:
+	 * viram disciplinas externas pendentes, a resolver no editor (HU20).
+	 */
+	public record PreviaImportacao(int totalLinhas, int linhasValidas, int linhasComErro, int linhasComAviso,
+			boolean podeImportar, List<LinhaPrevia> disciplinas, List<DetalheErro> erros,
+			List<DetalheErro> avisos) {
 	}
 }

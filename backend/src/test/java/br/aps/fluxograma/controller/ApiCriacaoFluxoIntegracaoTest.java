@@ -1,12 +1,16 @@
 package br.aps.fluxograma.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsInAnyOrder;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -20,11 +24,14 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder;
 
 import com.jayway.jsonpath.JsonPath;
 
@@ -199,6 +206,69 @@ class ApiCriacaoFluxoIntegracaoTest {
 			.andExpect(jsonPath("$.detalhes[0].campo").value("baseFluxoId"));
 	}
 
+	@Test
+	@DisplayName("HU03: validar o CSV mostra a pré-visualização, erros e avisos por linha, sem gravar")
+	void validarCsv() throws Exception {
+		String csv = CSV_BASE + "AA104;;3;4;64;;Não\nAA105;Redes;3;quatro;64;;Talvez\n";
+		autenticado(upload("/importacao/validacao", csv), coordenador).andExpect(status().isOk())
+			.andExpect(jsonPath("$.totalLinhas").value(6))
+			.andExpect(jsonPath("$.linhasComErro").value(2))
+			.andExpect(jsonPath("$.linhasValidas").value(4))
+			.andExpect(jsonPath("$.linhasComAviso").value(1))
+			.andExpect(jsonPath("$.podeImportar").value(false))
+			.andExpect(jsonPath("$.disciplinas", hasSize(4)))
+			.andExpect(jsonPath("$.disciplinas[1].linha").value(3))
+			.andExpect(jsonPath("$.disciplinas[1].codigo").value("AA102"))
+			.andExpect(jsonPath("$.disciplinas[1].cargaHoraria").value(64))
+			.andExpect(jsonPath("$.disciplinas[1].preRequisitos[1]").value("EXT:MT01"))
+			.andExpect(jsonPath("$.disciplinas[3].optativa").value(true))
+			.andExpect(jsonPath("$.erros[0].linha").value(6))
+			.andExpect(jsonPath("$.erros[0].campo").value("nome"))
+			.andExpect(jsonPath("$.erros[?(@.linha == 7)].campo", containsInAnyOrder("creditos", "optativa")))
+			.andExpect(jsonPath("$.avisos[0].linha").value(4))
+			.andExpect(jsonPath("$.avisos[0].mensagem").value("Pré-requisito ZZ999 não existe no arquivo"));
+
+		autenticado(upload("/importacao/validacao", CSV_BASE), coordenador)
+			.andExpect(jsonPath("$.podeImportar").value(true))
+			.andExpect(jsonPath("$.linhasValidas").value(4));
+		// Nada foi gravado
+		autenticado(get(fluxos()), coordenador).andExpect(jsonPath("$", hasSize(0)));
+	}
+
+	@Test
+	@DisplayName("HU03: arquivo ausente, vazio, fora de UTF-8 ou maior que 5 MB é recusado")
+	void arquivoInvalido() throws Exception {
+		autenticado(multipart(fluxos() + "/importacao/validacao"), coordenador).andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.detalhes[0].campo").value("arquivo"));
+		autenticado(upload("/importacao/validacao", ""), coordenador).andExpect(status().isBadRequest());
+
+		byte[] latin1 = (CSV_BASE + "AA106;Computação Gráfica;3;4;64;;Não\n").getBytes(StandardCharsets.ISO_8859_1);
+		autenticado(multipart(fluxos() + "/importacao/validacao").file(arquivo(latin1)), coordenador)
+			.andExpect(status().isUnprocessableContent())
+			.andExpect(jsonPath("$.erro").value("O arquivo precisa estar em UTF-8"));
+
+		byte[] grande = new byte[5 * 1024 * 1024 + 1];
+		Arrays.fill(grande, (byte) 'a');
+		autenticado(multipart(fluxos() + "/importacao/validacao").file(arquivo(grande)), coordenador)
+			.andExpect(status().isContentTooLarge());
+
+		autenticado(json(post(fluxos() + "/importacao/validacao"), "{}"), coordenador)
+			.andExpect(status().isUnsupportedMediaType())
+			.andExpect(jsonPath("$.erro").value("Envie o corpo como multipart/form-data"));
+
+		Sessao outroCoordenador = login(DadosDesenvolvimento.COORDENADOR_EMAIL,
+				DadosDesenvolvimento.COORDENADOR_SENHA);
+		autenticado(upload("/importacao/validacao", CSV_BASE), outroCoordenador).andExpect(status().isForbidden());
+	}
+
+	private MockMultipartHttpServletRequestBuilder upload(String caminho, String csv) {
+		return multipart(fluxos() + caminho).file(arquivo(csv.getBytes(StandardCharsets.UTF_8)));
+	}
+
+	private static MockMultipartFile arquivo(byte[] conteudo) {
+		return new MockMultipartFile("arquivo", "matriz.csv", "text/csv", conteudo);
+	}
+
 	private String fluxos() {
 		return "/cursos/" + curso.getId() + "/fluxos";
 	}
@@ -243,7 +313,8 @@ class ApiCriacaoFluxoIntegracaoTest {
 		return new Sessao(id.longValue(), JsonPath.read(corpo, "$.token"));
 	}
 
-	private ResultActions autenticado(MockHttpServletRequestBuilder requisicao, Sessao sessao) throws Exception {
+	private ResultActions autenticado(AbstractMockHttpServletRequestBuilder<?> requisicao, Sessao sessao)
+			throws Exception {
 		return mvc.perform(requisicao.header("Authorization", "Bearer " + sessao.token()));
 	}
 

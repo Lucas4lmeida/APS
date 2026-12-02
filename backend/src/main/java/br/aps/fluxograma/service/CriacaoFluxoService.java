@@ -1,5 +1,11 @@
 package br.aps.fluxograma.service;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.CodingErrorAction;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -8,8 +14,11 @@ import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+import br.aps.fluxograma.dto.CriacaoFluxoDtos.LinhaPrevia;
 import br.aps.fluxograma.dto.CriacaoFluxoDtos.NovoFluxoRequest;
+import br.aps.fluxograma.dto.CriacaoFluxoDtos.PreviaImportacao;
 import br.aps.fluxograma.dto.FluxoDtos.FluxoDetalhe;
 import br.aps.fluxograma.erro.ApiException;
 import br.aps.fluxograma.erro.DetalheErro;
@@ -31,6 +40,9 @@ import br.aps.fluxograma.security.UsuarioAutenticado;
  */
 @Service
 public class CriacaoFluxoService {
+
+	/** Mesmo limite de spring.servlet.multipart.max-file-size, conferido também aqui. */
+	static final long TAMANHO_MAXIMO_CSV = 5L * 1024 * 1024;
 
 	private final CursoRepository cursoRepository;
 
@@ -80,6 +92,56 @@ public class CriacaoFluxoService {
 			duplicar(base, fluxo, requisicao.quantidadeSemestres());
 		}
 		return detalhe(fluxo.getId());
+	}
+
+	/** Lê o CSV e devolve a pré-visualização, sem gravar nada. */
+	@Transactional(readOnly = true)
+	public PreviaImportacao validarCsv(Long cursoId, MultipartFile arquivo, UsuarioAutenticado usuario) {
+		cursoGerido(cursoId, usuario);
+		return previa(lerCsv(arquivo));
+	}
+
+	static PreviaImportacao previa(LeitorCsvFluxo.Resultado csv) {
+		int comErro = linhasDistintas(csv.erros());
+		int comAviso = linhasDistintas(csv.avisos());
+		List<LinhaPrevia> disciplinas = csv.linhas()
+			.stream()
+			.map(l -> new LinhaPrevia(l.numero(), l.codigo(), l.nome(), l.semestre(), l.creditos(), l.cargaHoraria(),
+					l.preRequisitos(), l.optativa()))
+			.toList();
+		return new PreviaImportacao(csv.totalLinhas(), Math.max(0, csv.totalLinhas() - comErro), comErro, comAviso,
+				csv.valido(), disciplinas, csv.erros(), csv.avisos());
+	}
+
+	/** Linhas de disciplina com algum problema; o cabeçalho (linha 1) não conta. */
+	private static int linhasDistintas(List<DetalheErro> problemas) {
+		return (int) problemas.stream().map(DetalheErro::linha).filter(l -> l != null && l > 1).distinct().count();
+	}
+
+	/** CSV em UTF-8 (com ou sem BOM); outra codificação é rejeitada em vez de virar texto trocado. */
+	static LeitorCsvFluxo.Resultado lerCsv(MultipartFile arquivo) {
+		if (arquivo == null || arquivo.isEmpty()) {
+			throw new ApiException(HttpStatus.BAD_REQUEST, "Envie um arquivo CSV",
+					List.of(DetalheErro.campo("arquivo", "Arquivo vazio")));
+		}
+		if (arquivo.getSize() > TAMANHO_MAXIMO_CSV) {
+			throw new ApiException(HttpStatus.CONTENT_TOO_LARGE, "Arquivo maior que o limite de 5 MB");
+		}
+		try {
+			String conteudo = StandardCharsets.UTF_8.newDecoder()
+				.onMalformedInput(CodingErrorAction.REPORT)
+				.onUnmappableCharacter(CodingErrorAction.REPORT)
+				.decode(ByteBuffer.wrap(arquivo.getBytes()))
+				.toString();
+			return LeitorCsvFluxo.ler(conteudo);
+		}
+		catch (CharacterCodingException e) {
+			throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT, "O arquivo precisa estar em UTF-8",
+					List.of(DetalheErro.campo("arquivo", "Salve a planilha como CSV UTF-8 e envie de novo")));
+		}
+		catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
 	}
 
 	Curso cursoGerido(Long cursoId, UsuarioAutenticado usuario) {
