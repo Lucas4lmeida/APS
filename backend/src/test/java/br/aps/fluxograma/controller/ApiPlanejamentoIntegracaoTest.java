@@ -211,6 +211,45 @@ class ApiPlanejamentoIntegracaoTest {
 			.andExpect(status().isConflict());
 	}
 
+	@Test
+	@DisplayName("HU21: previsão com semestres concluídos e planejados, créditos e o que falta")
+	void previsao() throws Exception {
+		Sessao aluno = alunoComFluxo();
+		Map<String, Integer> ids = ids(aluno);
+		for (String codigo : List.of("CC117", "CC118", "CC116")) {
+			marcar(aluno, ids.get(codigo), "CURSADA");
+		}
+		String corpo = autenticado(json(post("/alunos/" + aluno.id() + "/planejamentos"), "{\"nome\": \"Previsão\", "
+				+ semestres(ids, List.of(List.of("CC122", "CC123"), List.of("CC128"))) + "}"), aluno)
+			.andExpect(status().isCreated())
+			.andReturn()
+			.getResponse()
+			.getContentAsString();
+		long plano = ((Number) JsonPath.read(corpo, "$.planejamento.id")).longValue();
+		SemestreLetivo inicial = SemestreLetivo.parse(JsonPath.read(corpo, "$.planejamento.semestreInicial"));
+
+		ResultActions previsao = autenticado(get("/planejamentos/" + plano + "/previsao"), aluno)
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.planejamento.nome").value("Previsão"))
+			.andExpect(jsonPath("$.conclusaoPrevista").value(inicial.somar(1).toString()))
+			.andExpect(jsonPath("$.duracaoSemestres").value(3))
+			.andExpect(jsonPath("$.quantidadeDisciplinas").value(6))
+			.andExpect(jsonPath("$.completo").value(false))
+			.andExpect(jsonPath("$.totais.creditosConcluidos").value(12))
+			.andExpect(jsonPath("$.totais.creditosPlanejados").value(12))
+			.andExpect(jsonPath("$.totais.creditosPendentes").value(132 - 24));
+		// O semestre concluído (1º do fluxo) fica antes do semestre inicial
+		assertThat(lista(previsao, "$.semestres[*].semestreLetivo")).containsExactly(inicial.somar(-1).toString(),
+				inicial.toString(), inicial.somar(1).toString());
+		assertThat(lista(previsao, "$.semestres[*].situacao")).containsExactly("CONCLUIDO", "PLANEJADO", "PLANEJADO");
+		assertThat(lista(previsao, "$.semestres[*].quantidadeDisciplinas")).containsExactly(3, 2, 1);
+		assertThat(lista(previsao, "$.semestres[*].creditos")).containsExactly(12, 8, 4);
+		assertThat(lista(previsao, "$.obrigatoriasPendentes[*].codigo")).contains("CC119", "CC115")
+			.doesNotContain("CC117", "CC122", "CC128");
+
+		autenticado(get("/planejamentos/" + plano + "/previsao"), alunoComFluxo()).andExpect(status().isForbidden());
+	}
+
 	// --- apoio ---
 
 	private Sessao alunoComFluxo() throws Exception {

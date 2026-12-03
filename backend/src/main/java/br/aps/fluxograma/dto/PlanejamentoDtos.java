@@ -86,4 +86,26 @@ public final class PlanejamentoDtos {
 			List<SemestreSimulado> semestres, List<Long> disponiveisAoFinal, List<Long> obrigatoriasPendentes,
 			List<ProblemaPlanejamento> problemas) {
 	}
+
+	public enum SituacaoSemestre {
+		CONCLUIDO, PLANEJADO
+	}
+
+	/**
+	 * Um semestre do percurso (HU21). Os concluídos agrupam as obrigatórias cursadas pelo
+	 * semestre do fluxo, rotulados para trás a partir do semestre inicial (arquitetura, 3.1).
+	 */
+	public record SemestrePrevisao(String semestreLetivo, SituacaoSemestre situacao, int quantidadeDisciplinas,
+			int creditos) {
+	}
+
+	/**
+	 * Previsão de formatura de um planejamento (HU21). {@code conclusaoPrevista} é o semestre
+	 * letivo do último semestre planejado (nulo sem disciplina planejada); a duração conta os
+	 * semestres concluídos e os planejados. {@code completo} é falso quando faltam créditos.
+	 */
+	public record PrevisaoFormatura(PlanejamentoResumo planejamento, String conclusaoPrevista,
+			int duracaoSemestres, int quantidadeDisciplinas, List<SemestrePrevisao> semestres, Totais totais,
+			boolean completo, List<DisciplinaPlanejada> obrigatoriasPendentes) {
+	}
 }

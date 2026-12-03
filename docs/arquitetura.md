@@ -210,6 +210,7 @@ Ofertas (T10):
 - Se as marcações mudam depois de salvar, o planejamento continua salvo: `GET` devolve `valido: false` e a lista `problemas`, e a seleção afetada não conta para desbloqueio nem créditos.
 - `totais` (lista, detalhe e fluxograma): créditos concluídos, cursando, planejados e pendentes em relação ao total exigido. Optativos acima do exigido não contam no total.
 - `GET /planejamentos/{id}/fluxograma` devolve o fluxo com os estados reais e, por semestre simulado, `disponiveis`, `selecionadas` e `liberadas` (ids), além de `disponiveisAoFinal` e `obrigatoriasPendentes`. O front da simulação (T12) recalcula os desbloqueios na hora com os pré-requisitos do fluxo, e o back confere de novo ao salvar.
+- `GET /planejamentos/{id}/previsao` (HU21, T14) devolve `conclusaoPrevista`, `duracaoSemestres`, `quantidadeDisciplinas`, os `semestres` do percurso (`semestreLetivo`, `situacao` `CONCLUIDO` ou `PLANEJADO`, `quantidadeDisciplinas` e `creditos`), os `totais`, `completo` e as `obrigatoriasPendentes`. Os concluídos são as obrigatórias cursadas agrupadas pelo semestre do fluxo e rotuladas para trás a partir de `semestreInicial` (seção 3.1).
 
 ### 4.6 Contrato e erros
 

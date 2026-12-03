@@ -20,6 +20,7 @@ import br.aps.fluxograma.dto.PlanejamentoDtos.CriarPlanejamentoRequest;
 import br.aps.fluxograma.dto.PlanejamentoDtos.PlanejamentoDetalhe;
 import br.aps.fluxograma.dto.PlanejamentoDtos.PlanejamentoFluxograma;
 import br.aps.fluxograma.dto.PlanejamentoDtos.PlanejamentoResumo;
+import br.aps.fluxograma.dto.PlanejamentoDtos.PrevisaoFormatura;
 import br.aps.fluxograma.security.UsuarioAutenticado;
 import br.aps.fluxograma.service.PlanejamentoService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -29,7 +30,7 @@ import jakarta.validation.Valid;
 /** Planejamentos do aluno: só o próprio aluno acessa (403 para outro aluno). */
 @RestController
 @PreAuthorize("hasRole('ALUNO')")
-@Tag(name = "Planejamentos", description = "HU10, HU11, HU15")
+@Tag(name = "Planejamentos", description = "HU10, HU11, HU15, HU21")
 public class PlanejamentoController {
 
 	private final PlanejamentoService planejamentoService;
@@ -78,5 +79,11 @@ public class PlanejamentoController {
 	@Operation(summary = "Fluxograma simulado: disponíveis, selecionadas e liberadas em cada semestre simulado")
 	public PlanejamentoFluxograma fluxograma(@PathVariable Long id, @AuthenticationPrincipal Jwt jwt) {
 		return planejamentoService.fluxograma(id, UsuarioAutenticado.de(jwt));
+	}
+
+	@GetMapping("/planejamentos/{id}/previsao")
+	@Operation(summary = "Previsão de formatura: conclusão prevista, percurso por semestre e créditos pendentes")
+	public PrevisaoFormatura previsao(@PathVariable Long id, @AuthenticationPrincipal Jwt jwt) {
+		return planejamentoService.previsao(id, UsuarioAutenticado.de(jwt));
 	}
 }
