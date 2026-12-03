@@ -5,6 +5,7 @@ import type {
   DadosCurso,
   DadosImportacao,
   DadosNovoFluxo,
+  DadosOferta,
   DadosPeriodo,
   DetalheErro,
   DisciplinaDetalhe,
@@ -12,6 +13,7 @@ import type {
   FluxoDetalhe,
   Fluxograma,
   FluxoResumo,
+  OfertasDoPeriodo,
   AtualizarPlanejamento,
   PlanejamentoResumo,
   PaginaEquivalencias,
@@ -175,6 +177,12 @@ export const api = {
     requisicao<Equivalencia>('PUT', `/disciplinas/${disciplinaId}/equivalencias/${equivalenteId}`, novoPar),
   removerEquivalencia: (disciplinaId: number, equivalenteId: number) =>
     requisicao<void>('DELETE', `/disciplinas/${disciplinaId}/equivalencias/${equivalenteId}`),
+
+  // Oferta do período (HU05)
+  ofertas: (periodoId: number, fluxoId: number) =>
+    requisicao<OfertasDoPeriodo>('GET', `/periodos-matricula/${periodoId}/fluxos/${fluxoId}/ofertas`),
+  salvarOfertas: (periodoId: number, fluxoId: number, ofertas: DadosOferta[]) =>
+    requisicao<OfertasDoPeriodo>('PUT', `/periodos-matricula/${periodoId}/fluxos/${fluxoId}/ofertas`, { ofertas }),
 }
 
 /** Corpo multipart: o arquivo na parte "arquivo" e os demais campos como texto. */
