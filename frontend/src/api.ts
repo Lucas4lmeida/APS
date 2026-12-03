@@ -12,6 +12,8 @@ import type {
   FluxoDetalhe,
   Fluxograma,
   FluxoResumo,
+  AtualizarPlanejamento,
+  PlanejamentoResumo,
   PaginaEquivalencias,
   PeriodoMatricula,
   PreviaImportacao,
@@ -124,6 +126,12 @@ export const api = {
     requisicao<unknown>('PUT', `/alunos/${alunoId}/disciplinas/${disciplinaId}`, { situacao }),
   desmarcar: (alunoId: number, disciplinaId: number) =>
     requisicao<void>('DELETE', `/alunos/${alunoId}/disciplinas/${disciplinaId}`),
+  planejamentos: (alunoId: number) =>
+    requisicao<PlanejamentoResumo[]>('GET', `/alunos/${alunoId}/planejamentos`),
+  atualizarPlanejamento: (planejamentoId: number, dados: AtualizarPlanejamento) =>
+    requisicao<{ planejamento: PlanejamentoResumo }>('PUT', `/planejamentos/${planejamentoId}`, dados),
+  removerPlanejamento: (planejamentoId: number) =>
+    requisicao<void>('DELETE', `/planejamentos/${planejamentoId}`),
 
   // Admin institucional (HU01, HU02)
   criarCurso: (dados: DadosCurso) => requisicao<Curso>('POST', '/cursos', dados),

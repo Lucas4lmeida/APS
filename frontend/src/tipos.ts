@@ -132,6 +132,46 @@ export interface DetalheErro {
   mensagem?: string
 }
 
+// Planejamentos (HU10, HU11, HU15): backend/src/main/java/br/aps/fluxograma/dto/PlanejamentoDtos.java
+
+export interface TotaisPlanejamento {
+  totalCreditosExigidos: number
+  creditosConcluidos: number
+  creditosCursando: number
+  creditosPlanejados: number
+  /** Total exigido − (concluídos + cursando + planejados). */
+  creditosPendentes: number
+  creditosOptativosExigidos: number
+  creditosOptativosConcluidos: number
+  creditosOptativosCursando: number
+  creditosOptativosPlanejados: number
+  creditosOptativosFaltantes: number
+}
+
+export interface PlanejamentoResumo {
+  id: number
+  nome: string
+  principal: boolean
+  fluxoId: number
+  fluxoNome: string
+  semestreInicial: string
+  /** Nulo quando não há disciplina planejada. */
+  conclusaoPrevista: string | null
+  quantidadeSemestres: number
+  quantidadeDisciplinas: number
+  totais: TotaisPlanejamento
+  /** Falso quando alguma seleção salva deixou de valer (ex.: disciplina marcada como cursada depois). */
+  valido: boolean
+  criadoEm: string
+  atualizadoEm: string
+}
+
+export interface AtualizarPlanejamento {
+  nome?: string
+  principal?: boolean
+  semestres?: { disciplinas: number[] }[]
+}
+
 /** Coordenador de um curso (HU01). */
 export interface Coordenador {
   id: number
