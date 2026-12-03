@@ -8,6 +8,7 @@ import { Topo } from './componentes/Topo'
 import { MeusPlanejamentos } from './telas/MeusPlanejamentos'
 import { Simulacao } from './telas/Simulacao'
 import { Previsao } from './telas/Previsao'
+import { Matricula } from './telas/Matricula'
 import { EmConstrucao } from './telas/EmConstrucao'
 import { useCaminho, useDestino, useDestinoAdmin, useDestinoCoordenador } from './navegacao'
 import { AdminCursos } from './telas/admin/AdminCursos'
@@ -110,7 +111,9 @@ export function App() {
     case 'previsao':
       tela = <Previsao usuario={usuario} />
       break
-    case 'matricula': // T19
+    case 'matricula':
+      tela = <Matricula usuario={usuario} />
+      break
     case 'troca-de-fluxo': // T16
       tela = <EmConstrucao destino={destino} />
       break
