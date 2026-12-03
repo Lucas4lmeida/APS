@@ -33,8 +33,16 @@ public final class OfertaDtos {
 			List<@Valid OfertaRequest> ofertas) {
 	}
 
+	/**
+	 * Para o aluno, fora do período aberto, {@code professor}, {@code cargaFlexivel} e
+	 * {@code blocos} vêm nulos (HU14).
+	 */
 	public record OfertaResposta(Long disciplinaId, String codigo, String nome, int creditos, TipoDisciplina tipo,
-			Integer semestre, String professor, boolean cargaFlexivel, List<BlocoDto> blocos) {
+			Integer semestre, String professor, Boolean cargaFlexivel, List<BlocoDto> blocos) {
+
+		public OfertaResposta semHorarioNemProfessor() {
+			return new OfertaResposta(disciplinaId, codigo, nome, creditos, tipo, semestre, null, null, null);
+		}
 	}
 
 	public record PeriodoResumo(Long id, String semestreLetivo, LocalDate dataInicio, LocalDate dataFim,
