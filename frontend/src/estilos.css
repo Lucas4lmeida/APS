@@ -5043,6 +5043,12 @@ button.ed-subtitulo.vazio {
   font-size: 0.82rem;
 }
 
+.troca-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
 .troca-perdidas {
   margin: 0 0 12px;
   padding-left: 18px;
@@ -5077,6 +5083,10 @@ button.ed-subtitulo.vazio {
   .troca-rodape {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .troca-acoes {
+    flex-direction: column;
   }
 }
 

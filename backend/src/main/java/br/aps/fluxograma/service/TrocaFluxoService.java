@@ -125,6 +125,31 @@ public class TrocaFluxoService {
 		aluno.setFluxo(calculo.simulado());
 	}
 
+	/**
+	 * HU12: fluxo em que o aluno pode montar um planejamento. O próprio, ou outro que ele pode
+	 * simular (publicado e do mesmo curso); montar o planejamento não troca o fluxo do aluno.
+	 */
+	@Transactional(readOnly = true)
+	public Fluxo fluxoParaPlanejar(Aluno aluno, Long fluxoId) {
+		Fluxo atual = aluno.getFluxo();
+		if (atual == null) {
+			throw ApiException.conflito("Selecione o seu fluxo antes de montar um planejamento");
+		}
+		return fluxoId == null || fluxoId.equals(atual.getId()) ? atual : fluxoSimulavel(fluxoId, atual);
+	}
+
+	/**
+	 * Marcações do aluno vistas em outro fluxo: as aproveitadas da simulação de troca, como na
+	 * HU12. É o progresso usado num planejamento montado no fluxo simulado.
+	 */
+	@Transactional(readOnly = true)
+	public Map<Long, Situacao> marcacoesSimuladas(Long alunoId, Long fluxoId) {
+		return calcular(aluno(alunoId), fluxoId).resultado()
+			.aproveitadas()
+			.stream()
+			.collect(Collectors.toMap(SimulacaoTroca.Aproveitada::simulada, SimulacaoTroca.Aproveitada::situacao));
+	}
+
 	private record Calculo(Fluxo atual, Fluxo simulado, FluxoCarregado deAtual, FluxoCarregado deSimulado,
 			Map<Long, Situacao> marcacoes, SimulacaoTroca.Resultado resultado) {
 	}
