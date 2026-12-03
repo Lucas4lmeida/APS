@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { definirAoExpirar, lerSessao, salvarSessao } from './api'
-import type { Sessao } from './tipos'
+import type { Sessao, Usuario } from './tipos'
 import { Acesso } from './telas/Acesso'
 import { SelecionarFluxo } from './telas/SelecionarFluxo'
 import { Matriz } from './telas/Matriz'
@@ -11,10 +11,18 @@ import { Previsao } from './telas/Previsao'
 import { Matricula } from './telas/Matricula'
 import { TrocaDeFluxo } from './telas/TrocaDeFluxo'
 import { HorariosIndisponiveis } from './telas/HorariosIndisponiveis'
-import { useCaminho, useDestino, useDestinoAdmin, useDestinoCoordenador } from './navegacao'
+import {
+  DESTINOS_COORDENADOR,
+  useCaminho,
+  useDestino,
+  useDestinoAdmin,
+  useDestinoCoordenador,
+  type DestinoCoordenador,
+} from './navegacao'
 import { AdminCursos } from './telas/admin/AdminCursos'
 import { AdminCoordenadores } from './telas/admin/AdminCoordenadores'
 import { AdminPeriodos } from './telas/admin/AdminPeriodos'
+import { AdminCoordenacao } from './telas/admin/AdminCoordenacao'
 import { PainelCoordenador } from './telas/coordenador/PainelCoordenador'
 import { NovoFluxo } from './telas/coordenador/NovoFluxo'
 import { ImportarCsv } from './telas/coordenador/ImportarCsv'
@@ -45,41 +53,32 @@ export function App() {
 
   // HU22: coordenador e admin institucional vão para o painel de gestão do seu papel.
   if (usuario.papel === 'COORDENADOR') {
-    let tela
-    if (caminho === 'fluxos/importar') {
-      tela = <ImportarCsv usuario={usuario} />
-    } else if (caminho === 'fluxos/editor') {
-      tela = <EditorFluxo usuario={usuario} />
-    } else {
-      switch (destinoCoordenador) {
-        case 'painel':
-          tela = <PainelCoordenador usuario={usuario} />
-          break
-        case 'fluxos':
-          tela = <NovoFluxo usuario={usuario} />
-          break
-        case 'equivalencias':
-          tela = <Equivalencias usuario={usuario} />
-          break
-        case 'ofertas':
-          tela = <Ofertas usuario={usuario} />
-          break
-      }
-    }
     return (
       <>
         <Topo usuario={usuario} aoSair={sair} mostrarNavegacao destino={destinoCoordenador} />
-        {tela}
+        <TelaCoordenacao usuario={usuario} caminho={caminho} destino={destinoCoordenador} />
       </>
     )
   }
   if (usuario.papel === 'ADMIN_INSTITUCIONAL') {
+    // HU01: as telas da coordenação também atendem o admin, em qualquer curso.
+    const naCoordenacao = DESTINOS_COORDENADOR.some((d) => d.id === caminho.split('/')[0])
     return (
       <>
-        <Topo usuario={usuario} aoSair={sair} mostrarNavegacao destino={destinoAdmin} />
-        {destinoAdmin === 'cursos' && <AdminCursos />}
-        {destinoAdmin === 'coordenadores' && <AdminCoordenadores />}
-        {destinoAdmin === 'periodos' && <AdminPeriodos />}
+        <Topo usuario={usuario} aoSair={sair} mostrarNavegacao destino={naCoordenacao ? 'painel' : destinoAdmin} />
+        {naCoordenacao ? (
+          <AdminCoordenacao usuario={usuario}>
+            {(comoCoordenacao) => (
+              <TelaCoordenacao usuario={comoCoordenacao} caminho={caminho} destino={destinoCoordenador} />
+            )}
+          </AdminCoordenacao>
+        ) : (
+          <>
+            {destinoAdmin === 'cursos' && <AdminCursos />}
+            {destinoAdmin === 'coordenadores' && <AdminCoordenadores />}
+            {destinoAdmin === 'periodos' && <AdminPeriodos />}
+          </>
+        )}
       </>
     )
   }
@@ -134,4 +133,28 @@ export function App() {
       {tela}
     </>
   )
+}
+
+/** Telas da coordenação (HU03 a HU05, HU20), pelo caminho do hash. */
+function TelaCoordenacao({
+  usuario,
+  caminho,
+  destino,
+}: {
+  usuario: Usuario
+  caminho: string
+  destino: DestinoCoordenador
+}) {
+  if (caminho === 'fluxos/importar') return <ImportarCsv usuario={usuario} />
+  if (caminho === 'fluxos/editor') return <EditorFluxo usuario={usuario} />
+  switch (destino) {
+    case 'painel':
+      return <PainelCoordenador usuario={usuario} />
+    case 'fluxos':
+      return <NovoFluxo usuario={usuario} />
+    case 'equivalencias':
+      return <Equivalencias usuario={usuario} />
+    case 'ofertas':
+      return <Ofertas usuario={usuario} />
+  }
 }
