@@ -8,7 +8,7 @@ import { Topo } from './componentes/Topo'
 import { MeusPlanejamentos } from './telas/MeusPlanejamentos'
 import { Simulacao } from './telas/Simulacao'
 import { Previsao } from './telas/Previsao'
-import { EmConstrucao, PainelEmConstrucao } from './telas/EmConstrucao'
+import { EmConstrucao } from './telas/EmConstrucao'
 import { useCaminho, useDestino, useDestinoAdmin, useDestinoCoordenador } from './navegacao'
 import { AdminCursos } from './telas/admin/AdminCursos'
 import { AdminCoordenadores } from './telas/admin/AdminCoordenadores'
@@ -18,6 +18,7 @@ import { NovoFluxo } from './telas/coordenador/NovoFluxo'
 import { ImportarCsv } from './telas/coordenador/ImportarCsv'
 import { Equivalencias } from './telas/coordenador/Equivalencias'
 import { Ofertas } from './telas/coordenador/Ofertas'
+import { EditorFluxo } from './telas/coordenador/editor/EditorFluxo'
 
 export function App() {
   const [sessao, setSessao] = useState<Sessao | null>(() => lerSessao())
@@ -46,7 +47,7 @@ export function App() {
     if (caminho === 'fluxos/importar') {
       tela = <ImportarCsv usuario={usuario} />
     } else if (caminho === 'fluxos/editor') {
-      tela = <PainelEmConstrucao nome="Editor de fluxo" task="T08" usuario={usuario.nome} />
+      tela = <EditorFluxo usuario={usuario} />
     } else {
       switch (destinoCoordenador) {
         case 'painel':

@@ -40,6 +40,16 @@ Especificação revisada e alinhada com o protótipo (novembro de 2026). Primeir
 - Francisco Robson de Oliveira Dutra Filho
 - Lucas Almeida Silveira de Souza
 
+## Como rodar com Docker
+
+Precisa só do Docker com o Compose. Na raiz do repositório:
+
+```bash
+docker compose up --build
+```
+
+Sobe o PostgreSQL, a API e o front. O front fica em http://localhost:5173 e a API em http://localhost:8080 (Swagger em http://localhost:8080/swagger-ui). Para usar outras portas: `PORTA_WEB=3000 PORTA_API=8081 docker compose up --build`. Usa o perfil `dev`, com as mesmas contas de desenvolvimento listadas abaixo. Os dados ficam no volume `dados-postgres`; `docker compose down -v` apaga tudo para recomeçar do zero.
+
 ## Como rodar (MVP, sem Docker)
 
 O MVP cobre a jornada do aluno: criar conta e entrar (HU22), escolher o fluxo (HU06), ver a matriz com os estados e o resumo (HU08), marcar as disciplinas já cursadas (HU07), abrir os detalhes com a cadeia de pré-requisitos em modo foco (HU09) e marcar ou desmarcar cursando e cursada (HU18, HU19).
@@ -79,4 +89,4 @@ Abra http://localhost:5173. O Vite repassa as chamadas `/api` para a API na port
 
 **Testes:** `./mvnw verify` em `backend/` (unitários e de integração, com o PostgreSQL embutido) e `npm run build` em `frontend/` (checagem de tipos e build).
 
-**Fora do MVP (próximos passos):** telas do coordenador e do admin (HU01 a HU05, HU20), simulação, planejamentos e previsão de formatura (HU10, HU11, HU21), troca de fluxo (HU12, HU13), matrícula do período e horários (HU14 a HU17) e a dockerização com Docker Compose prevista na [arquitetura](docs/arquitetura.md).
+**Fora do MVP (próximos passos):** telas do coordenador e do admin (HU01 a HU05, HU20), simulação, planejamentos e previsão de formatura (HU10, HU11, HU21), troca de fluxo (HU12, HU13), matrícula do período e horários (HU14 a HU17).

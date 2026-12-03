@@ -1,8 +1,10 @@
 import type {
+  AvisoFluxo,
   Coordenador,
   Curso,
   DadosCoordenador,
   DadosCurso,
+  DadosDisciplina,
   DadosImportacao,
   DadosNovoFluxo,
   DadosOferta,
@@ -186,6 +188,23 @@ export const api = {
     requisicao<Equivalencia>('PUT', `/disciplinas/${disciplinaId}/equivalencias/${equivalenteId}`, novoPar),
   removerEquivalencia: (disciplinaId: number, equivalenteId: number) =>
     requisicao<void>('DELETE', `/disciplinas/${disciplinaId}/equivalencias/${equivalenteId}`),
+
+  // Editor de fluxo (HU20): toda alteração devolve o fluxo completo
+  alterarDadosFluxo: (fluxoId: number, dados: { nome: string; vigenciaInicio: string; creditosOptativosExigidos: number }) =>
+    requisicao<FluxoDetalhe>('PUT', `/fluxos/${fluxoId}`, dados),
+  avisos: (fluxoId: number) => requisicao<AvisoFluxo[]>('GET', `/fluxos/${fluxoId}/avisos`),
+  publicarFluxo: (fluxoId: number) => requisicao<FluxoDetalhe>('POST', `/fluxos/${fluxoId}/publicacao`),
+  adicionarSemestre: (fluxoId: number, titulo?: string | null) =>
+    requisicao<FluxoDetalhe>('POST', `/fluxos/${fluxoId}/semestres`, { titulo: titulo ?? null }),
+  renomearSemestre: (fluxoId: number, numero: number, titulo: string | null) =>
+    requisicao<FluxoDetalhe>('PUT', `/fluxos/${fluxoId}/semestres/${numero}`, { titulo }),
+  removerSemestre: (fluxoId: number, numero: number) =>
+    requisicao<FluxoDetalhe>('DELETE', `/fluxos/${fluxoId}/semestres/${numero}`),
+  adicionarDisciplina: (fluxoId: number, dados: DadosDisciplina) =>
+    requisicao<FluxoDetalhe>('POST', `/fluxos/${fluxoId}/disciplinas`, dados),
+  editarDisciplina: (disciplinaId: number, dados: DadosDisciplina) =>
+    requisicao<FluxoDetalhe>('PUT', `/disciplinas/${disciplinaId}`, dados),
+  removerDisciplina: (disciplinaId: number) => requisicao<FluxoDetalhe>('DELETE', `/disciplinas/${disciplinaId}`),
 
   // Oferta do período (HU05)
   ofertas: (periodoId: number, fluxoId: number) =>
