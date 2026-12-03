@@ -15,6 +15,9 @@ spring:
       ddl-auto: validate
   flyway:
     locations: classpath:db/migration
+    # Cada task numera a sua migração como V2_<task> (V2_02, V2_11...). Uma task de número menor
+    # pode entrar depois de outra já aplicada no banco de alguém, então a ordem não é exigida.
+    out-of-order: true
   servlet:
     multipart:
       # Importação de CSV de fluxo (HU03): até 5 MB, como na tela "Importar CSV"
