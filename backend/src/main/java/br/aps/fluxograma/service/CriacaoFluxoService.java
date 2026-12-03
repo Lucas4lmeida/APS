@@ -94,6 +94,7 @@ public class CriacaoFluxoService {
 						List.of(DetalheErro.campo("baseFluxoId", "Escolha um fluxo deste curso")));
 			}
 			fluxo = novoRascunho(curso, nome, requisicao);
+			fluxo.duplicadoDe(base.fluxo());
 			duplicar(base, fluxo, requisicao.quantidadeSemestres());
 		}
 		return detalhe(fluxo.getId());

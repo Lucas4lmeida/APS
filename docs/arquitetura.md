@@ -85,7 +85,7 @@ PK = chave primária; FK = chave estrangeira.
 | `coordenador` | **usuario_id** PK/FK, curso_id FK |
 | `admin_institucional` | **usuario_id** PK/FK |
 | `curso` | **id** PK, codigo (único), nome |
-| `fluxo` | **id** PK, curso_id FK, nome, vigencia_inicio, status (`RASCUNHO`/`PUBLICADO`), creditos_optativos_exigidos; único (curso_id, nome) |
+| `fluxo` | **id** PK, curso_id FK, nome, vigencia_inicio, status (`RASCUNHO`/`PUBLICADO`), creditos_optativos_exigidos, criado_em, atualizado_em, fluxo_base_id FK (fluxo do qual foi duplicado, nulo se criado do zero ou por CSV); único (curso_id, nome) |
 | `semestre_fluxo` | **fluxo_id** FK, **numero**, titulo; PK (fluxo_id, numero) |
 | `disciplina` | **id** PK, fluxo_id FK, codigo, nome, creditos, carga_horaria, tipo (`OBRIGATORIA`/`OPTATIVA`/`EXTERNA`), semestre (anulável; FK (fluxo_id, semestre) → semestre_fluxo; obrigatório só para OBRIGATORIA), ordem, pendente; único (fluxo_id, codigo) |
 | `pre_requisito` | **disciplina_id** FK, **requisito_id** FK; PK composta |

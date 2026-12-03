@@ -42,6 +42,11 @@ export interface FluxoResumo {
   creditosObrigatorios: number
   creditosOptativosExigidos: number
   totalCreditosExigidos: number
+  /** Instantes ISO-8601. */
+  criadoEm: string
+  atualizadoEm: string
+  /** Fluxo do qual este foi duplicado (HU03). */
+  fluxoBaseNome?: string
 }
 
 export interface Disciplina {
@@ -160,4 +165,45 @@ export interface DadosPeriodo {
   semestreLetivo: string
   dataInicio: string
   dataFim: string
+}
+
+/** Novo fluxo do zero ou duplicando baseFluxoId (HU03). */
+export interface DadosNovoFluxo {
+  nome: string
+  vigenciaInicio: string
+  quantidadeSemestres: number
+  creditosOptativosExigidos: number
+  baseFluxoId?: number
+}
+
+/** Campos enviados junto com o CSV; os semestres vêm do arquivo. */
+export interface DadosImportacao {
+  nome: string
+  vigenciaInicio: string
+  quantidadeSemestres?: number
+  creditosOptativosExigidos: number
+}
+
+/** Disciplina lida do CSV. Semestre 99 = optativa; pré-requisito externo vem com o prefixo "EXT:". */
+export interface LinhaPrevia {
+  linha: number
+  codigo: string
+  nome: string
+  semestre: number
+  creditos: number
+  cargaHoraria: number
+  preRequisitos: string[]
+  optativa: boolean
+}
+
+/** Validação do CSV sem gravar: erros impedem a importação; avisos viram pendências no editor. */
+export interface PreviaImportacao {
+  totalLinhas: number
+  linhasValidas: number
+  linhasComErro: number
+  linhasComAviso: number
+  podeImportar: boolean
+  disciplinas: LinhaPrevia[]
+  erros: DetalheErro[]
+  avisos: DetalheErro[]
 }

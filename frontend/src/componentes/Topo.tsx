@@ -1,4 +1,11 @@
-import { DESTINOS, DESTINOS_ADMIN, type Destino, type DestinoAdmin } from '../navegacao'
+import {
+  DESTINOS,
+  DESTINOS_ADMIN,
+  DESTINOS_COORDENADOR,
+  type Destino,
+  type DestinoAdmin,
+  type DestinoCoordenador,
+} from '../navegacao'
 import type { Usuario } from '../tipos'
 
 export function Marca() {
@@ -30,10 +37,13 @@ export function Topo({
   usuario: Usuario
   aoSair: () => void
   mostrarNavegacao: boolean
-  destino?: Destino | DestinoAdmin
+  destino?: Destino | DestinoAdmin | DestinoCoordenador
 }) {
-  const admin = usuario.papel === 'ADMIN_INSTITUCIONAL'
-  const destinos = admin ? DESTINOS_ADMIN : DESTINOS
+  const { destinos, rotulo } = {
+    ALUNO: { destinos: DESTINOS, rotulo: 'Navegação do aluno' },
+    COORDENADOR: { destinos: DESTINOS_COORDENADOR, rotulo: 'Navegação da coordenação' },
+    ADMIN_INSTITUCIONAL: { destinos: DESTINOS_ADMIN, rotulo: 'Navegação da administração' },
+  }[usuario.papel]
   const iniciais = usuario.nome
     .split(' ')
     .filter(Boolean)
@@ -45,7 +55,7 @@ export function Topo({
     <header className="topo">
       <Marca />
       {mostrarNavegacao && (
-        <nav className="destinos" aria-label={admin ? 'Navegação da administração' : 'Navegação do aluno'}>
+        <nav className="destinos" aria-label={rotulo}>
           {destinos.map((d) => (
             <a
               key={d.id}

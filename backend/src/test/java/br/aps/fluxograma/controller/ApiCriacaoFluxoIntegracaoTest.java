@@ -177,6 +177,13 @@ class ApiCriacaoFluxoIntegracaoTest {
 			.getContentAsString();
 		assertThat(porCodigo(original).get("AA101").get("id")).isNotEqualTo(copia.get("AA101").get("id"));
 		assertThat(porCodigo(original)).hasSize(6);
+
+		// Painel do coordenador: datas e "a partir da Matriz 2023.1" só no duplicado
+		autenticado(get(fluxos()), coordenador).andExpect(status().isOk())
+			.andExpect(jsonPath("$[?(@.id == " + copiaId + ")].fluxoBaseNome").value("2023.1"))
+			.andExpect(jsonPath("$[?(@.id == " + copiaId + ")].criadoEm").isNotEmpty())
+			.andExpect(jsonPath("$[?(@.id == " + copiaId + ")].atualizadoEm").isNotEmpty())
+			.andExpect(jsonPath("$[?(@.id == " + base.getId() + ")].fluxoBaseNome").isEmpty());
 	}
 
 	@Test
