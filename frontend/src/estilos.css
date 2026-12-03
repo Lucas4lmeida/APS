@@ -356,6 +356,30 @@ a.destino:focus-visible {
   color: var(--apoio);
 }
 
+/* Nomes longos (ex.: "Coordenação de Ciência da Computação") terminam em reticências em vez de
+   alargar a página em telas estreitas. */
+.perfil,
+.perfil-texto {
+  min-width: 0;
+}
+
+.perfil-texto strong,
+.perfil-texto small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 640px) {
+  .topo {
+    gap: 12px;
+    padding: 12px 16px;
+  }
+
+  .pagina {
+    padding: 24px 16px;
+  }
+}
+
 /* ---------- Páginas ---------- */
 .pagina {
   max-width: 1400px;
