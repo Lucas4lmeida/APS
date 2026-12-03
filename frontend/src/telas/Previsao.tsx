@@ -39,8 +39,8 @@ export function Previsao({ usuario }: { usuario: Usuario }) {
       .then(([lista, fluxograma]) => {
         setPlanejamentos(lista)
         setCurso(fluxograma.fluxo.curso.nome)
-        // HU21: o principal por padrão.
-        setEscolhido((atual) => atual ?? lista.find((p) => p.principal)?.id ?? null)
+        // HU21: o principal por padrão. Sem principal, o mais recente (a lista já vem nessa ordem).
+        setEscolhido((atual) => atual ?? (lista.find((p) => p.principal) ?? lista[0])?.id ?? null)
       })
       .catch((e) => setErro(e instanceof ErroApi ? e.message : 'Erro ao carregar os planejamentos'))
   }, [usuario.id])
