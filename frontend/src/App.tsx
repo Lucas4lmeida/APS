@@ -5,14 +5,24 @@ import { Acesso } from './telas/Acesso'
 import { SelecionarFluxo } from './telas/SelecionarFluxo'
 import { Matriz } from './telas/Matriz'
 import { Topo } from './componentes/Topo'
-import { EmConstrucao } from './telas/EmConstrucao'
 import { MeusPlanejamentos } from './telas/MeusPlanejamentos'
-import { useDestino } from './navegacao'
+import { EmConstrucao, PainelEmConstrucao } from './telas/EmConstrucao'
+import { useCaminho, useDestino, useDestinoAdmin, useDestinoCoordenador } from './navegacao'
+import { AdminCursos } from './telas/admin/AdminCursos'
+import { AdminCoordenadores } from './telas/admin/AdminCoordenadores'
+import { AdminPeriodos } from './telas/admin/AdminPeriodos'
+import { PainelCoordenador } from './telas/coordenador/PainelCoordenador'
+import { NovoFluxo } from './telas/coordenador/NovoFluxo'
+import { ImportarCsv } from './telas/coordenador/ImportarCsv'
+import { Equivalencias } from './telas/coordenador/Equivalencias'
 
 export function App() {
   const [sessao, setSessao] = useState<Sessao | null>(() => lerSessao())
   const [trocandoFluxo, setTrocandoFluxo] = useState(false)
   const destino = useDestino()
+  const destinoAdmin = useDestinoAdmin()
+  const destinoCoordenador = useDestinoCoordenador()
+  const caminho = useCaminho()
 
   const atualizarSessao = useCallback((nova: Sessao | null) => {
     salvarSessao(nova)
@@ -27,18 +37,43 @@ export function App() {
   const sair = () => atualizarSessao(null)
   const { usuario } = sessao
 
-  if (usuario.papel !== 'ALUNO') {
+  // HU22: coordenador e admin institucional vão para o painel de gestão do seu papel.
+  if (usuario.papel === 'COORDENADOR') {
+    let tela
+    if (caminho === 'fluxos/importar') {
+      tela = <ImportarCsv usuario={usuario} />
+    } else if (caminho === 'fluxos/editor') {
+      tela = <PainelEmConstrucao nome="Editor de fluxo" task="T08" usuario={usuario.nome} />
+    } else {
+      switch (destinoCoordenador) {
+        case 'painel':
+          tela = <PainelCoordenador usuario={usuario} />
+          break
+        case 'fluxos':
+          tela = <NovoFluxo usuario={usuario} />
+          break
+        case 'equivalencias':
+          tela = <Equivalencias usuario={usuario} />
+          break
+        case 'ofertas':
+          tela = <PainelEmConstrucao nome="Oferta do período" task="T10" usuario={usuario.nome} />
+          break
+      }
+    }
     return (
       <>
-        <Topo usuario={usuario} aoSair={sair} mostrarNavegacao={false} />
-        <main className="pagina estreita">
-          <p className="sobretitulo">Área em construção</p>
-          <h1>Olá, {usuario.nome}</h1>
-          <p className="texto-apoio">
-            Este MVP cobre a jornada do aluno. As telas do coordenador e do admin institucional entram nas próximas
-            etapas; a API já reconhece o seu papel.
-          </p>
-        </main>
+        <Topo usuario={usuario} aoSair={sair} mostrarNavegacao destino={destinoCoordenador} />
+        {tela}
+      </>
+    )
+  }
+  if (usuario.papel === 'ADMIN_INSTITUCIONAL') {
+    return (
+      <>
+        <Topo usuario={usuario} aoSair={sair} mostrarNavegacao destino={destinoAdmin} />
+        {destinoAdmin === 'cursos' && <AdminCursos />}
+        {destinoAdmin === 'coordenadores' && <AdminCoordenadores />}
+        {destinoAdmin === 'periodos' && <AdminPeriodos />}
       </>
     )
   }
