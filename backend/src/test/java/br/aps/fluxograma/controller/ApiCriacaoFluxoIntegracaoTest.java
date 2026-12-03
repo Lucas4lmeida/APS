@@ -1,0 +1,253 @@
+package br.aps.fluxograma.controller;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.hasSize;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Collectors;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+
+import com.jayway.jsonpath.JsonPath;
+
+import br.aps.fluxograma.PostgresEmbutidoConfig;
+import br.aps.fluxograma.config.DadosDesenvolvimento;
+import br.aps.fluxograma.model.Coordenador;
+import br.aps.fluxograma.model.Curso;
+import br.aps.fluxograma.model.Fluxo;
+import br.aps.fluxograma.model.StatusFluxo;
+import br.aps.fluxograma.repository.CursoRepository;
+import br.aps.fluxograma.repository.UsuarioRepository;
+import br.aps.fluxograma.service.ImportacaoFluxoService;
+import br.aps.fluxograma.service.LeitorCsvFluxo;
+
+/**
+ * Criação de fluxo pela coordenação (HU03). Cada teste usa um curso próprio, com o seu
+ * coordenador, para não mexer no curso CC usado pelos outros testes.
+ */
+@SpringBootTest
+@AutoConfigureMockMvc
+@Import(PostgresEmbutidoConfig.class)
+@ActiveProfiles("dev")
+class ApiCriacaoFluxoIntegracaoTest {
+
+	private static final AtomicInteger SEQUENCIA = new AtomicInteger();
+
+	/** Fluxo pequeno com pré-requisito interno, externo declarado (EXT:) e não encontrado. */
+	static final String CSV_BASE = """
+			codigo;nome;semestre;creditos;carga_horaria;pre_requisitos;optativa
+			AA101;Algoritmos;1;4;64;;Não
+			AA102;Estruturas de Dados;2;4;64;AA101,EXT:MT01;Não
+			AA103;Projeto Integrador;2;6;96;ZZ999;Não
+			OP01;Tópicos Especiais;99;4;64;AA101;Sim
+			""";
+
+	@Autowired
+	private MockMvc mvc;
+
+	@Autowired
+	private CursoRepository cursoRepository;
+
+	@Autowired
+	private UsuarioRepository usuarioRepository;
+
+	@Autowired
+	private PasswordEncoder codificador;
+
+	@Autowired
+	private ImportacaoFluxoService importacao;
+
+	private record Sessao(long id, String token) {
+	}
+
+	private Curso curso;
+
+	private Sessao coordenador;
+
+	@BeforeEach
+	void cursoComCoordenador() throws Exception {
+		int n = SEQUENCIA.incrementAndGet();
+		String sufixo = System.nanoTime() % 1_000_000 + "-" + n;
+		curso = cursoRepository.save(new Curso("T" + sufixo, "Curso de teste " + sufixo));
+		String email = "coord" + sufixo + "@teste.dev";
+		usuarioRepository.save(new Coordenador(email, "Coordenação " + sufixo, codificador.encode("senha123"), curso));
+		coordenador = login(email, "senha123");
+	}
+
+	@Test
+	@DisplayName("HU03: criar do zero nasce rascunho, com semestres vazios, e só a coordenação vê")
+	void criarDoZero() throws Exception {
+		String corpo = autenticado(json(post(fluxos()), novoFluxo("2027.1", "2027.1", 8, 16, null)), coordenador)
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.nome").value("2027.1"))
+			.andExpect(jsonPath("$.vigenciaInicio").value("2027.1"))
+			.andExpect(jsonPath("$.status").value("RASCUNHO"))
+			.andExpect(jsonPath("$.rotulo").value("RASCUNHO"))
+			.andExpect(jsonPath("$.curso.id").value(curso.getId()))
+			.andExpect(jsonPath("$.creditosOptativosExigidos").value(16))
+			.andExpect(jsonPath("$.semestres", hasSize(8)))
+			.andExpect(jsonPath("$.semestres[7].numero").value(8))
+			.andExpect(jsonPath("$.semestres[0].disciplinas", hasSize(0)))
+			.andExpect(jsonPath("$.optativas", hasSize(0)))
+			.andReturn()
+			.getResponse()
+			.getContentAsString();
+		long fluxoId = ((Number) JsonPath.read(corpo, "$.id")).longValue();
+
+		autenticado(get(fluxos()), coordenador).andExpect(jsonPath("$[?(@.id == " + fluxoId + ")]", hasSize(1)));
+
+		Sessao aluno = login(DadosDesenvolvimento.ALUNO_MATRICULA, DadosDesenvolvimento.ALUNO_SENHA);
+		autenticado(get(fluxos()), aluno).andExpect(jsonPath("$", hasSize(0)));
+		autenticado(get("/fluxos/" + fluxoId), aluno).andExpect(status().isNotFound());
+	}
+
+	@Test
+	@DisplayName("HU03: nome repetido no curso dá 409; dados inválidos dão 400 com o campo")
+	void validacoes() throws Exception {
+		autenticado(json(post(fluxos()), novoFluxo("2027.1", "2027.1", 8, 0, null)), coordenador)
+			.andExpect(status().isCreated());
+		autenticado(json(post(fluxos()), novoFluxo(" 2027.1 ", "2027.2", 8, 0, null)), coordenador)
+			.andExpect(status().isConflict())
+			.andExpect(jsonPath("$.detalhes[0].campo").value("nome"));
+
+		ResultActions invalido = autenticado(json(post(fluxos()), novoFluxo("", "2027.3", 0, -1, null)), coordenador)
+			.andExpect(status().isBadRequest());
+		assertThat(campos(invalido)).contains("nome", "vigenciaInicio", "quantidadeSemestres",
+				"creditosOptativosExigidos");
+	}
+
+	@Test
+	@DisplayName("HU03: duplicar copia semestres, disciplinas, ordem e pré-requisitos sem alterar a base")
+	void duplicar() throws Exception {
+		Fluxo base = importacao.criarFluxo(curso, "2023.1", "2023.1", 4, StatusFluxo.PUBLICADO,
+				LeitorCsvFluxo.ler(CSV_BASE));
+
+		String corpo = autenticado(json(post(fluxos()), novoFluxo("2027.1", "2027.1", 4, 8, base.getId())),
+				coordenador)
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.status").value("RASCUNHO"))
+			.andExpect(jsonPath("$.creditosOptativosExigidos").value(8))
+			// A base tem 2 semestres; os 2 a mais pedidos vêm vazios
+			.andExpect(jsonPath("$.semestres", hasSize(4)))
+			.andExpect(jsonPath("$.semestres[3].disciplinas", hasSize(0)))
+			.andExpect(jsonPath("$.optativas[0].codigo").value("OP01"))
+			.andExpect(jsonPath("$.externas", hasSize(2)))
+			.andReturn()
+			.getResponse()
+			.getContentAsString();
+		long copiaId = ((Number) JsonPath.read(corpo, "$.id")).longValue();
+		assertThat(copiaId).isNotEqualTo(base.getId());
+
+		Map<String, Map<String, Object>> copia = porCodigo(corpo);
+		assertThat(copia.keySet()).containsExactlyInAnyOrder("AA101", "AA102", "AA103", "OP01", "MT01", "ZZ999");
+		assertThat(copia.get("AA102").get("semestre")).isEqualTo(2);
+		assertThat(copia.get("ZZ999").get("pendente")).isEqualTo(true);
+		assertThat(copia.get("MT01").get("pendente")).isEqualTo(false);
+		assertThat(codigosDosRequisitos(copia, "AA102")).containsExactlyInAnyOrder("AA101", "MT01");
+		assertThat(codigosDosRequisitos(copia, "OP01")).containsExactly("AA101");
+		// Os pré-requisitos apontam para as cópias, não para as disciplinas da base
+		String original = autenticado(get("/fluxos/" + base.getId()), coordenador).andReturn()
+			.getResponse()
+			.getContentAsString();
+		assertThat(porCodigo(original).get("AA101").get("id")).isNotEqualTo(copia.get("AA101").get("id"));
+		assertThat(porCodigo(original)).hasSize(6);
+	}
+
+	@Test
+	@DisplayName("HU01/HU03: só a coordenação do curso ou o admin criam; base precisa ser do mesmo curso")
+	void autorizacao() throws Exception {
+		String corpo = novoFluxo("2027.1", "2027.1", 8, 0, null);
+		Sessao outroCoordenador = login(DadosDesenvolvimento.COORDENADOR_EMAIL,
+				DadosDesenvolvimento.COORDENADOR_SENHA);
+		autenticado(json(post(fluxos()), corpo), outroCoordenador).andExpect(status().isForbidden());
+		Sessao aluno = login(DadosDesenvolvimento.ALUNO_MATRICULA, DadosDesenvolvimento.ALUNO_SENHA);
+		autenticado(json(post(fluxos()), corpo), aluno).andExpect(status().isForbidden());
+		mvc.perform(json(post(fluxos()), corpo)).andExpect(status().isUnauthorized());
+		autenticado(json(post("/cursos/999999/fluxos"), corpo), coordenador).andExpect(status().isNotFound());
+
+		Sessao admin = login(DadosDesenvolvimento.ADMIN_EMAIL, DadosDesenvolvimento.ADMIN_SENHA);
+		autenticado(json(post(fluxos()), corpo), admin).andExpect(status().isCreated());
+
+		// Base de outro curso (o 2023.1 do curso CC)
+		String cursos = autenticado(get("/cursos"), admin).andReturn().getResponse().getContentAsString();
+		long cc = ((Number) JsonPath.<List<Number>>read(cursos, "$[?(@.codigo == 'CC')].id").get(0)).longValue();
+		String fluxosCc = autenticado(get("/cursos/" + cc + "/fluxos"), admin).andReturn()
+			.getResponse()
+			.getContentAsString();
+		long fluxoCc = ((Number) JsonPath.<List<Number>>read(fluxosCc, "$[?(@.nome == '2023.1')].id").get(0))
+			.longValue();
+		autenticado(json(post(fluxos()), novoFluxo("2028.1", "2028.1", 8, 0, fluxoCc)), coordenador)
+			.andExpect(status().isUnprocessableContent())
+			.andExpect(jsonPath("$.detalhes[0].campo").value("baseFluxoId"));
+	}
+
+	private String fluxos() {
+		return "/cursos/" + curso.getId() + "/fluxos";
+	}
+
+	private static String novoFluxo(String nome, String vigencia, int semestres, int optativos, Long base) {
+		return """
+				{"nome": "%s", "vigenciaInicio": "%s", "quantidadeSemestres": %d,
+				 "creditosOptativosExigidos": %d, "baseFluxoId": %s}
+				""".formatted(nome, vigencia, semestres, optativos, base);
+	}
+
+	/** Todas as disciplinas do fluxo (semestres, optativas e externas) pelo código. */
+	static Map<String, Map<String, Object>> porCodigo(String fluxo) {
+		List<Map<String, Object>> todas = JsonPath.read(fluxo, "$..disciplinas[*]");
+		todas.addAll(JsonPath.read(fluxo, "$.optativas[*]"));
+		todas.addAll(JsonPath.read(fluxo, "$.externas[*]"));
+		return todas.stream().collect(Collectors.toMap(d -> (String) d.get("codigo"), d -> d));
+	}
+
+	@SuppressWarnings("unchecked")
+	static List<String> codigosDosRequisitos(Map<String, Map<String, Object>> disciplinas, String codigo) {
+		Map<Number, String> codigoPorId = disciplinas.values()
+			.stream()
+			.collect(Collectors.toMap(d -> ((Number) d.get("id")).longValue(), d -> (String) d.get("codigo")));
+		return ((List<Number>) disciplinas.get(codigo).get("preRequisitos")).stream()
+			.map(id -> codigoPorId.get(id.longValue()))
+			.toList();
+	}
+
+	private static List<String> campos(ResultActions resposta) throws Exception {
+		return JsonPath.read(resposta.andReturn().getResponse().getContentAsString(), "$.detalhes[*].campo");
+	}
+
+	private Sessao login(String login, String senha) throws Exception {
+		String corpo = mvc
+			.perform(json(post("/auth/login"), "{\"login\": \"%s\", \"senha\": \"%s\"}".formatted(login, senha)))
+			.andExpect(status().isOk())
+			.andReturn()
+			.getResponse()
+			.getContentAsString();
+		Number id = JsonPath.read(corpo, "$.usuario.id");
+		return new Sessao(id.longValue(), JsonPath.read(corpo, "$.token"));
+	}
+
+	private ResultActions autenticado(MockHttpServletRequestBuilder requisicao, Sessao sessao) throws Exception {
+		return mvc.perform(requisicao.header("Authorization", "Bearer " + sessao.token()));
+	}
+
+	private static MockHttpServletRequestBuilder json(MockHttpServletRequestBuilder requisicao, String corpo) {
+		return requisicao.contentType(MediaType.APPLICATION_JSON).content(corpo);
+	}
+}
