@@ -1,0 +1,42 @@
+# Sobe o banco, a API e o front: docker compose up --build
+# Front em http://localhost:5173 e API em http://localhost:8080 (portas trocáveis por
+# PORTA_WEB e PORTA_API). Usa o perfil dev, com os dados e as contas de desenvolvimento do README.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: aps
+      POSTGRES_USER: aps
+      POSTGRES_PASSWORD: aps
+    volumes:
+      - dados-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aps -d aps"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build:
+      context: ./backend
+      additional_contexts:
+        exemplos: ./docs/exemplos
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/aps
+      DB_USUARIO: aps
+      DB_SENHA: aps
+    ports:
+      - "${PORTA_API:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./frontend
+    ports:
+      - "${PORTA_WEB:-5173}:80"
+    depends_on:
+      - api
+
+volumes:
+  dados-postgres:
