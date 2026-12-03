@@ -126,3 +126,38 @@ export interface DetalheErro {
   campo?: string
   mensagem?: string
 }
+
+/** Coordenador de um curso (HU01). */
+export interface Coordenador {
+  id: number
+  nome: string
+  email: string
+  cursoId: number
+}
+
+/** Período de matrícula de um curso (HU02). Datas no formato AAAA-MM-DD, inclusivas. */
+export interface PeriodoMatricula {
+  id: number
+  cursoId: number
+  semestreLetivo: string
+  dataInicio: string
+  dataFim: string
+  aberto: boolean
+}
+
+export interface DadosCurso {
+  codigo: string
+  nome: string
+}
+
+export interface DadosCoordenador {
+  nome: string
+  email: string
+  senha: string
+}
+
+export interface DadosPeriodo {
+  semestreLetivo: string
+  dataInicio: string
+  dataFim: string
+}

@@ -6,12 +6,16 @@ import { SelecionarFluxo } from './telas/SelecionarFluxo'
 import { Matriz } from './telas/Matriz'
 import { Topo } from './componentes/Topo'
 import { EmConstrucao, PainelEmConstrucao } from './telas/EmConstrucao'
-import { useDestino } from './navegacao'
+import { useDestino, useDestinoAdmin } from './navegacao'
+import { AdminCursos } from './telas/admin/AdminCursos'
+import { AdminCoordenadores } from './telas/admin/AdminCoordenadores'
+import { AdminPeriodos } from './telas/admin/AdminPeriodos'
 
 export function App() {
   const [sessao, setSessao] = useState<Sessao | null>(() => lerSessao())
   const [trocandoFluxo, setTrocandoFluxo] = useState(false)
   const destino = useDestino()
+  const destinoAdmin = useDestinoAdmin()
 
   const atualizarSessao = useCallback((nova: Sessao | null) => {
     salvarSessao(nova)
@@ -27,7 +31,7 @@ export function App() {
   const { usuario } = sessao
 
   // HU22: coordenador e admin institucional vão para o painel de gestão do seu papel.
-  // T07 (Painel do coordenador) e T03 (Admin · Cursos) trocam o <PainelEmConstrucao> pela tela.
+  // T07 (Painel do coordenador) troca o <PainelEmConstrucao> pela tela.
   if (usuario.papel === 'COORDENADOR') {
     return (
       <>
@@ -39,8 +43,10 @@ export function App() {
   if (usuario.papel === 'ADMIN_INSTITUCIONAL') {
     return (
       <>
-        <Topo usuario={usuario} aoSair={sair} mostrarNavegacao={false} />
-        <PainelEmConstrucao nome="Admin · Cursos" task="T03" usuario={usuario.nome} />
+        <Topo usuario={usuario} aoSair={sair} mostrarNavegacao destino={destinoAdmin} />
+        {destinoAdmin === 'cursos' && <AdminCursos />}
+        {destinoAdmin === 'coordenadores' && <AdminCoordenadores />}
+        {destinoAdmin === 'periodos' && <AdminPeriodos />}
       </>
     )
   }
