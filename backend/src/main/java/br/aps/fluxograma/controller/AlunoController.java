@@ -28,7 +28,7 @@ import jakarta.validation.Valid;
 @RestController
 @RequestMapping("/alunos/{id}")
 @PreAuthorize("hasRole('ALUNO')")
-@Tag(name = "Aluno", description = "HU06, HU07, HU08, HU18, HU19")
+@Tag(name = "Aluno", description = "HU06, HU07, HU08, HU13, HU18, HU19")
 public class AlunoController {
 
 	private final AlunoService alunoService;
@@ -38,10 +38,14 @@ public class AlunoController {
 	}
 
 	@PutMapping("/fluxo")
-	@Operation(summary = "Selecionar o fluxo inicial (pode ser alterado enquanto nenhuma disciplina foi marcada)")
+	@Operation(summary = "Selecionar o fluxo inicial (pode ser alterado enquanto nenhuma disciplina foi marcada) ou, "
+			+ "com confirmarTroca, confirmar a troca de fluxo levando as equivalentes como marcadas")
 	public AlunoResumo selecionarFluxo(@PathVariable Long id, @Valid @RequestBody SelecionarFluxoRequest requisicao,
 			@AuthenticationPrincipal Jwt jwt) {
 		UsuarioAutenticado.de(jwt).exigirProprioAluno(id);
+		if (requisicao.ehTroca()) {
+			return alunoService.confirmarTroca(id, requisicao.fluxoId());
+		}
 		return alunoService.selecionarFluxo(id, requisicao.fluxoId());
 	}
 

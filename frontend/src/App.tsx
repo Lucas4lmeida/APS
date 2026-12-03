@@ -9,7 +9,7 @@ import { MeusPlanejamentos } from './telas/MeusPlanejamentos'
 import { Simulacao } from './telas/Simulacao'
 import { Previsao } from './telas/Previsao'
 import { Matricula } from './telas/Matricula'
-import { EmConstrucao } from './telas/EmConstrucao'
+import { TrocaDeFluxo } from './telas/TrocaDeFluxo'
 import { useCaminho, useDestino, useDestinoAdmin, useDestinoCoordenador } from './navegacao'
 import { AdminCursos } from './telas/admin/AdminCursos'
 import { AdminCoordenadores } from './telas/admin/AdminCoordenadores'
@@ -96,7 +96,7 @@ export function App() {
     )
   }
 
-  // Telas do aluno: cada task troca o <EmConstrucao> do seu destino pelo próprio componente.
+  // Telas do aluno.
   let tela
   switch (destino) {
     case 'matriz':
@@ -114,8 +114,13 @@ export function App() {
     case 'matricula':
       tela = <Matricula usuario={usuario} />
       break
-    case 'troca-de-fluxo': // T16
-      tela = <EmConstrucao destino={destino} />
+    case 'troca-de-fluxo':
+      tela = (
+        <TrocaDeFluxo
+          usuario={usuario}
+          aoTrocar={(fluxoId) => atualizarSessao({ ...sessao, usuario: { ...usuario, fluxoId } })}
+        />
+      )
       break
   }
 

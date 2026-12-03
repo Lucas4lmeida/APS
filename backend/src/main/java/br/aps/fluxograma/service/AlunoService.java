@@ -46,15 +46,18 @@ public class AlunoService {
 
 	private final MapeadorFluxo mapeador;
 
+	private final TrocaFluxoService trocaFluxoService;
+
 	public AlunoService(AlunoRepository alunoRepository, FluxoRepository fluxoRepository,
 			DisciplinaRepository disciplinaRepository, CursaRepository cursaRepository, FluxoService fluxoService,
-			MapeadorFluxo mapeador) {
+			MapeadorFluxo mapeador, TrocaFluxoService trocaFluxoService) {
 		this.alunoRepository = alunoRepository;
 		this.fluxoRepository = fluxoRepository;
 		this.disciplinaRepository = disciplinaRepository;
 		this.cursaRepository = cursaRepository;
 		this.fluxoService = fluxoService;
 		this.mapeador = mapeador;
+		this.trocaFluxoService = trocaFluxoService;
 	}
 
 	/**
@@ -80,6 +83,13 @@ public class AlunoService {
 		}
 		aluno.setFluxo(fluxo);
 		return resumo(aluno);
+	}
+
+	/** Confirmação da troca de fluxo (HU13), feita na tela de simulação de troca (HU12). */
+	@Transactional
+	public AlunoResumo confirmarTroca(Long alunoId, Long fluxoId) {
+		trocaFluxoService.confirmar(alunoId, fluxoId);
+		return resumo(aluno(alunoId));
 	}
 
 	@Transactional(readOnly = true)

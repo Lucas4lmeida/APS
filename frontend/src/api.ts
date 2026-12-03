@@ -27,6 +27,7 @@ import type {
   Sessao,
   PlanejamentoFluxograma,
   HorarioIndisponivel,
+  SimulacaoTroca,
   Situacao,
 } from './tipos'
 
@@ -130,6 +131,10 @@ export const api = {
   selecionarFluxo: (alunoId: number, fluxoId: number) =>
     requisicao<{ id: number; fluxoId: number }>('PUT', `/alunos/${alunoId}/fluxo`, { fluxoId }),
   fluxograma: (alunoId: number) => requisicao<Fluxograma>('GET', `/alunos/${alunoId}/fluxograma`),
+  simularTroca: (alunoId: number, fluxoId: number) =>
+    requisicao<SimulacaoTroca>('GET', `/alunos/${alunoId}/fluxos/${fluxoId}/simulacao`),
+  confirmarTroca: (alunoId: number, fluxoId: number) =>
+    requisicao<{ id: number; fluxoId: number }>('PUT', `/alunos/${alunoId}/fluxo`, { fluxoId, confirmarTroca: true }),
   disciplina: (disciplinaId: number) => requisicao<DisciplinaDetalhe>('GET', `/disciplinas/${disciplinaId}`),
   marcar: (alunoId: number, disciplinaId: number, situacao: Situacao) =>
     requisicao<unknown>('PUT', `/alunos/${alunoId}/disciplinas/${disciplinaId}`, { situacao }),
