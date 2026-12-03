@@ -18,12 +18,11 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 
 /**
- * Oferta do período pela coordenação do curso ou pelo admin (HU05). A visão do aluno (só durante o
- * período aberto, HU14) é a T17.
+ * Oferta do período (HU05, HU14). A coordenação do curso e o admin cadastram e consultam; o aluno
+ * consulta as do seu curso, com horário e professor só durante o período aberto.
  */
 @RestController
-@PreAuthorize("hasAnyRole('COORDENADOR', 'ADMIN_INSTITUCIONAL')")
-@Tag(name = "Ofertas (coordenação)", description = "HU05")
+@Tag(name = "Ofertas", description = "HU05, HU14")
 public class OfertaController {
 
 	private final OfertaService ofertaService;
@@ -33,12 +32,15 @@ public class OfertaController {
 	}
 
 	@GetMapping("/periodos-matricula/{id}/fluxos/{fluxoId}/ofertas")
-	@Operation(summary = "Ofertas do período para as disciplinas do fluxo")
+	@PreAuthorize("hasAnyRole('ALUNO', 'COORDENADOR', 'ADMIN_INSTITUCIONAL')")
+	@Operation(summary = "Ofertas do período para as disciplinas do fluxo. Para o aluno, fora do período aberto "
+			+ "professor, cargaFlexivel e blocos vêm nulos")
 	public OfertasResposta listar(@PathVariable Long id, @PathVariable Long fluxoId, @AuthenticationPrincipal Jwt jwt) {
 		return ofertaService.listar(id, fluxoId, UsuarioAutenticado.de(jwt));
 	}
 
 	@PutMapping("/periodos-matricula/{id}/fluxos/{fluxoId}/ofertas")
+	@PreAuthorize("hasAnyRole('COORDENADOR', 'ADMIN_INSTITUCIONAL')")
 	@Operation(summary = "Substituir o conjunto de ofertas do fluxo no período (422 se faltar horário/carga flexível "
 			+ "ou responsável, com um detalhe por campo)")
 	public OfertasResposta substituir(@PathVariable Long id, @PathVariable Long fluxoId,

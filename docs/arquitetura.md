@@ -177,7 +177,7 @@ Editor de fluxo (T06):
 | GET, POST | `/disciplinas/{id}/equivalencias` | C | HU04 | Listar e cadastrar equivalências (409 se repetida ou do mesmo fluxo) |
 | PUT | `/disciplinas/{id}/equivalencias/{equivalenteId}` | C | HU04 | Editar: troca o par por outro numa transação só (remover + cadastrar) |
 | DELETE | `/disciplinas/{id}/equivalencias/{equivalenteId}` | C | HU04 | Remover |
-| GET | `/periodos-matricula/{id}/fluxos/{fluxoId}/ofertas` | Todos | HU05, HU14 | Ofertas do período para o fluxo (aluno só vê durante o período aberto; a visão do aluno é a T17) |
+| GET | `/periodos-matricula/{id}/fluxos/{fluxoId}/ofertas` | Todos | HU05, HU14 | Ofertas do período para o fluxo (o aluno vê horário e professor só durante o período aberto) |
 | PUT | `/periodos-matricula/{id}/fluxos/{fluxoId}/ofertas` | C | HU05 | Substituir o conjunto de ofertas (422 se faltar horário/carga flexível ou responsável) |
 
 Equivalências (T09):
@@ -193,6 +193,7 @@ Ofertas (T10):
 - O `PUT` recebe `{ "ofertas": [{ "disciplinaId", "professor", "cargaFlexivel", "blocos" }] }` e substitui todas as ofertas do fluxo naquele período: a disciplina que não vier deixa de ser ofertada; lista vazia remove todas.
 - 422, sem salvar nada, com um detalhe por problema em `ofertas[i].<campo>`: professor vazio; sem horário e sem carga flexível; carga flexível com horário; hora de fim que não é depois da de início; horário repetido; disciplina de outro fluxo, repetida ou pré-requisito externo. Fluxo de outro curso que não o do período → 422.
 - O fluxo pode ser rascunho, para a coordenação preparar a oferta antes de publicar. Tabelas `oferta` e `bloco_horario` na `V2_10`.
+- Aluno (T17): só períodos do curso do seu fluxo (403 nos outros) e só fluxo publicado, o seu ou outro do curso (rascunho → 404). Fora do período aberto (`periodo.aberto: false`), cada oferta vem com `professor`, `cargaFlexivel` e `blocos` nulos; código, nome, créditos, tipo e semestre continuam. Aluno sem fluxo → 404. O `PUT` continua só da coordenação e do admin.
 
 ### 4.5 Aluno
 

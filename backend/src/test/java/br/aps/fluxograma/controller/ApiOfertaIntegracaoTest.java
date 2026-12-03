@@ -30,6 +30,7 @@ import com.jayway.jsonpath.JsonPath;
 
 import br.aps.fluxograma.PostgresEmbutidoConfig;
 import br.aps.fluxograma.config.DadosDesenvolvimento;
+import br.aps.fluxograma.model.Aluno;
 import br.aps.fluxograma.model.Coordenador;
 import br.aps.fluxograma.model.Curso;
 import br.aps.fluxograma.model.Fluxo;
@@ -208,6 +209,74 @@ class ApiOfertaIntegracaoTest {
 			.andExpect(status().isUnprocessableContent());
 
 		autenticado(json(put(ofertas()), corpo), admin).andExpect(status().isOk());
+	}
+
+	@Test
+	@DisplayName("HU14: durante o período aberto, o aluno do curso vê horário, professor e carga flexível")
+	void alunoNoPeriodoAberto() throws Exception {
+		periodo.alterar("2026.2", LocalDate.now().minusDays(1), LocalDate.now().plusDays(1));
+		periodo = periodoRepository.save(periodo);
+		salvarDuasOfertas();
+
+		autenticado(get(ofertas()), alunoDoCurso()).andExpect(status().isOk())
+			.andExpect(jsonPath("$.periodo.aberto").value(true))
+			.andExpect(jsonPath("$.ofertas[*].codigo", contains("AA101", "AC01")))
+			.andExpect(jsonPath("$.ofertas[0].professor").value("Prof. Bruno"))
+			.andExpect(jsonPath("$.ofertas[0].cargaFlexivel").value(false))
+			.andExpect(jsonPath("$.ofertas[0].blocos[0].dia").value("SEG"))
+			.andExpect(jsonPath("$.ofertas[1].cargaFlexivel").value(true));
+	}
+
+	@Test
+	@DisplayName("HU14: fora do período aberto, o aluno não recebe horário nem professor")
+	void alunoForaDoPeriodo() throws Exception {
+		salvarDuasOfertas();
+		String aluno = alunoDoCurso();
+
+		autenticado(get(ofertas()), aluno).andExpect(status().isOk())
+			.andExpect(jsonPath("$.periodo.aberto").value(false))
+			.andExpect(jsonPath("$.ofertas[*].codigo", contains("AA101", "AC01")))
+			.andExpect(jsonPath("$.ofertas[0].nome").value("Algoritmos"))
+			.andExpect(jsonPath("$.ofertas[0].professor").isEmpty())
+			.andExpect(jsonPath("$.ofertas[0].cargaFlexivel").isEmpty())
+			.andExpect(jsonPath("$.ofertas[0].blocos").isEmpty());
+
+		// A coordenação continua vendo tudo, aberto ou não
+		autenticado(get(ofertas()), coordenador).andExpect(status().isOk())
+			.andExpect(jsonPath("$.ofertas[0].professor").value("Prof. Bruno"));
+	}
+
+	@Test
+	@DisplayName("HU14: rascunho não aparece para o aluno (404) e o aluno não muda ofertas (403)")
+	void alunoSemRascunhoNemEscrita() throws Exception {
+		String aluno = alunoDoCurso();
+		Fluxo rascunho = importacao.criarFluxo(curso, "2027.1", "2027.1", 12, StatusFluxo.RASCUNHO,
+				LeitorCsvFluxo.ler(CSV));
+		autenticado(get("/periodos-matricula/" + periodo.getId() + "/fluxos/" + rascunho.getId() + "/ofertas"), aluno)
+			.andExpect(status().isNotFound());
+		autenticado(json(put(ofertas()), umaOferta(id("AA101"), "Prof. A")), aluno)
+			.andExpect(status().isForbidden());
+	}
+
+	/** Aluno que segue o fluxo publicado deste curso. */
+	private String alunoDoCurso() throws Exception {
+		String sufixo = System.nanoTime() % 1_000_000 + "-" + SEQUENCIA.incrementAndGet();
+		Aluno aluno = new Aluno("aluno-of" + sufixo + "@teste.dev", "Aluno " + sufixo, codificador.encode("senha123"),
+				"OF" + sufixo);
+		aluno.setFluxo(fluxo);
+		usuarioRepository.save(aluno);
+		return login(aluno.getEmail(), "senha123");
+	}
+
+	private void salvarDuasOfertas() throws Exception {
+		String corpo = """
+				{"ofertas": [
+				  {"disciplinaId": %d, "professor": "Prof. Bruno", "cargaFlexivel": false,
+				   "blocos": [{"dia": "SEG", "horaInicio": "08:00", "horaFim": "10:00"}]},
+				  {"disciplinaId": %d, "professor": "Profa. Ana", "cargaFlexivel": true, "blocos": []}
+				]}
+				""".formatted(id("AA101"), id("AC01"));
+		autenticado(json(put(ofertas()), corpo), coordenador).andExpect(status().isOk());
 	}
 
 	private String ofertas() {
