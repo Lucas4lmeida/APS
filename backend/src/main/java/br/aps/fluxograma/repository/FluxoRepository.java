@@ -11,5 +11,7 @@ public interface FluxoRepository extends JpaRepository<Fluxo, Long> {
 
 	List<Fluxo> findByCursoIdOrderByVigenciaInicioDesc(Long cursoId);
 
+	boolean existsByCursoId(Long cursoId);
+
 	Optional<Fluxo> findByCursoIdAndNome(Long cursoId, String nome);
 }
