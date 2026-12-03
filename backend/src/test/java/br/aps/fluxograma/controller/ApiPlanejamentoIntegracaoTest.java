@@ -98,7 +98,8 @@ class ApiPlanejamentoIntegracaoTest {
 			.andExpect(jsonPath("$.erro").value("Algumas disciplinas não podem entrar no semestre simulado escolhido"))
 			.andExpect(jsonPath("$.detalhes", hasSize(1)))
 			.andExpect(jsonPath("$.detalhes[0].campo").value("semestres[0].disciplinas"))
-			.andExpect(jsonPath("$.detalhes[0].mensagem", containsString("faltam os pré-requisitos CC122")));
+			.andExpect(jsonPath("$.detalhes[0].mensagem",
+					containsString("CC128 — Cálculo Diferenc. e Integral III em " + inicial + ": faltam os pré-requisitos CC122")));
 
 		// Cursada e cursando não são selecionáveis
 		autenticado(json(post("/alunos/" + aluno.id() + "/planejamentos"),
