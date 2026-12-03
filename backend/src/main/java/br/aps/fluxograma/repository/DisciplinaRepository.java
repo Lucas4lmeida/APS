@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 import br.aps.fluxograma.model.Disciplina;
@@ -24,4 +25,11 @@ public interface DisciplinaRepository extends JpaRepository<Disciplina, Long> {
 			group by d.fluxo.id, d.tipo
 			""")
 	List<Object[]> totaisPorFluxoDoCurso(Long cursoId);
+
+	boolean existsByFluxoIdAndSemestre(Long fluxoId, Integer semestre);
+
+	/** Leva as disciplinas de um semestre para outro número (remoção de semestre do meio). */
+	@Modifying(flushAutomatically = true, clearAutomatically = true)
+	@Query("update Disciplina d set d.semestre = :novo where d.fluxo.id = :fluxoId and d.semestre = :antigo")
+	int moverSemestre(Long fluxoId, Integer antigo, Integer novo);
 }

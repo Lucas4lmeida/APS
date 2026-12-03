@@ -28,4 +28,6 @@ public interface PlanejamentoRepository extends JpaRepository<Planejamento, Long
 	@Modifying(flushAutomatically = true)
 	@Query("update Planejamento p set p.principal = false where p.aluno.id = :alunoId and p.principal = true and p.id <> :excetoId")
 	int desmarcarPrincipal(Long alunoId, Long excetoId);
+
+	boolean existsByFluxoId(Long fluxoId);
 }

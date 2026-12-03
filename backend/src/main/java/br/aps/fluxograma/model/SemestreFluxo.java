@@ -49,4 +49,8 @@ public class SemestreFluxo {
 	public String getTitulo() {
 		return titulo;
 	}
+
+	public void renomear(String titulo) {
+		this.titulo = titulo;
+	}
 }

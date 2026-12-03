@@ -24,4 +24,14 @@ public interface CursaRepository extends JpaRepository<Cursa, CursaId> {
 			  and c.id.disciplinaId in (select d.id from Disciplina d where d.fluxo.id = :fluxoId)
 			""")
 	boolean existeMarcacaoNoFluxo(Long alunoId, Long fluxoId);
+
+	/** Algum aluno marcou a disciplina (cursada ou cursando). */
+	boolean existsByIdDisciplinaId(Long disciplinaId);
+
+	/** Algum aluno marcou alguma disciplina do fluxo, inclusive quem já trocou de fluxo. */
+	@Query("""
+			select count(c) > 0 from Cursa c
+			where c.id.disciplinaId in (select d.id from Disciplina d where d.fluxo.id = :fluxoId)
+			""")
+	boolean existeMarcacaoEmDisciplinaDoFluxo(Long fluxoId);
 }

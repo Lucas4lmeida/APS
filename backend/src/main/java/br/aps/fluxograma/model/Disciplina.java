@@ -122,4 +122,29 @@ public class Disciplina {
 	public Set<Disciplina> getPreRequisitos() {
 		return preRequisitos;
 	}
+
+	/** Dados editados no editor (HU20). Só o pré-requisito externo pode ficar pendente. */
+	public void editar(String codigo, String nome, int creditos, int cargaHoraria, TipoDisciplina tipo,
+			Integer semestre) {
+		this.codigo = codigo;
+		this.nome = nome;
+		this.creditos = creditos;
+		this.cargaHoraria = cargaHoraria;
+		this.tipo = tipo;
+		this.semestre = semestre;
+		if (tipo != TipoDisciplina.EXTERNA) {
+			this.pendente = false;
+		}
+	}
+
+	/** Posição na linha do semestre (ou no catálogo de optativas), a partir de 0. */
+	public void posicionar(Integer semestre, int ordem) {
+		this.semestre = semestre;
+		this.ordem = ordem;
+	}
+
+	/** O coordenador confirma que o código não encontrado no CSV é mesmo um pré-requisito externo. */
+	public void confirmarExterna() {
+		this.pendente = false;
+	}
 }
