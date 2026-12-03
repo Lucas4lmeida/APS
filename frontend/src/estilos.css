@@ -2687,3 +2687,229 @@ a.destino:focus-visible {
     grid-column: 1 / -1;
   }
 }
+
+/* Cadastrar oferta do período (T10) */
+.coord-filtros {
+  display: grid;
+  grid-template-columns: minmax(160px, 220px) minmax(0, 600px) 1fr;
+  gap: 20px;
+  align-items: end;
+}
+
+.coord-filtros .campo,
+.coord-filtros select {
+  min-width: 0;
+}
+
+.coord-estado-oferta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  align-self: center;
+}
+
+.coord-estado-oferta small {
+  color: var(--apoio);
+  font-size: 0.75rem;
+}
+
+.coord-resumo-oferta {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-top: 24px;
+  padding: 22px 24px;
+  border-radius: 12px;
+  background: var(--primaria-suave);
+}
+
+.coord-resumo-oferta > strong {
+  min-width: 48px;
+  color: var(--primaria);
+  font-family: var(--mono);
+  font-size: 2.4rem;
+  font-weight: 500;
+}
+
+.coord-resumo-oferta > div {
+  flex: 1;
+}
+
+.coord-resumo-oferta h2 {
+  font-size: 1.5rem;
+}
+
+.coord-resumo-oferta small {
+  color: var(--apoio);
+  font-size: 0.8rem;
+}
+
+.coord-resumo-oferta .botao,
+.coord-rodape-oferta .botao {
+  min-height: 44px;
+}
+
+.coord-dica-oferta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 20px 0 0;
+  color: var(--apoio);
+  font-size: 0.82rem;
+}
+
+.coord-secao-oferta .coord-lista-topo {
+  margin-top: 36px;
+}
+
+.coord-secao-oferta .coord-lista-topo small {
+  display: block;
+  margin-top: 4px;
+}
+
+.coord-tabela-oferta .coord-tabela-linha {
+  grid-template-columns: 70px 90px minmax(180px, 1.6fr) minmax(200px, 1.2fr) minmax(180px, 1fr);
+  padding: 12px 20px;
+}
+
+.coord-tabela-oferta .coord-tabela-linha.cabecalho {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.coord-tabela-oferta .coord-tabela-linha.marcada {
+  background: var(--primaria-suave);
+}
+
+.coord-tabela-oferta input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  margin-left: 12px;
+  accent-color: var(--primaria);
+  cursor: pointer;
+}
+
+.coord-codigo {
+  color: var(--apoio);
+  font-size: 0.8rem;
+}
+
+.marcada .coord-codigo {
+  color: var(--primaria);
+}
+
+.coord-ponta small {
+  color: var(--apoio);
+  font-size: 0.72rem;
+}
+
+.coord-campo-oferta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.coord-campo-oferta input {
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--linha-forte);
+  border-radius: 6px;
+  background: var(--superficie);
+  font: inherit;
+  font-size: 0.82rem;
+}
+
+.coord-campo-oferta input:focus {
+  outline: 2px solid var(--primaria-suave);
+  border-color: var(--primaria);
+}
+
+.coord-campo-oferta.com-erro input {
+  border-color: var(--erro);
+}
+
+.coord-campo-oferta small {
+  color: var(--erro);
+  font-size: 0.72rem;
+}
+
+.coord-rodape-oferta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.coord-rodape-oferta > div {
+  flex: 1;
+}
+
+.coord-rodape-oferta h2 {
+  margin-bottom: 4px;
+  font-size: 1.5rem;
+}
+
+.coord-rodape-oferta small {
+  color: var(--apoio);
+  font-size: 0.8rem;
+}
+
+.coord-rodape-oferta .coord-situacao {
+  margin-top: 8px;
+  font-size: 0.8rem;
+}
+
+.coord-aviso-oferta {
+  margin-top: 16px;
+}
+
+@media (max-width: 1100px) {
+  .coord-filtros {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .coord-estado-oferta {
+    grid-column: 1 / -1;
+    align-items: flex-start;
+  }
+
+  .coord-tabela-oferta .coord-tabela-linha {
+    grid-template-columns: 40px 80px minmax(0, 1fr);
+    min-width: 0;
+  }
+
+  .coord-tabela-oferta .coord-tabela-linha.cabecalho span:nth-child(n + 4) {
+    display: none;
+  }
+
+  .coord-tabela-oferta .coord-campo-oferta {
+    grid-column: 2 / -1;
+  }
+
+  .coord-tabela-oferta .coord-tabela-rodape {
+    min-width: 0;
+  }
+
+  .coord-tabela-oferta input[type='checkbox'] {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .coord-filtros {
+    grid-template-columns: 1fr;
+  }
+
+  .coord-resumo-oferta,
+  .coord-rodape-oferta {
+    flex-wrap: wrap;
+  }
+
+  .coord-resumo-oferta .botao {
+    width: 100%;
+  }
+}

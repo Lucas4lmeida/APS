@@ -15,6 +15,7 @@ import { PainelCoordenador } from './telas/coordenador/PainelCoordenador'
 import { NovoFluxo } from './telas/coordenador/NovoFluxo'
 import { ImportarCsv } from './telas/coordenador/ImportarCsv'
 import { Equivalencias } from './telas/coordenador/Equivalencias'
+import { Ofertas } from './telas/coordenador/Ofertas'
 
 export function App() {
   const [sessao, setSessao] = useState<Sessao | null>(() => lerSessao())
@@ -56,7 +57,7 @@ export function App() {
           tela = <Equivalencias usuario={usuario} />
           break
         case 'ofertas':
-          tela = <PainelEmConstrucao nome="Oferta do período" task="T10" usuario={usuario.nome} />
+          tela = <Ofertas usuario={usuario} />
           break
       }
     }
