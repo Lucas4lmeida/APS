@@ -3,7 +3,8 @@ import { useEffect, useState } from 'react'
 // Navegação única do aluno (docs/prototipo-figma.md, item D10), pela URL: #/simulacao, #/planejamentos…
 // Recarregar a página mantém a tela. Para ligar uma tela nova, troque o <EmConstrucao> dela no App.tsx.
 
-export type Destino = 'matriz' | 'simulacao' | 'matricula' | 'troca-de-fluxo' | 'planejamentos' | 'previsao'
+export type Destino =
+  'matriz' | 'simulacao' | 'matricula' | 'troca-de-fluxo' | 'planejamentos' | 'previsao' | 'horarios-indisponiveis'
 
 export const DESTINOS: { id: Destino; nome: string; task: string }[] = [
   { id: 'matriz', nome: 'Matriz', task: 'MVP' },
@@ -14,6 +15,9 @@ export const DESTINOS: { id: Destino; nome: string; task: string }[] = [
   { id: 'previsao', nome: 'Previsão de formatura', task: 'T14' },
 ]
 
+// Fora da barra do topo (D10 tem 6 destinos); chega-se pela Matrícula do período.
+const OUTRAS_TELAS: Destino[] = ['horarios-indisponiveis']
+
 const PADRAO: Destino = 'matriz'
 
 export function hrefDe(destino: Destino) {
@@ -22,7 +26,7 @@ export function hrefDe(destino: Destino) {
 
 export function lerDestino(): Destino {
   const id = window.location.hash.replace(/^#\/?/, '').split(/[/?]/)[0]
-  return DESTINOS.some((d) => d.id === id) ? (id as Destino) : PADRAO
+  return DESTINOS.some((d) => d.id === id) || OUTRAS_TELAS.includes(id as Destino) ? (id as Destino) : PADRAO
 }
 
 export function irPara(destino: Destino) {

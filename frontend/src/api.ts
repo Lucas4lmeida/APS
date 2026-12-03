@@ -27,6 +27,8 @@ import type {
   Sessao,
   PlanejamentoFluxograma,
   HorarioIndisponivel,
+  DadosHorario,
+  ConflitosPlanejamento,
   SimulacaoTroca,
   Situacao,
 } from './tipos'
@@ -156,6 +158,13 @@ export const api = {
     requisicao<PlanejamentoFluxograma>('GET', `/planejamentos/${planejamentoId}/fluxograma`),
   horariosIndisponiveis: (alunoId: number) =>
     requisicao<HorarioIndisponivel[]>('GET', `/alunos/${alunoId}/horarios-indisponiveis`),
+  cadastrarHorario: (alunoId: number, dados: DadosHorario) =>
+    requisicao<HorarioIndisponivel>('POST', `/alunos/${alunoId}/horarios-indisponiveis`, dados),
+  atualizarHorario: (horarioId: number, dados: DadosHorario) =>
+    requisicao<HorarioIndisponivel>('PUT', `/horarios-indisponiveis/${horarioId}`, dados),
+  removerHorario: (horarioId: number) => requisicao<void>('DELETE', `/horarios-indisponiveis/${horarioId}`),
+  conflitos: (planejamentoId: number, periodoId: number) =>
+    requisicao<ConflitosPlanejamento>('GET', `/planejamentos/${planejamentoId}/conflitos?periodoId=${periodoId}`),
 
   // Admin institucional (HU01, HU02)
   criarCurso: (dados: DadosCurso) => requisicao<Curso>('POST', '/cursos', dados),

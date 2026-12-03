@@ -271,7 +271,9 @@ function ForaDoPeriodo({ base }: { base: Base }) {
           <span>Escolha as disciplinas semestre a semestre.</span>
         </li>
         <li>
-          <strong>Informe seus horários</strong>
+          <strong>
+            <a href={hrefDe('horarios-indisponiveis')}>Informe seus horários</a>
+          </strong>
           <span>Cadastre quando você não pode ter aula.</span>
         </li>
         <li>
@@ -557,6 +559,14 @@ function PeriodoAberto({ base, periodo }: { base: Base; periodo: PeriodoMatricul
           </ul>
         </div>
       )}
+      <p className="matricula-horarios texto-apoio">
+        {base.horarios.length === 0
+          ? 'Nenhum horário indisponível cadastrado. '
+          : 'Os avisos consideram também os seus horários indisponíveis. '}
+        <a href={hrefDe('horarios-indisponiveis')}>
+          {base.horarios.length === 0 ? 'Informar horários indisponíveis' : 'Editar horários indisponíveis'}
+        </a>
+      </p>
       {semOferta.length > 0 && (
         <p className="alerta info">
           {semOferta.map((id) => codigoPorId.get(id) ?? id).join(', ')}{' '}
