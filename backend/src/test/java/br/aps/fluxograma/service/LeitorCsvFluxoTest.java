@@ -31,6 +31,7 @@ class LeitorCsvFluxoTest {
 		assertThat(resultado.erros()).isEmpty();
 		assertThat(resultado.avisos()).isEmpty();
 		assertThat(resultado.linhas()).hasSize(40);
+		assertThat(resultado.totalLinhas()).isEqualTo(40);
 		assertThat(resultado.linhas()).filteredOn(Linha::optativa).hasSize(11);
 		assertThat(resultado.linhas()).filteredOn(l -> l.semestre() == 1)
 			.extracting(Linha::codigo)
@@ -51,6 +52,17 @@ class LeitorCsvFluxoTest {
 
 		assertThat(resultado.valido()).isTrue();
 		assertThat(resultado.linhas().get(2).preRequisitos()).containsExactly("A1", "B1", "EXT:X9");
+	}
+
+	@Test
+	@DisplayName("Total de linhas conta as de disciplina, inclusive as com erro, sem cabeçalho e linhas em branco")
+	void totalDeLinhas() {
+		LeitorCsvFluxo.Resultado resultado = LeitorCsvFluxo
+			.ler(CABECALHO + "A1;Disciplina A;1;4;68;;Não\n\n   \nB1;;1;4;68;;Não\nC1;Disciplina C;1;x;68;;Não\n");
+
+		assertThat(resultado.totalLinhas()).isEqualTo(3);
+		assertThat(resultado.linhas()).extracting(Linha::codigo).containsExactly("A1");
+		assertThat(resultado.erros()).extracting(DetalheErro::linha).containsExactly(5, 6);
 	}
 
 	@Test
