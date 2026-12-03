@@ -15,7 +15,7 @@ Nesta versão o sistema não se integra ao SISACAD: o aluno informa o próprio h
 | [docs/prototipo-figma.md](docs/prototipo-figma.md) | Telas do protótipo por HU e telas que ainda faltam desenhar |
 | [docs/revisao-de-discrepancias.md](docs/revisao-de-discrepancias.md) | Discrepâncias encontradas entre HUs, arquitetura e Figma, e a decisão tomada para cada uma |
 | [docs/originais/](docs/originais/) | Histórias de Usuário e Documento de Arquitetura como foram entregues |
-| [backend/](backend/) · [frontend/](frontend/) | Código do MVP: API Spring Boot e front-end React |
+| [backend/](backend/) · [frontend/](frontend/) | Código: API Spring Boot e front-end React |
 
 Os arquivos em `docs/` (fora de `originais/`) são a referência para o desenvolvimento: onde diferirem dos documentos entregues, valem eles.
 
@@ -26,11 +26,23 @@ Protótipo: [Fluxograma Acadêmico no Figma](https://www.figma.com/design/9nVlzI
 - **Front-end:** React (SPA)
 - **Back-end:** Java + Spring Boot (Spring MVC, Spring Data JPA, Spring Security com JWT, springdoc-openapi)
 - **Banco de dados:** PostgreSQL
-- **Ambiente:** Docker Compose (depois do MVP; o MVP roda sem Docker)
+- **Ambiente:** Docker Compose, ou execução local só com Java e Node (veja [Como rodar](#como-rodar-com-docker))
 
 ## Situação
 
-Especificação revisada e alinhada com o protótipo (novembro de 2026). Primeira entrega: o MVP da jornada do aluno, em `backend/` e `frontend/`, que roda sem Docker (veja [Como rodar](#como-rodar-mvp-sem-docker); escopo na [arquitetura](docs/arquitetura.md#7-entregas)). Todas as telas que faltavam (D1 a D12) já foram desenhadas, inclusive a navegação única do aluno (D10), que o front-end já implementa. Detalhes em [Telas que faltam](docs/prototipo-figma.md#telas-que-faltam).
+Atualizado em 3 de dezembro de 2026. O `main` tem as três áreas do sistema:
+
+- **Admin institucional:** cursos, coordenadores e períodos de matrícula (HU01, HU02).
+- **Coordenação:** painel, novo fluxo do zero, duplicando ou por CSV, editor visual com publicação e "Ver como aluno", equivalências e oferta do período (HU03, HU04, HU05, HU20).
+- **Aluno:** criar conta e entrar, escolher o fluxo, matriz com estados, detalhes e modo foco, marcar cursada e cursando (HU06 a HU09, HU18, HU19, HU22); simulação semestre a semestre, meus planejamentos e previsão de formatura (HU10, HU11, HU15, HU21); troca de fluxo com confirmação (HU12, HU13); matrícula do período, com aviso de conflito de horário (HU14 a HU16).
+
+**Falta:**
+
+- **HU17, tela de horários indisponíveis (T20):** a API já cadastra os horários e a Matrícula do período já avisa o conflito com eles, mas o aluno ainda não tem a tela para informá-los.
+- **HU12:** iniciar um planejamento já no fluxo simulado, a partir da troca de fluxo. Hoje o planejamento usa sempre o fluxo atual do aluno.
+- **HU01:** o admin institucional fazer as ações do coordenador pela interface. A API já permite; a área do admin ainda só tem cursos, coordenadores e períodos.
+
+A especificação foi revisada e alinhada com o protótipo em novembro de 2026; todas as telas que faltavam (D1 a D12) foram desenhadas ([Telas que faltam](docs/prototipo-figma.md#telas-que-faltam)).
 
 ## Equipe
 
@@ -50,9 +62,7 @@ docker compose up --build
 
 Sobe o PostgreSQL, a API e o front. O front fica em http://localhost:5173 e a API em http://localhost:8080 (Swagger em http://localhost:8080/swagger-ui). Para usar outras portas: `PORTA_WEB=3000 PORTA_API=8081 docker compose up --build`. Usa o perfil `dev`, com as mesmas contas de desenvolvimento listadas abaixo. Os dados ficam no volume `dados-postgres`; `docker compose down -v` apaga tudo para recomeçar do zero.
 
-## Como rodar (MVP, sem Docker)
-
-O MVP cobre a jornada do aluno: criar conta e entrar (HU22), escolher o fluxo (HU06), ver a matriz com os estados e o resumo (HU08), marcar as disciplinas já cursadas (HU07), abrir os detalhes com a cadeia de pré-requisitos em modo foco (HU09) e marcar ou desmarcar cursando e cursada (HU18, HU19).
+## Como rodar sem Docker
 
 Precisa de **Java 21** e **Node.js 20 ou mais novo**.
 
@@ -77,7 +87,7 @@ npm run dev
 
 Abra http://localhost:5173. O Vite repassa as chamadas `/api` para a API na porta 8080.
 
-**Contas de desenvolvimento** (criadas só no perfil `dev`, que é o padrão; nunca use em produção):
+**Contas de desenvolvimento** (criadas só no perfil `dev`, que é o padrão, inclusive no Docker; nunca use em produção):
 
 | Papel | Login | Senha |
 |---|---|---|
@@ -85,8 +95,8 @@ Abra http://localhost:5173. O Vite repassa as chamadas `/api` para a API na port
 | Coordenador | `coordenacao.cc@aps.dev` | `coord123` |
 | Admin institucional | `admin@aps.dev` | `admin123` |
 
+Os dados de desenvolvimento não incluem período de matrícula, ofertas nem um segundo fluxo. Para ver a Matrícula do período e a Troca de fluxo, crie um período aberto como admin e, como coordenador, cadastre as ofertas e publique um segundo fluxo (por exemplo, duplicando o 2023.1) com as equivalências entre os dois.
+
 **Primeiro admin institucional:** é criado pela migração `V2_04` na primeira vez que a API sobe num banco sem admin. No perfil `dev` ele é o `admin@aps.dev` da tabela acima. Fora do perfil `dev`, defina `ADMIN_SENHA` (e, se quiser, `ADMIN_EMAIL` e `ADMIN_NOME`); sem ela a API não sobe num banco sem admin.
 
 **Testes:** `./mvnw verify` em `backend/` (unitários e de integração, com o PostgreSQL embutido) e `npm run build` em `frontend/` (checagem de tipos e build).
-
-**Fora do MVP (próximos passos):** telas do coordenador e do admin (HU01 a HU05, HU20), simulação, planejamentos e previsão de formatura (HU10, HU11, HU21), troca de fluxo (HU12, HU13), matrícula do período e horários (HU14 a HU17).
