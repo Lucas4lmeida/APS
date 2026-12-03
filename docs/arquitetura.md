@@ -28,7 +28,7 @@ flowchart LR
 | Banco de dados | PostgreSQL | Domínio relacional; restrição de exclusão para períodos sobrepostos (HU02) |
 | Autenticação | JWT com o papel no token | API sem estado e controle por ator |
 | Documentação da API | OpenAPI com springdoc-openapi, em `/swagger-ui` | Contrato sempre atualizado |
-| Ambiente | Docker Compose (Spring Boot + PostgreSQL), depois do MVP; até lá, execução local sem Docker (seção 6) | Ambiente idêntico para todos; o MVP roda só com Java e Node |
+| Ambiente | Docker Compose (PostgreSQL, Spring Boot e front-end), ou execução local sem Docker (seção 6) | Ambiente idêntico para todos; sem Docker, basta Java e Node |
 
 Dentro do back-end, cada camada só usa a imediatamente inferior. Microsserviços continuam descartados.
 
@@ -273,16 +273,19 @@ PUT e DELETE são idempotentes.
 
 ## 6. Ambiente
 
-**Agora (MVP): execução local, sem Docker.** Basta Java 21 e Node.js 20 ou mais novo; os comandos estão no README.
+**Docker Compose.** `docker compose up --build` na raiz sobe três containers: PostgreSQL 17, a API (jar compilado com o Maven Wrapper e rodando no JRE 21) e o front-end compilado e servido pelo nginx, que também repassa `/api` para a API. Usa o perfil `dev`. Portas padrão 5173 (front) e 8080 (API), trocáveis por `PORTA_WEB` e `PORTA_API`; os dados ficam no volume `dados-postgres`.
+
+**Execução local, sem Docker.** Basta Java 21 e Node.js 20 ou mais novo; os comandos estão no README.
 
 - **API:** `./mvnw spring-boot:test-run` (Maven Wrapper, sem instalar o Maven) sobe o Spring Boot com um PostgreSQL embutido, o mesmo dos testes de integração, com os dados em `~/.aps-fluxograma/pg-dados`. Com um PostgreSQL próprio: `./mvnw spring-boot:run` e as variáveis `DB_URL`, `DB_USUARIO` e `DB_SENHA`.
 - **Front-end:** `npm run dev` (Vite), que repassa `/api` para a API na porta 8080.
 - **Dados de desenvolvimento:** o perfil `dev`, padrão, cria o curso CC, o fluxo 2023.1 lido de `docs/exemplos/modelo-fluxo.csv`, um coordenador e um aluno de demonstração (o admin vem da migração do primeiro admin, `V2_04`, com a senha do README), com nome genérico, com os semestres 1 a 4 cursados. As senhas valem só para desenvolvimento e estão no README; em produção usa-se o perfil `prod`, sem esses dados.
 - **Windows:** a API guarda os sockets locais do Java em `~/.aps-fluxograma/sockets`, porque em algumas máquinas a pasta temporária do sistema impede o servidor web de subir.
 
-**Depois: Docker Compose.** Um container Spring Boot, um PostgreSQL e o front-end servido junto, para todos rodarem o projeto do mesmo jeito sem instalar JDK e Postgres.
+**Produção (perfil `prod`).** Sem os dados de desenvolvimento: o banco começa só com o primeiro admin, criado pela `V2_04` com `ADMIN_EMAIL` e `ADMIN_SENHA`, que cadastra cursos e coordenadores; os fluxos vêm da coordenação. Também exige `JWT_SEGREDO` e as variáveis do banco.
 
 ## 7. Entregas
 
-- **MVP — jornada do aluno:** HU22 (criar conta e entrar), HU06 (escolher o fluxo), HU07 (marcar cursadas), HU08 (matriz com estados e resumo), HU09 (detalhes e modo foco) e HU18/HU19 (cursando, desmarcar). No MVP o admin existe só nos dados de desenvolvimento; a migração do primeiro admin (seção 2) entra com as telas do admin.
-- **Próximas:** telas do coordenador e do admin (HU01 a HU05, HU20), simulação, planejamentos e previsão (HU10, HU11, HU21), troca de fluxo (HU12, HU13), matrícula do período e horários (HU14 a HU17) e a dockerização.
+- **MVP — jornada do aluno (entregue):** HU22 (criar conta e entrar), HU06 (escolher o fluxo), HU07 (marcar cursadas), HU08 (matriz com estados e resumo), HU09 (detalhes e modo foco) e HU18/HU19 (cursando, desmarcar).
+- **Segunda entrega (entregue em dezembro de 2026):** telas do admin (HU01, HU02) com o primeiro admin por migração; telas da coordenação (HU03 a HU05, HU20); simulação, planejamentos e previsão (HU10, HU11, HU15, HU21); troca de fluxo (HU12, HU13); matrícula do período com conflito de horário (HU14, HU16); back-end dos horários indisponíveis (HU17); Docker Compose.
+- **Falta:** a tela de horários indisponíveis (HU17, T20); iniciar um planejamento no fluxo simulado, a partir da troca de fluxo (HU12), o que pede um `fluxoId` opcional no `POST` de planejamentos; e as ações do coordenador na área do admin (HU01), que a API já aceita.
