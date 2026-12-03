@@ -153,6 +153,13 @@ Todos os endpoints, exceto login e cadastro, exigem o token JWT. Coluna **Papel*
 | GET | `/fluxos/{id}/avisos` | C | HU20 | Avisos que impedem a publicação |
 | POST | `/fluxos/{id}/publicacao` | C | HU20 | Publicar; 409 se houver avisos |
 
+Criação de fluxo (T05). "C" vale para o coordenador **do próprio curso** e para o admin institucional; nos outros cursos a resposta é 403.
+
+- `POST /cursos/{id}/fluxos` recebe `{ "nome", "vigenciaInicio", "quantidadeSemestres", "creditosOptativosExigidos", "baseFluxoId"? }` e devolve 201 com o fluxo completo (mesmo formato de `GET /fluxos/{id}`), sempre `RASCUNHO`. Sem `baseFluxoId`, cria os semestres vazios. Com ele, copia do fluxo base (do mesmo curso; outro curso → 422) semestres, disciplinas (inclusive externas e pendentes), ordem e pré-requisitos; `quantidadeSemestres` maior que o da base acrescenta semestres vazios. Equivalências e ofertas não são copiadas. Nome repetido no curso → 409 com `campo: "nome"`.
+- `POST /cursos/{id}/fluxos/importacao/validacao` recebe `multipart/form-data` com a parte `arquivo` e devolve `{ totalLinhas, linhasValidas, linhasComErro, linhasComAviso, podeImportar, disciplinas: [ { linha, codigo, nome, semestre, creditos, cargaHoraria, preRequisitos, optativa } ], erros, avisos }`. Erros (formato) impedem a importação; avisos (pré-requisito fora do arquivo) não. Nada é gravado.
+- `POST /cursos/{id}/fluxos/importacao` recebe `multipart/form-data` com `arquivo`, `nome`, `vigenciaInicio`, `creditosOptativosExigidos` e `quantidadeSemestres` opcional, e devolve 201 com o fluxo completo. Erro de formato → 422 com os detalhes por linha e campo.
+- Arquivo: UTF-8 (com ou sem BOM; outra codificação → 422) e até 5 MB (acima → 413). Sem a parte `arquivo` → 400 com `campo: "arquivo"`.
+
 ### 4.4 Equivalências e ofertas (coordenador)
 
 | Método | Endpoint | Papel | HU | Descrição |
