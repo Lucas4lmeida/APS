@@ -23,7 +23,7 @@ Também foi considerado o comentário do professor sobre o protótipo: o coorden
 | A. HU × Arquitetura | 12 | 📘 todos resolvidos na especificação |
 | B. Figma × HU/Arquitetura (funcionalidades) | 18 | 📘 resolvidos; parte também ✅ no Figma; 6 dependem de tela nova 🟡 |
 | C. Dados inconsistentes dentro do Figma | 8 | ✅ corrigidos no Figma |
-| D. Telas que faltam no Figma | 12 | ✅ D1 a D9, D11 e D12 desenhados · 🟡 D10 (navegação única) pendente no Figma, já implementada no MVP (lista em [prototipo-figma.md](prototipo-figma.md#telas-que-faltam)) |
+| D. Telas que faltam no Figma | 12 | ✅ D1 a D12 desenhados, inclusive D10 (navegação única), já implementada no front-end (lista em [prototipo-figma.md](prototipo-figma.md#telas-que-faltam)) |
 
 ---
 
@@ -64,7 +64,7 @@ Também foi considerado o comentário do professor sobre o protótipo: o coorden
 | B14 | HU06 pede escolher o curso antes do fluxo; a tela "Selecionar fluxo" vai direto aos fluxos. | HU06: com um único curso (caso desta versão), a escolha de curso é pulada. | 📘 |
 | B15 | O fluxo 2027.1 aparece como "prévia" na troca, mas não na seleção inicial. | Regra: fluxos em prévia aparecem só na simulação de troca (HU06/HU12). | 📘 |
 | B16 | Login: "Use as credenciais da sua instituição" (sugere login institucional), "alunos e coordenadores" (sem admin), "Esqueci minha senha" sem HU/endpoint e nenhum caminho para o aluno criar conta. | Textos corrigidos no Figma; o link vira "Primeiro acesso? Criar conta". Recuperação de senha fica fora desta versão. Falta a tela de cadastro. | 📘 ✅ 🟡 (D1) |
-| B17 | O aluno tem duas navegações diferentes: barra lateral na Matriz (sem Previsão) e barra superior nas demais telas (sem Matriz, Matrícula e Troca). | Uma navegação única com todas as áreas do aluno. | 🟡 (D10) |
+| B17 | O aluno tem duas navegações diferentes: barra lateral na Matriz (sem Previsão) e barra superior nas demais telas (sem Matriz, Matrícula e Troca). | Uma navegação única com todas as áreas do aluno: a barra no topo com os 6 destinos, em todas as telas. | ✅ (D10) |
 | B18 | O rótulo "↑ externo" usava vermelho (#A2443D) em disciplinas a cursar, contra a HU08. | Trocado para o neutro do protótipo (#6B6558) nas telas Matriz curricular, Detalhes de disciplina e Modo foco. | ✅ |
 
 ## C. Dados inconsistentes dentro do Figma (todos corrigidos)
@@ -97,6 +97,6 @@ Sem estas telas as HUs correspondentes não têm base visual para o front-end. A
 | D7 | Matrícula do período: estado "fora do período" e escolha do planejamento usado | HU14 | ✅ desenhado (fora do período e seletor do planejamento) |
 | D8 | Novo fluxo: campo "Créditos optativos exigidos" | HU03 | ✅ incluído na tela existente |
 | D9 | Meus planejamentos: definir como principal, renomear, remover | HU11 | ✅ desenhado |
-| D10 | Navegação única do aluno | — | 🟡 falta no Figma (já implementada no MVP) |
+| D10 | Navegação única do aluno | — | ✅ barra no topo em todas as telas do aluno; implementada no front-end (T21) |
 | D11 | Painel do coordenador listando também o fluxo 2027.1 (rascunho/prévia) | HU03, HU20 | ✅ incluído na tela existente |
 | D12 | Importar CSV: coluna "Carga horária" na pré-visualização | HU03 | ✅ desenhado |

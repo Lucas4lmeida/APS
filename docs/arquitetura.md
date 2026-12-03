@@ -177,7 +177,7 @@ Editor de fluxo (T06):
 | GET, POST | `/disciplinas/{id}/equivalencias` | C | HU04 | Listar e cadastrar equivalências (409 se repetida ou do mesmo fluxo) |
 | PUT | `/disciplinas/{id}/equivalencias/{equivalenteId}` | C | HU04 | Editar: troca o par por outro numa transação só (remover + cadastrar) |
 | DELETE | `/disciplinas/{id}/equivalencias/{equivalenteId}` | C | HU04 | Remover |
-| GET | `/periodos-matricula/{id}/fluxos/{fluxoId}/ofertas` | Todos | HU05, HU14 | Ofertas do período para o fluxo (aluno só vê durante o período aberto; a visão do aluno é a T17) |
+| GET | `/periodos-matricula/{id}/fluxos/{fluxoId}/ofertas` | Todos | HU05, HU14 | Ofertas do período para o fluxo (o aluno vê horário e professor só durante o período aberto) |
 | PUT | `/periodos-matricula/{id}/fluxos/{fluxoId}/ofertas` | C | HU05 | Substituir o conjunto de ofertas (422 se faltar horário/carga flexível ou responsável) |
 
 Equivalências (T09):
@@ -193,6 +193,7 @@ Ofertas (T10):
 - O `PUT` recebe `{ "ofertas": [{ "disciplinaId", "professor", "cargaFlexivel", "blocos" }] }` e substitui todas as ofertas do fluxo naquele período: a disciplina que não vier deixa de ser ofertada; lista vazia remove todas.
 - 422, sem salvar nada, com um detalhe por problema em `ofertas[i].<campo>`: professor vazio; sem horário e sem carga flexível; carga flexível com horário; hora de fim que não é depois da de início; horário repetido; disciplina de outro fluxo, repetida ou pré-requisito externo. Fluxo de outro curso que não o do período → 422.
 - O fluxo pode ser rascunho, para a coordenação preparar a oferta antes de publicar. Tabelas `oferta` e `bloco_horario` na `V2_10`.
+- Aluno (T17): só períodos do curso do seu fluxo (403 nos outros) e só fluxo publicado, o seu ou outro do curso (rascunho → 404). Fora do período aberto (`periodo.aberto: false`), cada oferta vem com `professor`, `cargaFlexivel` e `blocos` nulos; código, nome, créditos, tipo e semestre continuam. Aluno sem fluxo → 404. O `PUT` continua só da coordenação e do admin.
 
 ### 4.5 Aluno
 
@@ -219,6 +220,7 @@ Ofertas (T10):
 - Se as marcações mudam depois de salvar, o planejamento continua salvo: `GET` devolve `valido: false` e a lista `problemas`, e a seleção afetada não conta para desbloqueio nem créditos.
 - `totais` (lista, detalhe e fluxograma): créditos concluídos, cursando, planejados e pendentes em relação ao total exigido. Optativos acima do exigido não contam no total.
 - `GET /planejamentos/{id}/fluxograma` devolve o fluxo com os estados reais e, por semestre simulado, `disponiveis`, `selecionadas` e `liberadas` (ids), além de `disponiveisAoFinal` e `obrigatoriasPendentes`. O front da simulação (T12) recalcula os desbloqueios na hora com os pré-requisitos do fluxo, e o back confere de novo ao salvar.
+- `GET /planejamentos/{id}/previsao` (HU21, T14) devolve `conclusaoPrevista`, `duracaoSemestres`, `quantidadeDisciplinas`, os `semestres` do percurso (`semestreLetivo`, `situacao` `CONCLUIDO` ou `PLANEJADO`, `quantidadeDisciplinas` e `creditos`), os `totais`, `completo` e as `obrigatoriasPendentes`. Os concluídos são as obrigatórias cursadas agrupadas pelo semestre do fluxo e rotuladas para trás a partir de `semestreInicial` (seção 3.1).
 
 **Conflitos de horário (T18), contrato:**
 
