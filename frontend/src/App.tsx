@@ -6,6 +6,7 @@ import { SelecionarFluxo } from './telas/SelecionarFluxo'
 import { Matriz } from './telas/Matriz'
 import { Topo } from './componentes/Topo'
 import { MeusPlanejamentos } from './telas/MeusPlanejamentos'
+import { Matricula } from './telas/Matricula'
 import { EmConstrucao } from './telas/EmConstrucao'
 import { useCaminho, useDestino, useDestinoAdmin, useDestinoCoordenador } from './navegacao'
 import { AdminCursos } from './telas/admin/AdminCursos'
@@ -102,8 +103,10 @@ export function App() {
     case 'planejamentos':
       tela = <MeusPlanejamentos usuario={usuario} />
       break
+    case 'matricula':
+      tela = <Matricula usuario={usuario} />
+      break
     case 'simulacao': // T12
-    case 'matricula': // T19
     case 'troca-de-fluxo': // T16
     case 'previsao': // T14
       tela = <EmConstrucao destino={destino} />

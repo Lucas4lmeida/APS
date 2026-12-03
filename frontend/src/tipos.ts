@@ -170,6 +170,9 @@ export interface AtualizarPlanejamento {
   nome?: string
   principal?: boolean
   semestres?: { disciplinas: number[] }[]
+  /** "Confirmar seleção" (HU16): o back recusa com 409 se houver conflito de horário. */
+  confirmarSelecao?: boolean
+  periodoId?: number
 }
 
 /** Coordenador de um curso (HU01). */
@@ -339,4 +342,33 @@ export interface AvisoFluxo {
   codigo: string | null
   preRequisitoId: number | null
   mensagem: string
+}
+
+// Matrícula do período (HU14 a HU17)
+
+/** Semestre simulado no fluxograma do planejamento: ids de disciplinas do fluxo. */
+export interface SemestreSimulado {
+  numero: number
+  semestreLetivo: string
+  disponiveis: number[]
+  selecionadas: number[]
+  liberadas: number[]
+  creditos: number
+  creditosOptativos: number
+}
+
+export interface PlanejamentoFluxograma {
+  planejamento: PlanejamentoResumo
+  fluxo: FluxoDetalhe
+  semestres: SemestreSimulado[]
+  disponiveisAoFinal: number[]
+  obrigatoriasPendentes: number[]
+}
+
+/** Horário em que o aluno não pode ter aula (HU17). */
+export interface HorarioIndisponivel {
+  id: number
+  dia: DiaSemana
+  horaInicio: string
+  horaFim: string
 }

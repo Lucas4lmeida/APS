@@ -22,6 +22,8 @@ import type {
   PeriodoMatricula,
   PreviaImportacao,
   Sessao,
+  PlanejamentoFluxograma,
+  HorarioIndisponivel,
   Situacao,
 } from './tipos'
 
@@ -136,6 +138,10 @@ export const api = {
     requisicao<{ planejamento: PlanejamentoResumo }>('PUT', `/planejamentos/${planejamentoId}`, dados),
   removerPlanejamento: (planejamentoId: number) =>
     requisicao<void>('DELETE', `/planejamentos/${planejamentoId}`),
+  fluxogramaDoPlanejamento: (planejamentoId: number) =>
+    requisicao<PlanejamentoFluxograma>('GET', `/planejamentos/${planejamentoId}/fluxograma`),
+  horariosIndisponiveis: (alunoId: number) =>
+    requisicao<HorarioIndisponivel[]>('GET', `/alunos/${alunoId}/horarios-indisponiveis`),
 
   // Admin institucional (HU01, HU02)
   criarCurso: (dados: DadosCurso) => requisicao<Curso>('POST', '/cursos', dados),

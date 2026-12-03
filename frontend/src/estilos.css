@@ -3857,3 +3857,332 @@ button.ed-subtitulo.vazio {
     flex-wrap: wrap;
   }
 }
+
+/* ---------- Matrícula do período (T19) ---------- */
+.alerta.aviso {
+  background: var(--disponivel-fundo);
+  border: 1px solid var(--disponivel-borda);
+  color: var(--disponivel-texto);
+}
+
+.matricula-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin-bottom: 16px;
+  padding: 14px 18px;
+  background: var(--superficie);
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+}
+
+.matricula-filtros > div,
+.matricula-filtros label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+}
+
+.matricula-filtros small {
+  font-size: 0.72rem;
+  color: var(--apoio);
+}
+
+.matricula-filtros select {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: var(--primaria);
+}
+
+.matricula-filtros .texto-apoio {
+  font-size: 0.8rem;
+}
+
+.matricula-filtros .selo {
+  margin-left: auto;
+}
+
+.matricula-colunas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+  margin-top: 16px;
+}
+
+.matricula-coluna {
+  background: var(--superficie);
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.matricula-coluna header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px 6px;
+}
+
+.matricula-coluna h2 {
+  margin: 0;
+  font-family: var(--serifa);
+  font-size: 1.3rem;
+  font-weight: 500;
+}
+
+.matricula-legenda {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 0 18px 10px;
+  border-bottom: 1px solid var(--linha);
+  font-size: 0.72rem;
+  color: var(--apoio);
+}
+
+.matricula-legenda span:last-child {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.matricula-coluna ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.matricula-coluna li {
+  border-bottom: 1px solid var(--linha);
+}
+
+.matricula-coluna li.marcada {
+  background: var(--primaria-suave);
+}
+
+.matricula-coluna label {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 18px;
+  cursor: pointer;
+}
+
+.matricula-coluna input[type='checkbox'] {
+  margin-top: 16px;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--primaria);
+}
+
+.matricula-coluna .disciplina,
+.matricula-coluna .turma {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.matricula-coluna .disciplina {
+  flex: 1;
+  min-width: 0;
+}
+
+.matricula-coluna .disciplina strong {
+  font-weight: 500;
+}
+
+.matricula-coluna small {
+  font-size: 0.75rem;
+  color: var(--apoio);
+}
+
+.matricula-coluna .codigo {
+  font-family: var(--mono);
+  color: var(--primaria);
+}
+
+.matricula-coluna .turma {
+  min-width: 120px;
+  text-align: right;
+}
+
+.matricula-coluna .turma > span {
+  display: flex;
+  flex-direction: column;
+}
+
+.matricula-coluna .horas {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+}
+
+.matricula-coluna .turma .conflito {
+  color: var(--disponivel-texto);
+  font-weight: 500;
+}
+
+.matricula-nada {
+  margin: 0;
+  padding: 12px 18px;
+  font-size: 0.8rem;
+}
+
+.matricula-resumo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin-top: 20px;
+  padding: 16px 20px;
+  background: var(--superficie);
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+}
+
+.matricula-resumo > div:first-child {
+  flex: 1;
+  min-width: 200px;
+}
+
+.matricula-resumo h2 {
+  margin: 0;
+  font-family: var(--serifa);
+  font-size: 1.3rem;
+  font-weight: 500;
+}
+
+.matricula-resumo small {
+  font-size: 0.75rem;
+  color: var(--apoio);
+}
+
+.matricula-creditos {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+}
+
+.matricula-creditos strong {
+  font-family: var(--mono);
+  font-size: 1.2rem;
+  color: var(--primaria);
+}
+
+.matricula-nota {
+  margin-top: 10px;
+  font-size: 0.78rem;
+}
+
+.matricula-vazia {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 40px 24px;
+  text-align: center;
+  background: var(--superficie);
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+}
+
+.matricula-vazia h2 {
+  margin: 0;
+  font-family: var(--serifa);
+  font-size: 1.6rem;
+  font-weight: 500;
+}
+
+.matricula-vazia .texto-apoio {
+  max-width: 520px;
+}
+
+.matricula-vazia small {
+  font-size: 0.75rem;
+  color: var(--apoio);
+}
+
+.matricula-sem-horario {
+  margin-top: 20px;
+}
+
+.matricula-sem-horario header {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--linha);
+}
+
+.matricula-sem-horario li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 18px;
+}
+
+.matricula-sem-horario .nome {
+  flex: 1;
+}
+
+.matricula-passos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: passo;
+}
+
+.matricula-passos li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-left: 30px;
+  position: relative;
+  counter-increment: passo;
+  font-size: 0.85rem;
+}
+
+.matricula-passos li::before {
+  content: '0' counter(passo);
+  position: absolute;
+  left: 0;
+  font-family: var(--mono);
+  color: var(--primaria);
+}
+
+.matricula-passos span {
+  font-size: 0.78rem;
+  color: var(--apoio);
+}
+
+@media (max-width: 760px) {
+  .matricula-colunas,
+  .matricula-passos {
+    grid-template-columns: 1fr;
+  }
+
+  .matricula-filtros .selo {
+    margin-left: 0;
+  }
+
+  .matricula-filtros label {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .matricula-filtros select {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .matricula-coluna .turma {
+    min-width: 90px;
+  }
+}
