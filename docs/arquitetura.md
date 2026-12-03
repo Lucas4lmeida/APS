@@ -211,6 +211,13 @@ Ofertas (T10):
 - `totais` (lista, detalhe e fluxograma): créditos concluídos, cursando, planejados e pendentes em relação ao total exigido. Optativos acima do exigido não contam no total.
 - `GET /planejamentos/{id}/fluxograma` devolve o fluxo com os estados reais e, por semestre simulado, `disponiveis`, `selecionadas` e `liberadas` (ids), além de `disponiveisAoFinal` e `obrigatoriasPendentes`. O front da simulação (T12) recalcula os desbloqueios na hora com os pré-requisitos do fluxo, e o back confere de novo ao salvar.
 
+**Simulação de troca de fluxo (T15), contrato:**
+
+- `GET /alunos/{id}/fluxos/{fluxoId}/simulacao` só consulta: o fluxo do aluno não muda (a troca é a confirmação da HU13). Vale para fluxo publicado do mesmo curso, inclusive em prévia. Rascunho ou inexistente → 404; o próprio fluxo do aluno ou fluxo de outro curso → 422 com `campo: "fluxoId"`; aluno sem fluxo → 404.
+- Devolve `fluxoAtual` (`id`, `nome`, `vigenciaInicio`, `rotulo`), `fluxoSimulado` (mesmo formato de `GET /fluxos/{id}`, com o `estado` de cada disciplina) e `resumo` (o mesmo da Matriz, HU08, calculado no fluxo simulado).
+- `aproveitadas`: disciplinas do fluxo simulado que o aluno já cumpre, com `situacao` (CURSADA se alguma origem está cursada; senão, CURSANDO), `origens` (as do fluxo atual) e `porEquivalencia`. Pré-requisito externo cumprido é a mesma disciplina nos dois fluxos e é aproveitado pelo código (`porEquivalencia: false`).
+- `pendentes`: obrigatórias do fluxo simulado não aproveitadas. `semEquivalencia`: marcadas no fluxo atual sem correspondente no simulado, com a `situacao`; é a lista que a confirmação da troca (HU13) mostra.
+
 ### 4.6 Contrato e erros
 
 Códigos: 200, 201, 204, 400 (requisição malformada), 401 (não autenticado), 403 (sem permissão ou recurso de outro usuário), 404, 409 (conflito: período sobreposto, equivalência repetida, publicação com avisos, remoção de disciplina marcada, confirmação com conflito de horário) e 422 (CSV ou oferta inválidos). Formato único de erro:
