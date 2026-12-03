@@ -1111,3 +1111,231 @@ a.destino:focus-visible {
 .acesso-marca .marca-sub {
   display: none;
 }
+
+/* ---------- Administração institucional (T03) ---------- */
+.admin .texto-apoio {
+  margin-bottom: 22px;
+}
+
+.admin h2 {
+  font-weight: 500;
+  margin: 0;
+}
+
+.admin-cartao {
+  background: var(--superficie);
+  border: 1px solid var(--linha);
+  border-radius: 14px;
+  padding: 20px 22px;
+}
+
+.admin-cartao-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.admin-cartao-topo h2 {
+  font-size: 1.35rem;
+}
+
+.admin-campos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 20px;
+}
+
+.campo select {
+  height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--linha-forte);
+  border-radius: 8px;
+  background: var(--superficie);
+  font: inherit;
+  font-weight: 400;
+}
+
+.admin-cartao-rodape {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--linha);
+}
+
+.admin-botoes {
+  display: flex;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.admin-dica {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+.admin-icone {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 0.65rem;
+  flex: none;
+}
+
+.admin-dica.ok {
+  color: var(--sucesso);
+}
+
+.admin-dica.aviso {
+  color: var(--disponivel-texto);
+}
+
+.admin-lista-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin: 28px 0 12px;
+}
+
+.admin-lista-topo h2 {
+  font-size: 1.35rem;
+}
+
+.admin-lista-topo small {
+  color: var(--apoio);
+  font-size: 0.75rem;
+}
+
+.admin-busca {
+  width: 260px;
+}
+
+.admin-tabela {
+  background: var(--superficie);
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.admin-linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.2fr) 200px;
+  gap: 16px;
+  align-items: center;
+  padding: 12px 16px;
+  border-top: 1px solid var(--linha);
+  font-size: 0.88rem;
+}
+
+.admin-linha.duas {
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+}
+
+.admin-linha:first-child {
+  border-top: 0;
+}
+
+.admin-linha > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.admin-linha code {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  color: var(--primaria);
+}
+
+.admin-linha strong {
+  font-weight: 500;
+}
+
+.admin-linha.cabecalho {
+  background: var(--fundo);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--apoio);
+}
+
+.admin-linha.rodape,
+.admin-linha.vazia {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--apoio);
+}
+
+.admin-acoes {
+  flex-direction: row !important;
+  gap: 14px !important;
+  font-size: 0.8rem;
+}
+
+.botao-link.perigo {
+  color: var(--erro);
+}
+
+.situacao-aberto {
+  color: var(--sucesso) !important;
+}
+
+.situacao-encerrado {
+  color: var(--apoio) !important;
+}
+
+.admin-nota {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 20px 0 0;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--primaria-suave);
+  color: var(--primaria);
+  font-size: 0.8rem;
+}
+
+.admin-nota .admin-icone {
+  font-weight: 700;
+}
+
+.admin-rodape {
+  margin-top: 36px;
+  padding-top: 16px;
+  border-top: 1px solid var(--linha);
+  font-size: 0.75rem;
+  color: var(--apoio);
+}
+
+@media (max-width: 760px) {
+  .admin-campos {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-cartao-rodape,
+  .admin-lista-topo {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-busca {
+    width: 100%;
+  }
+
+  .admin-linha {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}

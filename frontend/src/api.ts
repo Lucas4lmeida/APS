@@ -1,9 +1,14 @@
 import type {
+  Coordenador,
   Curso,
+  DadosCoordenador,
+  DadosCurso,
+  DadosPeriodo,
   DetalheErro,
   DisciplinaDetalhe,
   Fluxograma,
   FluxoResumo,
+  PeriodoMatricula,
   Sessao,
   Situacao,
 } from './tipos'
@@ -111,4 +116,18 @@ export const api = {
     requisicao<unknown>('PUT', `/alunos/${alunoId}/disciplinas/${disciplinaId}`, { situacao }),
   desmarcar: (alunoId: number, disciplinaId: number) =>
     requisicao<void>('DELETE', `/alunos/${alunoId}/disciplinas/${disciplinaId}`),
+
+  // Admin institucional (HU01, HU02)
+  criarCurso: (dados: DadosCurso) => requisicao<Curso>('POST', '/cursos', dados),
+  atualizarCurso: (cursoId: number, dados: DadosCurso) => requisicao<Curso>('PUT', `/cursos/${cursoId}`, dados),
+  removerCurso: (cursoId: number) => requisicao<void>('DELETE', `/cursos/${cursoId}`),
+  coordenadores: (cursoId: number) => requisicao<Coordenador[]>('GET', `/cursos/${cursoId}/coordenadores`),
+  cadastrarCoordenador: (cursoId: number, dados: DadosCoordenador) =>
+    requisicao<Coordenador>('POST', `/cursos/${cursoId}/coordenadores`, dados),
+  periodos: (cursoId: number) => requisicao<PeriodoMatricula[]>('GET', `/cursos/${cursoId}/periodos-matricula`),
+  criarPeriodo: (cursoId: number, dados: DadosPeriodo) =>
+    requisicao<PeriodoMatricula>('POST', `/cursos/${cursoId}/periodos-matricula`, dados),
+  atualizarPeriodo: (periodoId: number, dados: DadosPeriodo) =>
+    requisicao<PeriodoMatricula>('PUT', `/periodos-matricula/${periodoId}`, dados),
+  removerPeriodo: (periodoId: number) => requisicao<void>('DELETE', `/periodos-matricula/${periodoId}`),
 }
