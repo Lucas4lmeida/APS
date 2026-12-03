@@ -207,3 +207,31 @@ export interface PreviaImportacao {
   erros: DetalheErro[]
   avisos: DetalheErro[]
 }
+
+/** Uma ponta de uma equivalência, com o fluxo a que pertence (HU04). */
+export interface DisciplinaEquivalencia {
+  id: number
+  codigo: string
+  nome: string
+  creditos: number
+  cargaHoraria: number
+  tipo: TipoDisciplina
+  semestre: number | null
+  fluxoId: number
+  fluxoNome: string
+}
+
+/** Par simétrico: `disciplina` é a ponta do fluxo (ou da disciplina) consultado. */
+export interface Equivalencia {
+  disciplina: DisciplinaEquivalencia
+  equivalente: DisciplinaEquivalencia
+}
+
+export interface PaginaEquivalencias {
+  itens: Equivalencia[]
+  total: number
+  /** Começa em 0. */
+  pagina: number
+  tamanho: number
+  totalPaginas: number
+}

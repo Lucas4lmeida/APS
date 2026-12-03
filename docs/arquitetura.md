@@ -164,11 +164,19 @@ Criação de fluxo (T05). "C" vale para o coordenador **do próprio curso** e pa
 
 | Método | Endpoint | Papel | HU | Descrição |
 |---|---|---|---|---|
-| GET | `/fluxos/{id}/equivalencias?outroFluxo={id}&busca=` | C | HU04 | Equivalências entre dois fluxos, com busca e paginação |
+| GET | `/fluxos/{id}/equivalencias?outroFluxo={id}&busca=&pagina=&tamanho=` | C | HU04 | Equivalências entre dois fluxos, com busca e paginação |
 | GET, POST | `/disciplinas/{id}/equivalencias` | C | HU04 | Listar e cadastrar equivalências (409 se repetida ou do mesmo fluxo) |
-| DELETE | `/disciplinas/{id}/equivalencias/{equivalenteId}` | C | HU04 | Remover (editar = remover + cadastrar) |
+| PUT | `/disciplinas/{id}/equivalencias/{equivalenteId}` | C | HU04 | Editar: troca o par por outro numa transação só (remover + cadastrar) |
+| DELETE | `/disciplinas/{id}/equivalencias/{equivalenteId}` | C | HU04 | Remover |
 | GET | `/periodos-matricula/{id}/fluxos/{fluxoId}/ofertas` | Todos | HU05, HU14 | Ofertas do período para o fluxo (aluno só vê durante o período aberto) |
 | PUT | `/periodos-matricula/{id}/fluxos/{fluxoId}/ofertas` | C | HU05 | Substituir o conjunto de ofertas (422 se faltar horário/carga flexível ou responsável) |
+
+Equivalências (T09):
+
+- Cada item é `{ "disciplina": {...}, "equivalente": {...} }`, e cada ponta traz `id`, `codigo`, `nome`, `creditos`, `cargaHoraria`, `tipo`, `semestre` (nulo nas optativas), `fluxoId` e `fluxoNome`. A relação é simétrica: `disciplina` é sempre a ponta do fluxo (ou da disciplina) consultado.
+- A lista entre dois fluxos devolve `{ "itens", "total", "pagina", "tamanho", "totalPaginas" }`, com `pagina` começando em 0 e `tamanho` 5 por padrão (máximo 100). A busca ignora acentos e maiúsculas e olha código e nome das duas pontas. A ordem é pelo semestre do fluxo consultado (optativas no fim) e depois pelo código. Sem `outroFluxo` → 400.
+- `POST` recebe `{ "equivalenteId" }` e devolve 201. `PUT` recebe `{ "disciplinaId", "equivalenteId" }` com o novo par. Mesmo fluxo ou par já cadastrado, em qualquer ordem → 409 com `campo: "equivalenteId"`. Fluxos de cursos diferentes ou pré-requisito externo → 422. `DELETE` aceita o par em qualquer ordem.
+- O par é guardado uma vez; o índice único sobre `LEAST`/`GREATEST` dos dois ids impede a ordem inversa (`V2_09`).
 
 ### 4.5 Aluno
 

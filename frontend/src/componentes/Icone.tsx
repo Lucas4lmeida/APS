@@ -17,6 +17,9 @@ const TRACOS = {
   baixo: ['M12 5v14', 'M6 13l6 6 6-6'],
   mais: ['M12 5v14', 'M5 12h14'],
   menos: ['M5 12h14'],
+  busca: ['M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z', 'M20 20l-4-4'],
+  ok: ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z', 'M8.5 12.5l2.5 2.5 4.5-5'],
+  lixeira: ['M4 7h16', 'M10 11v6', 'M14 11v6', 'M6 7l1 13h10l1-13', 'M9 7V4h6v3'],
 } as const
 
 export type NomeIcone = keyof typeof TRACOS

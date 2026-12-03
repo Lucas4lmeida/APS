@@ -8,9 +8,11 @@ import type {
   DadosPeriodo,
   DetalheErro,
   DisciplinaDetalhe,
+  Equivalencia,
   FluxoDetalhe,
   Fluxograma,
   FluxoResumo,
+  PaginaEquivalencias,
   PeriodoMatricula,
   PreviaImportacao,
   Sessao,
@@ -144,6 +146,27 @@ export const api = {
     requisicao<PreviaImportacao>('POST', `/cursos/${cursoId}/fluxos/importacao/validacao`, comArquivo(arquivo)),
   importarFluxo: (cursoId: number, dados: DadosImportacao, arquivo: File) =>
     requisicao<FluxoDetalhe>('POST', `/cursos/${cursoId}/fluxos/importacao`, comArquivo(arquivo, dados)),
+
+  // Equivalências (HU04)
+  fluxo: (fluxoId: number) => requisicao<FluxoDetalhe>('GET', `/fluxos/${fluxoId}`),
+  equivalenciasEntre: (fluxoId: number, outroFluxo: number, busca: string, pagina: number, tamanho: number) =>
+    requisicao<PaginaEquivalencias>(
+      'GET',
+      `/fluxos/${fluxoId}/equivalencias?${new URLSearchParams({
+        outroFluxo: String(outroFluxo),
+        busca,
+        pagina: String(pagina),
+        tamanho: String(tamanho),
+      })}`,
+    ),
+  equivalenciasDa: (disciplinaId: number) =>
+    requisicao<Equivalencia[]>('GET', `/disciplinas/${disciplinaId}/equivalencias`),
+  cadastrarEquivalencia: (disciplinaId: number, equivalenteId: number) =>
+    requisicao<Equivalencia>('POST', `/disciplinas/${disciplinaId}/equivalencias`, { equivalenteId }),
+  alterarEquivalencia: (disciplinaId: number, equivalenteId: number, novoPar: { disciplinaId: number; equivalenteId: number }) =>
+    requisicao<Equivalencia>('PUT', `/disciplinas/${disciplinaId}/equivalencias/${equivalenteId}`, novoPar),
+  removerEquivalencia: (disciplinaId: number, equivalenteId: number) =>
+    requisicao<void>('DELETE', `/disciplinas/${disciplinaId}/equivalencias/${equivalenteId}`),
 }
 
 /** Corpo multipart: o arquivo na parte "arquivo" e os demais campos como texto. */
