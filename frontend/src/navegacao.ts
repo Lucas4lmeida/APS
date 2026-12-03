@@ -36,12 +36,14 @@ export function useDestino(): Destino {
 
 // Área do admin institucional (Figma: Admin · Cursos, Coordenadores do curso, Períodos de matrícula)
 
-export type DestinoAdmin = 'cursos' | 'coordenadores' | 'periodos'
+// 'painel' abre a área da coordenação, em que o admin age em qualquer curso (HU01).
+export type DestinoAdmin = 'cursos' | 'coordenadores' | 'periodos' | 'painel'
 
 export const DESTINOS_ADMIN: { id: DestinoAdmin; nome: string }[] = [
   { id: 'cursos', nome: 'Cursos' },
   { id: 'coordenadores', nome: 'Coordenadores' },
   { id: 'periodos', nome: 'Períodos' },
+  { id: 'painel', nome: 'Coordenação' },
 ]
 
 export function lerDestinoAdmin(): DestinoAdmin {

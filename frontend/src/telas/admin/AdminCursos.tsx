@@ -200,6 +200,9 @@ export function AdminCursos() {
                     </>
                   ) : (
                     <>
+                      <a className="botao-link" href={`#/painel?curso=${c.id}`}>
+                        Coordenação
+                      </a>
                       <button type="button" className="botao-link" onClick={() => editar(c)}>
                         Editar
                       </button>
