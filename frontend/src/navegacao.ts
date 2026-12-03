@@ -31,14 +31,71 @@ export function irPara(destino: Destino) {
 
 /** Destino atual, atualizado quando a URL muda (clique na navegação, voltar e avançar do navegador). */
 export function useDestino(): Destino {
-  const [destino, setDestino] = useState<Destino>(lerDestino)
+  return useLeituraDoHash(lerDestino)
+}
+
+// Área do admin institucional (Figma: Admin · Cursos, Coordenadores do curso, Períodos de matrícula)
+
+export type DestinoAdmin = 'cursos' | 'coordenadores' | 'periodos'
+
+export const DESTINOS_ADMIN: { id: DestinoAdmin; nome: string }[] = [
+  { id: 'cursos', nome: 'Cursos' },
+  { id: 'coordenadores', nome: 'Coordenadores' },
+  { id: 'periodos', nome: 'Períodos' },
+]
+
+export function lerDestinoAdmin(): DestinoAdmin {
+  const id = window.location.hash.replace(/^#\/?/, '').split(/[/?]/)[0]
+  return DESTINOS_ADMIN.some((d) => d.id === id) ? (id as DestinoAdmin) : 'cursos'
+}
+
+export function useDestinoAdmin(): DestinoAdmin {
+  return useLeituraDoHash(lerDestinoAdmin)
+}
+
+// Área da coordenação (Figma: Painel do coordenador, Novo fluxo, Importar CSV)
+
+export type DestinoCoordenador = 'painel' | 'fluxos' | 'equivalencias' | 'ofertas'
+
+export const DESTINOS_COORDENADOR: { id: DestinoCoordenador; nome: string }[] = [
+  { id: 'painel', nome: 'Painel' },
+  { id: 'fluxos', nome: 'Fluxos' },
+  { id: 'equivalencias', nome: 'Equivalências' },
+  { id: 'ofertas', nome: 'Ofertas' },
+]
+
+export function lerDestinoCoordenador(): DestinoCoordenador {
+  const id = window.location.hash.replace(/^#\/?/, '').split(/[/?]/)[0]
+  return DESTINOS_COORDENADOR.some((d) => d.id === id) ? (id as DestinoCoordenador) : 'painel'
+}
+
+export function useDestinoCoordenador(): DestinoCoordenador {
+  return useLeituraDoHash(lerDestinoCoordenador)
+}
+
+/** Caminho do hash sem os parâmetros: "#/fluxos/importar?nome=x" → "fluxos/importar". */
+export function lerCaminho(): string {
+  return window.location.hash.replace(/^#\/?/, '').split('?')[0]
+}
+
+export function useCaminho(): string {
+  return useLeituraDoHash(lerCaminho)
+}
+
+/** Parâmetro depois do "?" no hash, por exemplo o curso em #/coordenadores?curso=3. */
+export function lerParametro(nome: string): string | null {
+  return new URLSearchParams(window.location.hash.split('?')[1] ?? '').get(nome)
+}
+
+function useLeituraDoHash<T>(ler: () => T): T {
+  const [valor, setValor] = useState<T>(ler)
   useEffect(() => {
     const aoMudar = () => {
-      setDestino(lerDestino())
+      setValor(ler())
       window.scrollTo(0, 0)
     }
     window.addEventListener('hashchange', aoMudar)
     return () => window.removeEventListener('hashchange', aoMudar)
-  }, [])
-  return destino
+  }, [ler])
+  return valor
 }

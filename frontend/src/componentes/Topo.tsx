@@ -1,5 +1,12 @@
 import { useLayoutEffect, useRef } from 'react'
-import { DESTINOS, hrefDe, type Destino } from '../navegacao'
+import {
+  DESTINOS,
+  DESTINOS_ADMIN,
+  DESTINOS_COORDENADOR,
+  type Destino,
+  type DestinoAdmin,
+  type DestinoCoordenador,
+} from '../navegacao'
 import type { Usuario } from '../tipos'
 
 export function Marca() {
@@ -31,8 +38,13 @@ export function Topo({
   usuario: Usuario
   aoSair: () => void
   mostrarNavegacao: boolean
-  destino?: Destino
+  destino?: Destino | DestinoAdmin | DestinoCoordenador
 }) {
+  const { destinos, rotulo } = {
+    ALUNO: { destinos: DESTINOS, rotulo: 'Navegação do aluno' },
+    COORDENADOR: { destinos: DESTINOS_COORDENADOR, rotulo: 'Navegação da coordenação' },
+    ADMIN_INSTITUCIONAL: { destinos: DESTINOS_ADMIN, rotulo: 'Navegação da administração' },
+  }[usuario.papel]
   const iniciais = usuario.nome
     .split(' ')
     .filter(Boolean)
@@ -57,11 +69,11 @@ export function Topo({
     <header className="topo" ref={topo}>
       <Marca />
       {mostrarNavegacao && (
-        <nav className="destinos" aria-label="Navegação do aluno">
-          {DESTINOS.map((d) => (
+        <nav className="destinos" aria-label={rotulo}>
+          {destinos.map((d) => (
             <a
               key={d.id}
-              href={hrefDe(d.id)}
+              href={`#/${d.id}`}
               className={d.id === destino ? 'destino ativo' : 'destino'}
               aria-current={d.id === destino ? 'page' : undefined}
             >

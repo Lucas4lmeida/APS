@@ -15,6 +15,19 @@ spring:
       ddl-auto: validate
   flyway:
     locations: classpath:db/migration
+    # Cada task numera a sua migração como V2_<task> (V2_02, V2_11...). Uma task de número menor
+    # pode entrar depois de outra já aplicada no banco de alguém, então a ordem não é exigida.
+    out-of-order: true
+    # Primeiro admin institucional (V2_04). Sem ADMIN_SENHA a migração falha, a não ser que já haja admin.
+    placeholders:
+      admin_email: ${ADMIN_EMAIL:admin@aps.dev}
+      admin_nome: ${ADMIN_NOME:Admin Institucional}
+      admin_senha: ${ADMIN_SENHA:}
+  servlet:
+    multipart:
+      # Importação de CSV de fluxo (HU03): até 5 MB, como na tela "Importar CSV"
+      max-file-size: 5MB
+      max-request-size: 6MB
 
 server:
   port: ${PORTA:8080}

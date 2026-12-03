@@ -1,5 +1,10 @@
 package br.aps.fluxograma.model;
 
+import java.time.Instant;
+
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -39,6 +44,19 @@ public class Fluxo {
 	@Column(name = "creditos_optativos_exigidos", nullable = false)
 	private int creditosOptativosExigidos;
 
+	@CreationTimestamp
+	@Column(name = "criado_em", nullable = false, updatable = false)
+	private Instant criadoEm;
+
+	@UpdateTimestamp
+	@Column(name = "atualizado_em", nullable = false)
+	private Instant atualizadoEm;
+
+	/** Fluxo do qual este foi duplicado (HU03); nulo se criado do zero ou por CSV. */
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "fluxo_base_id")
+	private Fluxo fluxoBase;
+
 	protected Fluxo() {
 	}
 
@@ -76,5 +94,40 @@ public class Fluxo {
 
 	public int getCreditosOptativosExigidos() {
 		return creditosOptativosExigidos;
+	}
+
+	public Instant getCriadoEm() {
+		return criadoEm;
+	}
+
+	public Instant getAtualizadoEm() {
+		return atualizadoEm;
+	}
+
+	public Fluxo getFluxoBase() {
+		return fluxoBase;
+	}
+
+	public void duplicadoDe(Fluxo base) {
+		this.fluxoBase = base;
+	}
+
+	/**
+	 * Para quem altera semestres ou disciplinas sem mexer na linha do fluxo (editor, HU20): marca
+	 * o fluxo como alterado, e o {@code atualizado_em} é gravado no próximo flush.
+	 */
+	public void registrarAlteracao() {
+		this.atualizadoEm = Instant.now();
+	}
+
+	public void alterarDados(String nome, String vigenciaInicio, int creditosOptativosExigidos) {
+		this.nome = nome;
+		this.vigenciaInicio = vigenciaInicio;
+		this.creditosOptativosExigidos = creditosOptativosExigidos;
+	}
+
+	/** Torna o fluxo visível para os alunos (HU20); quem confere os avisos é o serviço. */
+	public void publicar() {
+		this.status = StatusFluxo.PUBLICADO;
 	}
 }

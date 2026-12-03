@@ -13,3 +13,14 @@ export function EmConstrucao({ destino }: { destino: Destino }) {
     </main>
   )
 }
+
+/** Painel de gestão (coordenador ou admin) ainda não implementado. */
+export function PainelEmConstrucao({ nome, task, usuario }: { nome: string; task: string; usuario: string }) {
+  return (
+    <main className="pagina estreita">
+      <p className="sobretitulo">Em construção · {task}</p>
+      <h1>{nome}</h1>
+      <p className="texto-apoio">Olá, {usuario}. Tela ainda não implementada.</p>
+    </main>
+  )
+}

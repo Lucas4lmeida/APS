@@ -42,6 +42,11 @@ export interface FluxoResumo {
   creditosObrigatorios: number
   creditosOptativosExigidos: number
   totalCreditosExigidos: number
+  /** Instantes ISO-8601. */
+  criadoEm: string
+  atualizadoEm: string
+  /** Fluxo do qual este foi duplicado (HU03). */
+  fluxoBaseNome?: string
 }
 
 export interface Disciplina {
@@ -125,4 +130,213 @@ export interface DetalheErro {
   linha?: number
   campo?: string
   mensagem?: string
+}
+
+// Planejamentos (HU10, HU11, HU15): backend/src/main/java/br/aps/fluxograma/dto/PlanejamentoDtos.java
+
+export interface TotaisPlanejamento {
+  totalCreditosExigidos: number
+  creditosConcluidos: number
+  creditosCursando: number
+  creditosPlanejados: number
+  /** Total exigido − (concluídos + cursando + planejados). */
+  creditosPendentes: number
+  creditosOptativosExigidos: number
+  creditosOptativosConcluidos: number
+  creditosOptativosCursando: number
+  creditosOptativosPlanejados: number
+  creditosOptativosFaltantes: number
+}
+
+export interface PlanejamentoResumo {
+  id: number
+  nome: string
+  principal: boolean
+  fluxoId: number
+  fluxoNome: string
+  semestreInicial: string
+  /** Nulo quando não há disciplina planejada. */
+  conclusaoPrevista: string | null
+  quantidadeSemestres: number
+  quantidadeDisciplinas: number
+  totais: TotaisPlanejamento
+  /** Falso quando alguma seleção salva deixou de valer (ex.: disciplina marcada como cursada depois). */
+  valido: boolean
+  criadoEm: string
+  atualizadoEm: string
+}
+
+export interface AtualizarPlanejamento {
+  nome?: string
+  principal?: boolean
+  semestres?: { disciplinas: number[] }[]
+}
+
+/** Coordenador de um curso (HU01). */
+export interface Coordenador {
+  id: number
+  nome: string
+  email: string
+  cursoId: number
+}
+
+/** Período de matrícula de um curso (HU02). Datas no formato AAAA-MM-DD, inclusivas. */
+export interface PeriodoMatricula {
+  id: number
+  cursoId: number
+  semestreLetivo: string
+  dataInicio: string
+  dataFim: string
+  aberto: boolean
+}
+
+export interface DadosCurso {
+  codigo: string
+  nome: string
+}
+
+export interface DadosCoordenador {
+  nome: string
+  email: string
+  senha: string
+}
+
+export interface DadosPeriodo {
+  semestreLetivo: string
+  dataInicio: string
+  dataFim: string
+}
+
+/** Novo fluxo do zero ou duplicando baseFluxoId (HU03). */
+export interface DadosNovoFluxo {
+  nome: string
+  vigenciaInicio: string
+  quantidadeSemestres: number
+  creditosOptativosExigidos: number
+  baseFluxoId?: number
+}
+
+/** Campos enviados junto com o CSV; os semestres vêm do arquivo. */
+export interface DadosImportacao {
+  nome: string
+  vigenciaInicio: string
+  quantidadeSemestres?: number
+  creditosOptativosExigidos: number
+}
+
+/** Disciplina lida do CSV. Semestre 99 = optativa; pré-requisito externo vem com o prefixo "EXT:". */
+export interface LinhaPrevia {
+  linha: number
+  codigo: string
+  nome: string
+  semestre: number
+  creditos: number
+  cargaHoraria: number
+  preRequisitos: string[]
+  optativa: boolean
+}
+
+/** Validação do CSV sem gravar: erros impedem a importação; avisos viram pendências no editor. */
+export interface PreviaImportacao {
+  totalLinhas: number
+  linhasValidas: number
+  linhasComErro: number
+  linhasComAviso: number
+  podeImportar: boolean
+  disciplinas: LinhaPrevia[]
+  erros: DetalheErro[]
+  avisos: DetalheErro[]
+}
+
+/** Uma ponta de uma equivalência, com o fluxo a que pertence (HU04). */
+export interface DisciplinaEquivalencia {
+  id: number
+  codigo: string
+  nome: string
+  creditos: number
+  cargaHoraria: number
+  tipo: TipoDisciplina
+  semestre: number | null
+  fluxoId: number
+  fluxoNome: string
+}
+
+/** Par simétrico: `disciplina` é a ponta do fluxo (ou da disciplina) consultado. */
+export interface Equivalencia {
+  disciplina: DisciplinaEquivalencia
+  equivalente: DisciplinaEquivalencia
+}
+
+export interface PaginaEquivalencias {
+  itens: Equivalencia[]
+  total: number
+  /** Começa em 0. */
+  pagina: number
+  tamanho: number
+  totalPaginas: number
+}
+
+// Oferta do período (HU05)
+
+export type DiaSemana = 'SEG' | 'TER' | 'QUA' | 'QUI' | 'SEX' | 'SAB' | 'DOM'
+
+/** Horas no formato HH:mm. */
+export interface BlocoHorario {
+  dia: DiaSemana
+  horaInicio: string
+  horaFim: string
+}
+
+export interface Oferta {
+  disciplinaId: number
+  codigo: string
+  nome: string
+  creditos: number
+  tipo: TipoDisciplina
+  semestre: number | null
+  professor: string
+  cargaFlexivel: boolean
+  blocos: BlocoHorario[]
+}
+
+export interface OfertasDoPeriodo {
+  periodo: { id: number; semestreLetivo: string; dataInicio: string; dataFim: string; aberto: boolean }
+  fluxoId: number
+  fluxoNome: string
+  ofertas: Oferta[]
+}
+
+/** Uma disciplina ofertada no PUT; com carga flexível, sem blocos. */
+export interface DadosOferta {
+  disciplinaId: number
+  professor: string
+  cargaFlexivel: boolean
+  blocos: BlocoHorario[]
+}
+
+// Editor de fluxo (HU20)
+
+/** Disciplina enviada ao editor. Obrigatória tem semestre; optativa e externa, não. */
+export interface DadosDisciplina {
+  codigo: string
+  nome: string
+  creditos: number
+  cargaHoraria: number
+  tipo: TipoDisciplina
+  semestre: number | null
+  /** Lugar na linha do semestre (ou no catálogo), a partir de 0; ausente = fim ou onde já está. */
+  posicao?: number | null
+  preRequisitos: number[]
+  /** false confirma um pré-requisito externo vindo do CSV. */
+  pendente?: boolean
+}
+
+export type TipoAviso = 'PRE_REQUISITO_FORA_DE_ORDEM' | 'EXTERNA_PENDENTE' | 'SEM_DISCIPLINAS'
+
+export interface AvisoFluxo {
+  tipo: TipoAviso
+  disciplinaId: number | null
+  codigo: string | null
+  preRequisitoId: number | null
+  mensagem: string
 }
