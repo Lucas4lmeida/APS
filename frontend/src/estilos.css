@@ -1909,3 +1909,238 @@ a.botao {
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2371716f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")
     no-repeat right 14px center;
 }
+
+/* Importar CSV */
+.coord-importacao {
+  display: grid;
+  grid-template-columns: minmax(0, 2.2fr) minmax(300px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.coord-cartao {
+  padding: 24px;
+  background: var(--superficie);
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+}
+
+.coord-cartao h2 {
+  margin-bottom: 18px;
+  font-size: 1.6rem;
+}
+
+.coord-cartao h3 {
+  font-family: var(--sans);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.coord-cartao hr {
+  margin: 20px 0;
+  border: 0;
+  border-top: 1px solid var(--linha);
+}
+
+.coord-soltar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 26px 16px 24px;
+  border: 1.5px dashed var(--linha-forte);
+  border-radius: 8px;
+  background: var(--fundo);
+  text-align: center;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.coord-soltar.arrastando {
+  border-color: var(--primaria);
+  background: var(--primaria-suave);
+}
+
+.coord-soltar strong {
+  margin-top: 8px;
+  font-weight: 500;
+  font-size: 0.92rem;
+}
+
+.coord-soltar small {
+  color: var(--apoio);
+  font-size: 0.75rem;
+}
+
+.coord-soltar .botao {
+  margin-top: 6px;
+  min-height: 44px;
+}
+
+.coord-arquivo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  color: var(--primaria);
+}
+
+.coord-arquivo > span {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.coord-arquivo code {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  color: var(--texto);
+  overflow-wrap: anywhere;
+}
+
+.coord-arquivo small,
+.coord-apoio {
+  color: var(--apoio);
+  font-size: 0.78rem;
+}
+
+.coord-apoio {
+  margin: 18px 0 0;
+}
+
+.coord-colunas {
+  margin: 10px 0 12px;
+  color: var(--apoio);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  line-height: 1.6;
+}
+
+.coord-baixar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--primaria);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.coord-problemas {
+  display: flex;
+  gap: 14px;
+  margin-top: 28px;
+  padding: 20px;
+  border: 1px solid #efc6c2;
+  border-radius: 10px;
+  background: var(--erro-fundo);
+  color: var(--erro);
+}
+
+.coord-problemas strong {
+  font-size: 0.9rem;
+}
+
+.coord-problemas ul {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--texto);
+  font-size: 0.88rem;
+}
+
+.coord-problemas p {
+  margin: 8px 0 0;
+  font-size: 0.78rem;
+}
+
+.coord .coord-selo-erro {
+  background: var(--erro-fundo);
+  color: var(--erro);
+}
+
+.coord-tabela {
+  background: var(--superficie);
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.coord-tabela-linha {
+  display: grid;
+  grid-template-columns: 110px minmax(160px, 3fr) 90px 90px 100px minmax(160px, 2fr) 90px;
+  gap: 16px;
+  align-items: center;
+  padding: 14px 20px;
+  border-top: 1px solid var(--linha);
+  font-size: 0.85rem;
+}
+
+.coord-tabela-linha.cabecalho {
+  border-top: 0;
+  background: var(--fundo);
+  color: var(--apoio);
+  font-size: 0.75rem;
+}
+
+.coord-tabela-linha.com-erro {
+  background: var(--erro-fundo);
+}
+
+.coord-requisitos {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.coord-ausente {
+  color: var(--erro);
+}
+
+.coord-tabela-rodape {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--linha);
+  color: var(--apoio);
+  font-size: 0.78rem;
+}
+
+.coord-paginas {
+  display: flex;
+  gap: 20px;
+}
+
+.coord-paginas .botao-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.82rem;
+  font-weight: 400;
+}
+
+.coord-paginas .botao-link:disabled {
+  color: var(--linha-forte);
+  cursor: default;
+}
+
+.coord-texto-erro {
+  color: var(--erro) !important;
+}
+
+@media (max-width: 1100px) {
+  .coord-importacao {
+    grid-template-columns: 1fr;
+  }
+
+  .coord-tabela {
+    overflow-x: auto;
+  }
+
+  .coord-tabela-linha,
+  .coord-tabela-rodape {
+    min-width: 900px;
+  }
+}

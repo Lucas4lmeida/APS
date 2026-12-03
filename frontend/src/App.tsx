@@ -12,6 +12,7 @@ import { AdminCoordenadores } from './telas/admin/AdminCoordenadores'
 import { AdminPeriodos } from './telas/admin/AdminPeriodos'
 import { PainelCoordenador } from './telas/coordenador/PainelCoordenador'
 import { NovoFluxo } from './telas/coordenador/NovoFluxo'
+import { ImportarCsv } from './telas/coordenador/ImportarCsv'
 
 export function App() {
   const [sessao, setSessao] = useState<Sessao | null>(() => lerSessao())
@@ -37,7 +38,9 @@ export function App() {
   // HU22: coordenador e admin institucional vão para o painel de gestão do seu papel.
   if (usuario.papel === 'COORDENADOR') {
     let tela
-    if (caminho === 'fluxos/editor') {
+    if (caminho === 'fluxos/importar') {
+      tela = <ImportarCsv usuario={usuario} />
+    } else if (caminho === 'fluxos/editor') {
       tela = <PainelEmConstrucao nome="Editor de fluxo" task="T08" usuario={usuario.nome} />
     } else {
       switch (destinoCoordenador) {
