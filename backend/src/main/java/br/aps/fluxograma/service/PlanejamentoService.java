@@ -64,15 +64,19 @@ public class PlanejamentoService {
 
 	private final MapeadorFluxo mapeador;
 
+	private final ConflitoService conflitoService;
+
 	private final Clock relogio;
 
 	public PlanejamentoService(PlanejamentoRepository planejamentoRepository, AlunoRepository alunoRepository,
-			CursaRepository cursaRepository, FluxoService fluxoService, MapeadorFluxo mapeador, Clock relogio) {
+			CursaRepository cursaRepository, FluxoService fluxoService, MapeadorFluxo mapeador,
+			ConflitoService conflitoService, Clock relogio) {
 		this.planejamentoRepository = planejamentoRepository;
 		this.alunoRepository = alunoRepository;
 		this.cursaRepository = cursaRepository;
 		this.fluxoService = fluxoService;
 		this.mapeador = mapeador;
+		this.conflitoService = conflitoService;
 		this.relogio = relogio;
 	}
 
@@ -116,11 +120,18 @@ public class PlanejamentoService {
 		return detalhe(planejamento, contexto(planejamento));
 	}
 
-	/** Alteração parcial: renomear, trocar a seleção e marcar ou desmarcar como principal. */
+	/**
+	 * Alteração parcial: renomear, trocar a seleção e marcar ou desmarcar como principal. Com
+	 * {@code confirmarSelecao}, grava a seleção só se não houver conflito de horário (HU16).
+	 */
 	@Transactional
 	public PlanejamentoDetalhe atualizar(Long id, UsuarioAutenticado usuario, AtualizarPlanejamentoRequest requisicao) {
 		Planejamento planejamento = doAluno(id, usuario);
 		Long alunoId = planejamento.getAluno().getId();
+		if (requisicao.ehConfirmacao() && requisicao.periodoId() == null) {
+			throw new ApiException(HttpStatus.BAD_REQUEST, "Dados inválidos",
+					List.of(DetalheErro.campo("periodoId", "Informe o período para confirmar a seleção")));
+		}
 		if (requisicao.nome() != null) {
 			String nome = nome(requisicao.nome());
 			exigirNomeLivre(alunoId, nome, planejamento.getId());
@@ -137,6 +148,9 @@ public class PlanejamentoService {
 		}
 		else if (Boolean.FALSE.equals(requisicao.principal())) {
 			planejamento.setPrincipal(false);
+		}
+		if (requisicao.ehConfirmacao()) {
+			conflitoService.exigirConfirmavel(planejamento, requisicao.periodoId());
 		}
 		planejamento.tocar(agora());
 		return detalhe(planejamento, contexto);

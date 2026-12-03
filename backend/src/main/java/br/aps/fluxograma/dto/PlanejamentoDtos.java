@@ -40,7 +40,15 @@ public final class PlanejamentoDtos {
 			@Schema(description = "true marca como principal (o anterior deixa de ser); false só desmarca")
 			Boolean principal,
 			@Size(max = 30, message = "No máximo 30 semestres simulados")
-			List<@Valid @NotNull SemestreRequest> semestres) {
+			List<@Valid @NotNull SemestreRequest> semestres,
+			@Schema(description = "true para \"Confirmar seleção\" (HU16): só é aceito com o período aberto e sem conflito de horário")
+			Boolean confirmarSelecao,
+			@Schema(description = "Período de matrícula da seleção; obrigatório para confirmar")
+			Long periodoId) {
+
+		public boolean ehConfirmacao() {
+			return Boolean.TRUE.equals(confirmarSelecao);
+		}
 	}
 
 	/**
