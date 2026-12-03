@@ -8,6 +8,7 @@ import { Topo } from './componentes/Topo'
 import { EmConstrucao } from './telas/EmConstrucao'
 import { MeusPlanejamentos } from './telas/MeusPlanejamentos'
 import { Simulacao } from './telas/Simulacao'
+import { Previsao } from './telas/Previsao'
 import { useDestino } from './navegacao'
 
 export function App() {
@@ -69,9 +70,11 @@ export function App() {
     case 'simulacao':
       tela = <Simulacao usuario={usuario} />
       break
+    case 'previsao':
+      tela = <Previsao usuario={usuario} />
+      break
     case 'matricula': // T19
     case 'troca-de-fluxo': // T16
-    case 'previsao': // T14
       tela = <EmConstrucao destino={destino} />
       break
   }

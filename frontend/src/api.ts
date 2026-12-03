@@ -7,6 +7,7 @@ import type {
   AtualizarPlanejamento,
   CriarPlanejamento,
   PlanejamentoDetalhe,
+  PrevisaoFormatura,
   PlanejamentoResumo,
   Sessao,
   Situacao,
@@ -119,6 +120,8 @@ export const api = {
     requisicao<PlanejamentoResumo[]>('GET', `/alunos/${alunoId}/planejamentos`),
   planejamento: (planejamentoId: number) =>
     requisicao<PlanejamentoDetalhe>('GET', `/planejamentos/${planejamentoId}`),
+  previsao: (planejamentoId: number) =>
+    requisicao<PrevisaoFormatura>('GET', `/planejamentos/${planejamentoId}/previsao`),
   criarPlanejamento: (alunoId: number, dados: CriarPlanejamento) =>
     requisicao<PlanejamentoDetalhe>('POST', `/alunos/${alunoId}/planejamentos`, dados),
   atualizarPlanejamento: (planejamentoId: number, dados: AtualizarPlanejamento) =>

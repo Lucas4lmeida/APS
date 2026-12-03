@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
@@ -20,10 +21,13 @@ import br.aps.fluxograma.dto.PlanejamentoDtos.DisciplinaPlanejada;
 import br.aps.fluxograma.dto.PlanejamentoDtos.PlanejamentoDetalhe;
 import br.aps.fluxograma.dto.PlanejamentoDtos.PlanejamentoFluxograma;
 import br.aps.fluxograma.dto.PlanejamentoDtos.PlanejamentoResumo;
+import br.aps.fluxograma.dto.PlanejamentoDtos.PrevisaoFormatura;
 import br.aps.fluxograma.dto.PlanejamentoDtos.ProblemaPlanejamento;
 import br.aps.fluxograma.dto.PlanejamentoDtos.SemestrePlanejado;
+import br.aps.fluxograma.dto.PlanejamentoDtos.SemestrePrevisao;
 import br.aps.fluxograma.dto.PlanejamentoDtos.SemestreRequest;
 import br.aps.fluxograma.dto.PlanejamentoDtos.SemestreSimulado;
+import br.aps.fluxograma.dto.PlanejamentoDtos.SituacaoSemestre;
 import br.aps.fluxograma.erro.ApiException;
 import br.aps.fluxograma.erro.DetalheErro;
 import br.aps.fluxograma.model.Aluno;
@@ -32,6 +36,7 @@ import br.aps.fluxograma.model.Disciplina;
 import br.aps.fluxograma.model.Fluxo;
 import br.aps.fluxograma.model.Planejamento;
 import br.aps.fluxograma.model.Situacao;
+import br.aps.fluxograma.model.TipoDisciplina;
 import br.aps.fluxograma.model.regras.CalculoEstados;
 import br.aps.fluxograma.model.regras.SemestreLetivo;
 import br.aps.fluxograma.model.regras.SimulacaoPlanejamento;
@@ -158,6 +163,48 @@ public class PlanejamentoService {
 			.toList();
 		return new PlanejamentoFluxograma(resumo(planejamento, resultado), fluxo, semestres,
 				resultado.disponiveisAoFinal(), resultado.obrigatoriasPendentes(), problemas(contexto, resultado));
+	}
+
+	/** Previsão de formatura (HU21): percurso semestre a semestre, créditos e o que falta. */
+	@Transactional(readOnly = true)
+	public PrevisaoFormatura previsao(Long id, UsuarioAutenticado usuario) {
+		Planejamento planejamento = doAluno(id, usuario);
+		Contexto contexto = contexto(planejamento);
+		Resultado resultado = contexto.simular(planejamento);
+		SemestreLetivo inicial = SemestreLetivo.parse(planejamento.getSemestreInicial());
+
+		// Concluídos: obrigatórias cursadas agrupadas pelo semestre do fluxo, rotuladas para trás
+		Map<Integer, List<Disciplina>> cursadasPorSemestre = new TreeMap<>();
+		for (Disciplina d : contexto.carregado().disciplinas()) {
+			if (d.getTipo() == TipoDisciplina.OBRIGATORIA && d.getSemestre() != null
+					&& contexto.marcacoes().get(d.getId()) == Situacao.CURSADA) {
+				cursadasPorSemestre.computeIfAbsent(d.getSemestre(), k -> new ArrayList<>()).add(d);
+			}
+		}
+		List<SemestrePrevisao> semestres = new ArrayList<>();
+		int concluidos = cursadasPorSemestre.size();
+		int i = 0;
+		for (List<Disciplina> grupo : cursadasPorSemestre.values()) {
+			semestres.add(new SemestrePrevisao(inicial.somar(i - concluidos).toString(), SituacaoSemestre.CONCLUIDO,
+					grupo.size(), grupo.stream().mapToInt(Disciplina::getCreditos).sum()));
+			i++;
+		}
+		for (SimulacaoPlanejamento.Semestre s : resultado.semestres()) {
+			semestres.add(new SemestrePrevisao(inicial.somar(s.numero() - 1).toString(), SituacaoSemestre.PLANEJADO,
+					s.selecionadas().size(), s.creditos()));
+		}
+
+		PlanejamentoResumo resumo = resumo(planejamento, resultado);
+		Map<Long, Disciplina> porId = contexto.porId();
+		List<DisciplinaPlanejada> pendentes = resultado.obrigatoriasPendentes()
+			.stream()
+			.map(porId::get)
+			.map(PlanejamentoService::planejada)
+			.toList();
+		int quantidade = semestres.stream().mapToInt(SemestrePrevisao::quantidadeDisciplinas).sum();
+		boolean completo = resultado.totais().creditosPendentes() == 0 && pendentes.isEmpty();
+		return new PrevisaoFormatura(resumo, resumo.conclusaoPrevista(), semestres.size(), quantidade, semestres,
+				resultado.totais(), completo, pendentes);
 	}
 
 	private PlanejamentoDetalhe detalhe(Planejamento planejamento, Contexto contexto) {

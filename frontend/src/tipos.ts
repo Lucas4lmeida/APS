@@ -207,3 +207,23 @@ export interface CriarPlanejamento {
   principal?: boolean
   semestres: { disciplinas: number[] }[]
 }
+
+export interface SemestrePrevisao {
+  semestreLetivo: string
+  situacao: 'CONCLUIDO' | 'PLANEJADO'
+  quantidadeDisciplinas: number
+  creditos: number
+}
+
+/** GET /planejamentos/{id}/previsao (HU21). */
+export interface PrevisaoFormatura {
+  planejamento: PlanejamentoResumo
+  /** Nulo quando não há disciplina planejada. */
+  conclusaoPrevista: string | null
+  duracaoSemestres: number
+  quantidadeDisciplinas: number
+  semestres: SemestrePrevisao[]
+  totais: TotaisPlanejamento
+  completo: boolean
+  obrigatoriasPendentes: DisciplinaPlanejada[]
+}
