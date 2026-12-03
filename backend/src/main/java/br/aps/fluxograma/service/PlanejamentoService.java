@@ -66,17 +66,20 @@ public class PlanejamentoService {
 
 	private final ConflitoService conflitoService;
 
+	private final TrocaFluxoService trocaFluxoService;
+
 	private final Clock relogio;
 
 	public PlanejamentoService(PlanejamentoRepository planejamentoRepository, AlunoRepository alunoRepository,
 			CursaRepository cursaRepository, FluxoService fluxoService, MapeadorFluxo mapeador,
-			ConflitoService conflitoService, Clock relogio) {
+			ConflitoService conflitoService, TrocaFluxoService trocaFluxoService, Clock relogio) {
 		this.planejamentoRepository = planejamentoRepository;
 		this.alunoRepository = alunoRepository;
 		this.cursaRepository = cursaRepository;
 		this.fluxoService = fluxoService;
 		this.mapeador = mapeador;
 		this.conflitoService = conflitoService;
+		this.trocaFluxoService = trocaFluxoService;
 		this.relogio = relogio;
 	}
 
@@ -90,14 +93,14 @@ public class PlanejamentoService {
 		}).toList();
 	}
 
-	/** Salva um planejamento no fluxo atual do aluno. O 1º semestre simulado é o semestre letivo atual. */
+	/**
+	 * Salva um planejamento no fluxo atual do aluno ou, com {@code fluxoId}, num fluxo simulado
+	 * (HU12). O 1º semestre simulado é o semestre letivo atual.
+	 */
 	@Transactional
 	public PlanejamentoDetalhe criar(Long alunoId, CriarPlanejamentoRequest requisicao) {
 		Aluno aluno = aluno(alunoId);
-		Fluxo fluxo = aluno.getFluxo();
-		if (fluxo == null) {
-			throw ApiException.conflito("Selecione o seu fluxo antes de montar um planejamento");
-		}
+		Fluxo fluxo = trocaFluxoService.fluxoParaPlanejar(aluno, requisicao.fluxoId());
 		String nome = nome(requisicao.nome());
 		exigirNomeLivre(alunoId, nome, NENHUM);
 		Contexto contexto = contexto(alunoId, fluxo.getId());
@@ -348,9 +351,13 @@ public class PlanejamentoService {
 
 	private Contexto contexto(Long alunoId, Long fluxoId) {
 		FluxoCarregado carregado = fluxoService.carregar(fluxoId);
-		Map<Long, Situacao> marcacoes = cursaRepository.findDoAlunoNoFluxo(alunoId, fluxoId)
-			.stream()
-			.collect(Collectors.toMap(Cursa::getDisciplinaId, Cursa::getSituacao));
+		Fluxo atual = aluno(alunoId).getFluxo();
+		// Fora do fluxo do aluno (HU12), o progresso é o das equivalências, como na simulação de troca
+		Map<Long, Situacao> marcacoes = atual != null && atual.getId().equals(fluxoId)
+				? cursaRepository.findDoAlunoNoFluxo(alunoId, fluxoId)
+					.stream()
+					.collect(Collectors.toMap(Cursa::getDisciplinaId, Cursa::getSituacao))
+				: trocaFluxoService.marcacoesSimuladas(alunoId, fluxoId);
 		return new Contexto(carregado, marcacoes);
 	}
 

@@ -243,6 +243,77 @@ class ApiTrocaFluxoIntegracaoTest {
 			.andExpect(jsonPath("$.fluxo.nome").value("2015.1"));
 	}
 
+	@Test
+	@DisplayName("HU12: planejamento no fluxo simulado usa as aproveitadas e não troca o fluxo do aluno")
+	void planejarNoFluxoSimulado() throws Exception {
+		long bb103 = idNo(novo, "BB103");
+		String corpo = autenticado(json(post(planejamentos()), """
+				{"nome": "No fluxo novo", "fluxoId": %d, "semestres": [{"disciplinas": [%d]}]}
+				""".formatted(novo.getId(), bb103)), aluno)
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.planejamento.fluxoId").value(novo.getId()))
+			.andExpect(jsonPath("$.planejamento.fluxoNome").value("2023.1"))
+			.andExpect(jsonPath("$.planejamento.valido").value(true))
+			.andReturn()
+			.getResponse()
+			.getContentAsString();
+		long id = ((Number) JsonPath.read(corpo, "$.planejamento.id")).longValue();
+
+		// BB101 vem cursada pela equivalência com AA101; BB103 fica no 1º semestre simulado
+		autenticado(get("/planejamentos/" + id + "/fluxograma"), aluno).andExpect(status().isOk())
+			.andExpect(jsonPath("$.fluxo.nome").value("2023.1"))
+			.andExpect(jsonPath("$.fluxo.semestres[0].disciplinas[?(@.codigo == 'BB101')].estado").value("CURSADA"));
+		autenticado(get(planejamentos()), aluno)
+			.andExpect(jsonPath("$[?(@.id == %d)].fluxoNome".formatted(id)).value("2023.1"));
+
+		// Escolher a que já veio aproveitada é recusado, como no fluxo do aluno
+		autenticado(json(post(planejamentos()), """
+				{"nome": "Repetida", "fluxoId": %d, "semestres": [{"disciplinas": [%d]}]}
+				""".formatted(novo.getId(), idNo(novo, "BB101"))), aluno)
+			.andExpect(status().isConflict());
+
+		autenticado(get("/alunos/" + alunoId + "/fluxograma"), aluno)
+			.andExpect(jsonPath("$.fluxo.nome").value("2015.1"));
+
+		// Depois da troca (HU13), o mesmo planejamento segue no fluxo, agora com as marcações reais
+		autenticado(json(put(fluxoDoAluno()), troca(novo)), aluno).andExpect(status().isOk());
+		autenticado(get("/planejamentos/" + id + "/fluxograma"), aluno).andExpect(status().isOk())
+			.andExpect(jsonPath("$.fluxo.semestres[0].disciplinas[?(@.codigo == 'BB101')].estado").value("CURSADA"));
+	}
+
+	@Test
+	@DisplayName("HU12: planejamento só em fluxo que o aluno pode simular (rascunho 404, outro curso 422)")
+	void planejarSoEmFluxoSimulavel() throws Exception {
+		autenticado(json(post(planejamentos()), """
+				{"nome": "Rascunho", "fluxoId": %d, "semestres": []}
+				""".formatted(rascunho.getId())), aluno)
+			.andExpect(status().isNotFound());
+
+		Curso outroCurso = cursoRepository.save(new Curso("TY" + System.nanoTime() % 1_000_000, "Outro curso"));
+		Fluxo deOutroCurso = importacao.criarFluxo(outroCurso, "2023.1", "2023.1", 0, StatusFluxo.PUBLICADO,
+				LeitorCsvFluxo.ler(CSV_NOVO));
+		autenticado(json(post(planejamentos()), """
+				{"nome": "Outro curso", "fluxoId": %d, "semestres": []}
+				""".formatted(deOutroCurso.getId())), aluno)
+			.andExpect(status().isUnprocessableContent())
+			.andExpect(jsonPath("$.detalhes[0].campo").value("fluxoId"));
+
+		// O próprio fluxo continua valendo, com ou sem fluxoId
+		autenticado(json(post(planejamentos()), """
+				{"nome": "No meu fluxo", "fluxoId": %d, "semestres": []}
+				""".formatted(antigo.getId())), aluno)
+			.andExpect(status().isCreated())
+			.andExpect(jsonPath("$.planejamento.fluxoId").value(antigo.getId()));
+	}
+
+	private long idNo(Fluxo fluxo, String codigo) {
+		return disciplinaRepository.findByFluxoIdAndCodigo(fluxo.getId(), codigo).orElseThrow().getId();
+	}
+
+	private String planejamentos() {
+		return "/alunos/" + alunoId + "/planejamentos";
+	}
+
 	private String fluxoDoAluno() {
 		return "/alunos/" + alunoId + "/fluxo";
 	}

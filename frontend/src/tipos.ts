@@ -412,6 +412,8 @@ export interface CriarPlanejamento {
   nome: string
   principal?: boolean
   semestres: { disciplinas: number[] }[]
+  /** HU12: montar num fluxo simulado; sem ele, o fluxo atual do aluno. */
+  fluxoId?: number
 }
 
 export interface SemestrePrevisao {
