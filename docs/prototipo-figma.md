@@ -36,7 +36,7 @@ Os dados das telas são de exemplo (aluna Ana Costa, fluxo 2023.1 de Ciência da
 | [Admin · Coordenadores do curso](https://www.figma.com/design/9nVlzI8Q4iPhECKAuVFDvz/Fluxograma-Acad%C3%AAmico?node-id=183-261) | HU01 |
 | [Admin · Períodos de matrícula](https://www.figma.com/design/9nVlzI8Q4iPhECKAuVFDvz/Fluxograma-Acad%C3%AAmico?node-id=185-2) | HU02 |
 
-Todas as HUs têm tela. Falta só unificar a navegação do aluno no Figma (D10).
+Todas as HUs têm tela, e todas as telas do aluno usam a mesma barra de navegação no topo (D10).
 
 ## Telas que faltam
 
@@ -53,6 +53,6 @@ Desenhar antes de implementar a tela correspondente; as já desenhadas têm o li
 | D7 | Matrícula do período: fora do período e escolha do plano | HU14 | Estado "nenhum período aberto" (sem horário/professor, só nome, código e pré-requisitos) e seletor do planejamento usado (o principal por padrão) | ✅ [fora do período](https://www.figma.com/design/9nVlzI8Q4iPhECKAuVFDvz/Fluxograma-Acad%C3%AAmico?node-id=183-80) e seletor "Planejamento" na [Matrícula do período](https://www.figma.com/design/9nVlzI8Q4iPhECKAuVFDvz/Fluxograma-Acad%C3%AAmico?node-id=10-3369) |
 | D8 | Novo fluxo: créditos optativos | HU03 | Campo "Créditos optativos exigidos" na identificação do fluxo | ✅ na própria tela |
 | D9 | Meus planejamentos: ações | HU11 | "Definir como principal", renomear e remover em cada card | ✅ [Meus planejamentos](https://www.figma.com/design/9nVlzI8Q4iPhECKAuVFDvz/Fluxograma-Acad%C3%AAmico?node-id=10-1798): selo "Principal", "Definir como principal", "Renomear" e "Remover" |
-| D10 | Navegação do aluno | — | Uma navegação única com Matriz, Simulação, Matrícula do período, Troca de fluxo, Meus planejamentos e Previsão de formatura | 🟡 falta no Figma · já implementada no MVP com esta lista |
+| D10 | Navegação do aluno | — | Uma navegação única com Matriz, Simulação, Matrícula do período, Troca de fluxo, Meus planejamentos e Previsão de formatura | ✅ barra no topo com os 6 destinos em todas as telas do aluno (a da [Simulação de matrícula](https://www.figma.com/design/9nVlzI8Q4iPhECKAuVFDvz/Fluxograma-Acad%C3%AAmico?node-id=10-1618) é a referência); o menu lateral da Matriz ficou só com os cartões de contexto · implementada no front-end (T21) |
 | D11 | Painel do coordenador | HU03, HU20 | Listar também o fluxo 2027.1 com o rótulo Rascunho/Prévia | ✅ na própria tela |
 | D12 | Importar CSV: pré-visualização | HU03 | Coluna "Carga horária" na tabela de pré-visualização | ✅ [Importar CSV](https://www.figma.com/design/9nVlzI8Q4iPhECKAuVFDvz/Fluxograma-Acad%C3%AAmico?node-id=10-6216): coluna "Carga horária" |
