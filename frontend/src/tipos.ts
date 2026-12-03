@@ -340,3 +340,32 @@ export interface AvisoFluxo {
   preRequisitoId: number | null
   mensagem: string
 }
+
+// Troca de fluxo (HU12, HU13): backend/src/main/java/br/aps/fluxograma/dto/TrocaFluxoDtos.java
+
+export interface DisciplinaTroca {
+  id: number
+  codigo: string
+  nome: string
+  creditos: number
+  tipo: TipoDisciplina
+  semestre: number | null
+}
+
+/** Disciplina do fluxo simulado que o aluno já cumpre; `porEquivalencia` falso = externa, pelo código. */
+export interface Aproveitada {
+  disciplina: DisciplinaTroca
+  situacao: Situacao
+  porEquivalencia: boolean
+  origens: DisciplinaTroca[]
+}
+
+export interface SimulacaoTroca {
+  fluxoAtual: { id: number; nome: string; vigenciaInicio: string; rotulo: RotuloFluxo }
+  fluxoSimulado: FluxoDetalhe
+  resumo: ResumoProgresso
+  aproveitadas: Aproveitada[]
+  pendentes: DisciplinaTroca[]
+  /** Marcadas no fluxo atual que não vão junto na troca. */
+  semEquivalencia: { disciplina: DisciplinaTroca; situacao: Situacao }[]
+}

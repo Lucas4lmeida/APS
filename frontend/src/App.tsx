@@ -6,6 +6,7 @@ import { SelecionarFluxo } from './telas/SelecionarFluxo'
 import { Matriz } from './telas/Matriz'
 import { Topo } from './componentes/Topo'
 import { MeusPlanejamentos } from './telas/MeusPlanejamentos'
+import { TrocaDeFluxo } from './telas/TrocaDeFluxo'
 import { EmConstrucao } from './telas/EmConstrucao'
 import { useCaminho, useDestino, useDestinoAdmin, useDestinoCoordenador } from './navegacao'
 import { AdminCursos } from './telas/admin/AdminCursos'
@@ -102,9 +103,16 @@ export function App() {
     case 'planejamentos':
       tela = <MeusPlanejamentos usuario={usuario} />
       break
+    case 'troca-de-fluxo':
+      tela = (
+        <TrocaDeFluxo
+          usuario={usuario}
+          aoTrocar={(fluxoId) => atualizarSessao({ ...sessao, usuario: { ...usuario, fluxoId } })}
+        />
+      )
+      break
     case 'simulacao': // T12
     case 'matricula': // T19
-    case 'troca-de-fluxo': // T16
     case 'previsao': // T14
       tela = <EmConstrucao destino={destino} />
       break

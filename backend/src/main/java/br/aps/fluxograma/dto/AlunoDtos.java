@@ -15,7 +15,16 @@ public final class AlunoDtos {
 	public record AlunoResumo(Long id, String nome, String matricula, Long fluxoId) {
 	}
 
-	public record SelecionarFluxoRequest(@NotNull(message = "Informe o fluxo") Long fluxoId) {
+	/**
+	 * {@code confirmarTroca: true} confirma a troca de fluxo (HU13) mesmo com disciplinas marcadas
+	 * no fluxo atual; sem ele, só a seleção do fluxo inicial (HU06).
+	 */
+	public record SelecionarFluxoRequest(@NotNull(message = "Informe o fluxo") Long fluxoId,
+			@Schema(description = "true para confirmar a troca de fluxo (HU13)") Boolean confirmarTroca) {
+
+		public boolean ehTroca() {
+			return Boolean.TRUE.equals(confirmarTroca);
+		}
 	}
 
 	public record MarcacaoRequest(

@@ -18,6 +18,7 @@ import br.aps.fluxograma.erro.ApiException;
 import br.aps.fluxograma.erro.DetalheErro;
 import br.aps.fluxograma.model.Aluno;
 import br.aps.fluxograma.model.Cursa;
+import br.aps.fluxograma.model.CursaId;
 import br.aps.fluxograma.model.Disciplina;
 import br.aps.fluxograma.model.Fluxo;
 import br.aps.fluxograma.model.Situacao;
@@ -63,26 +64,13 @@ public class TrocaFluxoService {
 
 	@Transactional(readOnly = true)
 	public SimulacaoTrocaResposta simular(Long alunoId, Long fluxoId) {
-		Aluno aluno = alunoRepository.findById(alunoId)
-			.orElseThrow(() -> ApiException.naoEncontrado("Aluno não encontrado"));
-		Fluxo atual = aluno.getFluxo();
-		if (atual == null) {
-			throw ApiException.naoEncontrado("Nenhum fluxo selecionado. Escolha o seu fluxo antes de simular a troca.");
-		}
-		Fluxo simulado = fluxoSimulavel(fluxoId, atual);
-
-		FluxoCarregado deAtual = fluxoService.carregar(atual.getId());
-		FluxoCarregado deSimulado = fluxoService.carregar(simulado.getId());
-		Map<Long, Situacao> marcacoes = cursaRepository.findDoAlunoNoFluxo(aluno.getId(), atual.getId())
-			.stream()
-			.collect(Collectors.toMap(Cursa::getDisciplinaId, Cursa::getSituacao));
-		List<SimulacaoTroca.Par> pares = equivalenciaRepository.findEntreFluxos(atual.getId(), simulado.getId())
-			.stream()
-			.map(e -> new SimulacaoTroca.Par(e.doFluxo(atual.getId()).getId(), e.doFluxo(simulado.getId()).getId()))
-			.toList();
-
-		SimulacaoTroca.Resultado resultado = SimulacaoTroca.calcular(marcacoes, itens(deAtual), itens(deSimulado),
-				pares);
+		Calculo calculo = calcular(aluno(alunoId), fluxoId);
+		Fluxo atual = calculo.atual();
+		Fluxo simulado = calculo.simulado();
+		FluxoCarregado deAtual = calculo.deAtual();
+		FluxoCarregado deSimulado = calculo.deSimulado();
+		Map<Long, Situacao> marcacoes = calculo.marcacoes();
+		SimulacaoTroca.Resultado resultado = calculo.resultado();
 
 		// O progresso no fluxo simulado é o da Matriz (HU08), com as aproveitadas como marcações
 		Map<Long, Situacao> marcacoesSimuladas = resultado.aproveitadas()
@@ -115,6 +103,55 @@ public class TrocaFluxoService {
 				new FluxoTroca(atual.getId(), atual.getNome(), atual.getVigenciaInicio(), fluxoService.rotuloDe(atual)),
 				mapeador.detalhe(deSimulado, fluxoService.rotuloDe(simulado), estados), resumo, aproveitadas, pendentes,
 				semEquivalencia);
+	}
+
+	/**
+	 * HU13: confirma a troca calculada como na simulação. As aproveitadas viram marcações no novo
+	 * fluxo (cursada prevalece sobre cursando) e o aluno passa a seguir só o novo fluxo. As
+	 * marcações do fluxo anterior ficam guardadas, mas deixam de ser exibidas (seção 3.1).
+	 */
+	@Transactional
+	public void confirmar(Long alunoId, Long fluxoId) {
+		Aluno aluno = aluno(alunoId);
+		Calculo calculo = calcular(aluno, fluxoId);
+		for (SimulacaoTroca.Aproveitada a : calculo.resultado().aproveitadas()) {
+			cursaRepository.findById(new CursaId(aluno.getId(), a.simulada()))
+				.ifPresentOrElse(existente -> {
+					if (a.situacao() == Situacao.CURSADA) {
+						existente.setSituacao(Situacao.CURSADA);
+					}
+				}, () -> cursaRepository.save(new Cursa(aluno.getId(), a.simulada(), a.situacao())));
+		}
+		aluno.setFluxo(calculo.simulado());
+	}
+
+	private record Calculo(Fluxo atual, Fluxo simulado, FluxoCarregado deAtual, FluxoCarregado deSimulado,
+			Map<Long, Situacao> marcacoes, SimulacaoTroca.Resultado resultado) {
+	}
+
+	private Calculo calcular(Aluno aluno, Long fluxoId) {
+		Fluxo atual = aluno.getFluxo();
+		if (atual == null) {
+			throw ApiException.naoEncontrado("Nenhum fluxo selecionado. Escolha o seu fluxo antes de simular a troca.");
+		}
+		Fluxo simulado = fluxoSimulavel(fluxoId, atual);
+
+		FluxoCarregado deAtual = fluxoService.carregar(atual.getId());
+		FluxoCarregado deSimulado = fluxoService.carregar(simulado.getId());
+		Map<Long, Situacao> marcacoes = cursaRepository.findDoAlunoNoFluxo(aluno.getId(), atual.getId())
+			.stream()
+			.collect(Collectors.toMap(Cursa::getDisciplinaId, Cursa::getSituacao));
+		List<SimulacaoTroca.Par> pares = equivalenciaRepository.findEntreFluxos(atual.getId(), simulado.getId())
+			.stream()
+			.map(e -> new SimulacaoTroca.Par(e.doFluxo(atual.getId()).getId(), e.doFluxo(simulado.getId()).getId()))
+			.toList();
+		SimulacaoTroca.Resultado resultado = SimulacaoTroca.calcular(marcacoes, itens(deAtual), itens(deSimulado),
+				pares);
+		return new Calculo(atual, simulado, deAtual, deSimulado, marcacoes, resultado);
+	}
+
+	private Aluno aluno(Long alunoId) {
+		return alunoRepository.findById(alunoId).orElseThrow(() -> ApiException.naoEncontrado("Aluno não encontrado"));
 	}
 
 	/** Publicado (rascunho é invisível ao aluno: 404), do mesmo curso e diferente do atual (422). */

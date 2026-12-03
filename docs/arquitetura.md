@@ -227,6 +227,12 @@ Ofertas (T10):
 - `aproveitadas`: disciplinas do fluxo simulado que o aluno já cumpre, com `situacao` (CURSADA se alguma origem está cursada; senão, CURSANDO), `origens` (as do fluxo atual) e `porEquivalencia`. Pré-requisito externo cumprido é a mesma disciplina nos dois fluxos e é aproveitado pelo código (`porEquivalencia: false`).
 - `pendentes`: obrigatórias do fluxo simulado não aproveitadas. `semEquivalencia`: marcadas no fluxo atual sem correspondente no simulado, com a `situacao`; é a lista que a confirmação da troca (HU13) mostra.
 
+**Confirmação da troca (T16), contrato:**
+
+- `PUT /alunos/{id}/fluxo` com `{ "fluxoId", "confirmarTroca": true }` confirma a troca (HU13) com as mesmas regras e o mesmo cálculo da simulação: rascunho ou inexistente → 404; o próprio fluxo ou fluxo de outro curso → 422; aluno sem fluxo → 404. Fluxo em prévia é aceito, como na simulação.
+- As `aproveitadas` viram marcações no novo fluxo com a mesma `situacao` (se já houver marcação ali, cursada prevalece sobre cursando), e `aluno.fluxo_id` passa a ser o novo fluxo. As marcações do fluxo anterior ficam guardadas, sem aparecer (seção 3.1).
+- Sem `confirmarTroca`, o `PUT` continua sendo só a seleção do fluxo inicial (HU06): quem já marcou disciplinas recebe 409.
+
 ### 4.6 Contrato e erros
 
 Códigos: 200, 201, 204, 400 (requisição malformada), 401 (não autenticado), 403 (sem permissão ou recurso de outro usuário), 404, 409 (conflito: período sobreposto, equivalência repetida, publicação com avisos, remoção de disciplina marcada, confirmação com conflito de horário) e 422 (CSV ou oferta inválidos). Formato único de erro:

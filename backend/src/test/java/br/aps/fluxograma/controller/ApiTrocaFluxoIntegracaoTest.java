@@ -207,6 +207,50 @@ class ApiTrocaFluxoIntegracaoTest {
 			.andExpect(status().isOk());
 	}
 
+	@Test
+	@DisplayName("HU13: confirmar leva as equivalentes como marcadas e o aluno passa a seguir só o novo fluxo")
+	void confirmarTroca() throws Exception {
+		autenticado(json(put(fluxoDoAluno()), troca(novo)), aluno).andExpect(status().isOk())
+			.andExpect(jsonPath("$.fluxoId").value(novo.getId()));
+
+		autenticado(get("/alunos/" + alunoId + "/fluxograma"), aluno).andExpect(status().isOk())
+			.andExpect(jsonPath("$.fluxo.nome").value("2023.1"))
+			.andExpect(jsonPath("$.fluxo.semestres[0].disciplinas[?(@.codigo == 'BB101')].estado").value("CURSADA"))
+			.andExpect(jsonPath("$.fluxo.semestres[0].disciplinas[?(@.codigo == 'BB104')].estado").value("CURSADA"))
+			.andExpect(jsonPath("$.fluxo.semestres[1].disciplinas[?(@.codigo == 'BB105')].estado").value("CURSANDO"))
+			.andExpect(jsonPath("$.fluxo.semestres[1].disciplinas[?(@.codigo == 'BB103')].estado").value("DISPONIVEL"))
+			// Mesmo resumo que a simulação mostrou antes de confirmar
+			.andExpect(jsonPath("$.resumo.cursadas").value(2))
+			.andExpect(jsonPath("$.resumo.cursando").value(1))
+			.andExpect(jsonPath("$.resumo.creditosConcluidos").value(8));
+	}
+
+	@Test
+	@DisplayName("HU13: sem confirmarTroca, quem já marcou disciplinas não troca de fluxo (409)")
+	void trocaSoComConfirmacao() throws Exception {
+		autenticado(json(put(fluxoDoAluno()), "{\"fluxoId\": " + novo.getId() + "}"), aluno)
+			.andExpect(status().isConflict());
+		autenticado(get("/alunos/" + alunoId + "/fluxograma"), aluno)
+			.andExpect(jsonPath("$.fluxo.nome").value("2015.1"));
+	}
+
+	@Test
+	@DisplayName("HU13: as mesmas regras da simulação (rascunho 404, o próprio fluxo 422)")
+	void confirmarComAsRegrasDaSimulacao() throws Exception {
+		autenticado(json(put(fluxoDoAluno()), troca(rascunho)), aluno).andExpect(status().isNotFound());
+		autenticado(json(put(fluxoDoAluno()), troca(antigo)), aluno).andExpect(status().isUnprocessableContent());
+		autenticado(get("/alunos/" + alunoId + "/fluxograma"), aluno)
+			.andExpect(jsonPath("$.fluxo.nome").value("2015.1"));
+	}
+
+	private String fluxoDoAluno() {
+		return "/alunos/" + alunoId + "/fluxo";
+	}
+
+	private static String troca(Fluxo fluxo) {
+		return "{\"fluxoId\": " + fluxo.getId() + ", \"confirmarTroca\": true}";
+	}
+
 	private String simulacao(Fluxo fluxo) {
 		return "/alunos/" + alunoId + "/fluxos/" + fluxo.getId() + "/simulacao";
 	}
