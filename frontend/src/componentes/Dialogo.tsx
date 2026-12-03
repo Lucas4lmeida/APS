@@ -10,6 +10,7 @@ export function Dialogo({
   aoFechar,
   children,
   acoes,
+  largo = false,
 }: {
   titulo: string
   aberto: boolean
@@ -17,6 +18,8 @@ export function Dialogo({
   children?: ReactNode
   /** Botões do rodapé; o primeiro da lista fica à esquerda. */
   acoes: ReactNode
+  /** Para conteúdo largo, como um fluxograma. */
+  largo?: boolean
 }) {
   const ref = useRef<HTMLDialogElement>(null)
   const idTitulo = useId()
@@ -31,7 +34,7 @@ export function Dialogo({
   return (
     <dialog
       ref={ref}
-      className="dialogo"
+      className={largo ? 'dialogo largo' : 'dialogo'}
       aria-labelledby={idTitulo}
       onCancel={(e) => {
         e.preventDefault()
