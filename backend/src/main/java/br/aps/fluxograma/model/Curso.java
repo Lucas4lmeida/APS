@@ -29,6 +29,11 @@ public class Curso {
 		this.nome = nome;
 	}
 
+	public void alterar(String codigo, String nome) {
+		this.codigo = codigo;
+		this.nome = nome;
+	}
+
 	public Long getId() {
 		return id;
 	}
