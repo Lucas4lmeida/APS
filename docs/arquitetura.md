@@ -168,7 +168,7 @@ Criação de fluxo (T05). "C" vale para o coordenador **do próprio curso** e pa
 | GET, POST | `/disciplinas/{id}/equivalencias` | C | HU04 | Listar e cadastrar equivalências (409 se repetida ou do mesmo fluxo) |
 | PUT | `/disciplinas/{id}/equivalencias/{equivalenteId}` | C | HU04 | Editar: troca o par por outro numa transação só (remover + cadastrar) |
 | DELETE | `/disciplinas/{id}/equivalencias/{equivalenteId}` | C | HU04 | Remover |
-| GET | `/periodos-matricula/{id}/fluxos/{fluxoId}/ofertas` | Todos | HU05, HU14 | Ofertas do período para o fluxo (aluno só vê durante o período aberto) |
+| GET | `/periodos-matricula/{id}/fluxos/{fluxoId}/ofertas` | Todos | HU05, HU14 | Ofertas do período para o fluxo (aluno só vê durante o período aberto; a visão do aluno é a T17) |
 | PUT | `/periodos-matricula/{id}/fluxos/{fluxoId}/ofertas` | C | HU05 | Substituir o conjunto de ofertas (422 se faltar horário/carga flexível ou responsável) |
 
 Equivalências (T09):
@@ -177,6 +177,13 @@ Equivalências (T09):
 - A lista entre dois fluxos devolve `{ "itens", "total", "pagina", "tamanho", "totalPaginas" }`, com `pagina` começando em 0 e `tamanho` 5 por padrão (máximo 100). A busca ignora acentos e maiúsculas e olha código e nome das duas pontas. A ordem é pelo semestre do fluxo consultado (optativas no fim) e depois pelo código. Sem `outroFluxo` → 400.
 - `POST` recebe `{ "equivalenteId" }` e devolve 201. `PUT` recebe `{ "disciplinaId", "equivalenteId" }` com o novo par. Mesmo fluxo ou par já cadastrado, em qualquer ordem → 409 com `campo: "equivalenteId"`. Fluxos de cursos diferentes ou pré-requisito externo → 422. `DELETE` aceita o par em qualquer ordem.
 - O par é guardado uma vez; o índice único sobre `LEAST`/`GREATEST` dos dois ids impede a ordem inversa (`V2_09`).
+
+Ofertas (T10):
+
+- A resposta é `{ "periodo": { "id", "semestreLetivo", "dataInicio", "dataFim", "aberto" }, "fluxoId", "fluxoNome", "ofertas": [...] }`. Cada oferta traz `disciplinaId`, `codigo`, `nome`, `creditos`, `tipo`, `semestre` (nulo nas optativas), `professor`, `cargaFlexivel` e `blocos` (`[{ "dia": "SEG", "horaInicio": "08:00", "horaFim": "10:00" }]`, na ordem da semana). A lista segue a ordem do fluxo, com as optativas no fim.
+- O `PUT` recebe `{ "ofertas": [{ "disciplinaId", "professor", "cargaFlexivel", "blocos" }] }` e substitui todas as ofertas do fluxo naquele período: a disciplina que não vier deixa de ser ofertada; lista vazia remove todas.
+- 422, sem salvar nada, com um detalhe por problema em `ofertas[i].<campo>`: professor vazio; sem horário e sem carga flexível; carga flexível com horário; hora de fim que não é depois da de início; horário repetido; disciplina de outro fluxo, repetida ou pré-requisito externo. Fluxo de outro curso que não o do período → 422.
+- O fluxo pode ser rascunho, para a coordenação preparar a oferta antes de publicar. Tabelas `oferta` e `bloco_horario` na `V2_10`.
 
 ### 4.5 Aluno
 
