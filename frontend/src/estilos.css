@@ -973,7 +973,7 @@ a.destino:focus-visible {
 /* ---------- Painel de detalhes ---------- */
 .painel {
   position: fixed;
-  top: 57px;
+  top: var(--topo-altura, 57px);
   right: 0;
   bottom: 0;
   width: 400px;
