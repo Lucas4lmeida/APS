@@ -11,6 +11,7 @@ import { AdminCursos } from './telas/admin/AdminCursos'
 import { AdminCoordenadores } from './telas/admin/AdminCoordenadores'
 import { AdminPeriodos } from './telas/admin/AdminPeriodos'
 import { PainelCoordenador } from './telas/coordenador/PainelCoordenador'
+import { NovoFluxo } from './telas/coordenador/NovoFluxo'
 
 export function App() {
   const [sessao, setSessao] = useState<Sessao | null>(() => lerSessao())
@@ -44,7 +45,7 @@ export function App() {
           tela = <PainelCoordenador usuario={usuario} />
           break
         case 'fluxos':
-          tela = <PainelEmConstrucao nome="Novo fluxo" task="T07" usuario={usuario.nome} />
+          tela = <NovoFluxo usuario={usuario} />
           break
         case 'equivalencias':
           tela = <PainelEmConstrucao nome="Equivalências" task="T09" usuario={usuario.nome} />
