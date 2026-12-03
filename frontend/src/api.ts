@@ -1,13 +1,24 @@
 import type {
+  Coordenador,
   Curso,
+  DadosCoordenador,
+  DadosCurso,
+  DadosImportacao,
+  DadosNovoFluxo,
+  DadosPeriodo,
   DetalheErro,
   DisciplinaDetalhe,
+  Equivalencia,
+  FluxoDetalhe,
   Fluxograma,
   FluxoResumo,
   AtualizarPlanejamento,
   CriarPlanejamento,
   PlanejamentoDetalhe,
   PlanejamentoResumo,
+  PaginaEquivalencias,
+  PeriodoMatricula,
+  PreviaImportacao,
   Sessao,
   Situacao,
 } from './tipos'
@@ -62,7 +73,9 @@ export function definirAoExpirar(callback: () => void) {
 
 async function requisicao<T>(metodo: string, caminho: string, corpo?: unknown): Promise<T> {
   const cabecalhos: Record<string, string> = { Accept: 'application/json' }
-  if (corpo !== undefined) cabecalhos['Content-Type'] = 'application/json'
+  // FormData (envio de arquivo): o navegador monta o multipart/form-data com o boundary
+  const formulario = corpo instanceof FormData
+  if (corpo !== undefined && !formulario) cabecalhos['Content-Type'] = 'application/json'
   const sessao = lerSessao()
   if (sessao) cabecalhos.Authorization = `Bearer ${sessao.token}`
 
@@ -71,7 +84,7 @@ async function requisicao<T>(metodo: string, caminho: string, corpo?: unknown): 
     resposta = await fetch(BASE + caminho, {
       method: metodo,
       headers: cabecalhos,
-      body: corpo === undefined ? undefined : JSON.stringify(corpo),
+      body: corpo === undefined ? undefined : formulario ? corpo : JSON.stringify(corpo),
     })
   } catch {
     throw new ErroApi(0, 'Não foi possível falar com o servidor. Confira se o back-end está rodando.')
@@ -125,4 +138,57 @@ export const api = {
     requisicao<PlanejamentoDetalhe>('PUT', `/planejamentos/${planejamentoId}`, dados),
   removerPlanejamento: (planejamentoId: number) =>
     requisicao<void>('DELETE', `/planejamentos/${planejamentoId}`),
+
+  // Admin institucional (HU01, HU02)
+  criarCurso: (dados: DadosCurso) => requisicao<Curso>('POST', '/cursos', dados),
+  atualizarCurso: (cursoId: number, dados: DadosCurso) => requisicao<Curso>('PUT', `/cursos/${cursoId}`, dados),
+  removerCurso: (cursoId: number) => requisicao<void>('DELETE', `/cursos/${cursoId}`),
+  coordenadores: (cursoId: number) => requisicao<Coordenador[]>('GET', `/cursos/${cursoId}/coordenadores`),
+  cadastrarCoordenador: (cursoId: number, dados: DadosCoordenador) =>
+    requisicao<Coordenador>('POST', `/cursos/${cursoId}/coordenadores`, dados),
+  periodos: (cursoId: number) => requisicao<PeriodoMatricula[]>('GET', `/cursos/${cursoId}/periodos-matricula`),
+  criarPeriodo: (cursoId: number, dados: DadosPeriodo) =>
+    requisicao<PeriodoMatricula>('POST', `/cursos/${cursoId}/periodos-matricula`, dados),
+  atualizarPeriodo: (periodoId: number, dados: DadosPeriodo) =>
+    requisicao<PeriodoMatricula>('PUT', `/periodos-matricula/${periodoId}`, dados),
+  removerPeriodo: (periodoId: number) => requisicao<void>('DELETE', `/periodos-matricula/${periodoId}`),
+
+  // Coordenação do curso (HU03)
+  criarFluxo: (cursoId: number, dados: DadosNovoFluxo) =>
+    requisicao<FluxoDetalhe>('POST', `/cursos/${cursoId}/fluxos`, dados),
+  validarCsv: (cursoId: number, arquivo: File) =>
+    requisicao<PreviaImportacao>('POST', `/cursos/${cursoId}/fluxos/importacao/validacao`, comArquivo(arquivo)),
+  importarFluxo: (cursoId: number, dados: DadosImportacao, arquivo: File) =>
+    requisicao<FluxoDetalhe>('POST', `/cursos/${cursoId}/fluxos/importacao`, comArquivo(arquivo, dados)),
+
+  // Equivalências (HU04)
+  fluxo: (fluxoId: number) => requisicao<FluxoDetalhe>('GET', `/fluxos/${fluxoId}`),
+  equivalenciasEntre: (fluxoId: number, outroFluxo: number, busca: string, pagina: number, tamanho: number) =>
+    requisicao<PaginaEquivalencias>(
+      'GET',
+      `/fluxos/${fluxoId}/equivalencias?${new URLSearchParams({
+        outroFluxo: String(outroFluxo),
+        busca,
+        pagina: String(pagina),
+        tamanho: String(tamanho),
+      })}`,
+    ),
+  equivalenciasDa: (disciplinaId: number) =>
+    requisicao<Equivalencia[]>('GET', `/disciplinas/${disciplinaId}/equivalencias`),
+  cadastrarEquivalencia: (disciplinaId: number, equivalenteId: number) =>
+    requisicao<Equivalencia>('POST', `/disciplinas/${disciplinaId}/equivalencias`, { equivalenteId }),
+  alterarEquivalencia: (disciplinaId: number, equivalenteId: number, novoPar: { disciplinaId: number; equivalenteId: number }) =>
+    requisicao<Equivalencia>('PUT', `/disciplinas/${disciplinaId}/equivalencias/${equivalenteId}`, novoPar),
+  removerEquivalencia: (disciplinaId: number, equivalenteId: number) =>
+    requisicao<void>('DELETE', `/disciplinas/${disciplinaId}/equivalencias/${equivalenteId}`),
+}
+
+/** Corpo multipart: o arquivo na parte "arquivo" e os demais campos como texto. */
+function comArquivo(arquivo: File, campos: object = {}) {
+  const corpo = new FormData()
+  corpo.append('arquivo', arquivo)
+  for (const [nome, valor] of Object.entries(campos)) {
+    if (valor !== undefined && valor !== null) corpo.append(nome, String(valor))
+  }
+  return corpo
 }

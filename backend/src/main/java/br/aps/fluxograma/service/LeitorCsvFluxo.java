@@ -59,7 +59,8 @@ public final class LeitorCsvFluxo {
 		}
 	}
 
-	public record Resultado(List<Linha> linhas, List<DetalheErro> erros, List<DetalheErro> avisos) {
+	/** {@code totalLinhas}: linhas de disciplina do arquivo (sem o cabeçalho e as em branco). */
+	public record Resultado(List<Linha> linhas, List<DetalheErro> erros, List<DetalheErro> avisos, int totalLinhas) {
 
 		public boolean valido() {
 			return erros.isEmpty();
@@ -83,7 +84,7 @@ public final class LeitorCsvFluxo {
 
 		if (texto.isEmpty() || texto.get(0).isBlank()) {
 			erros.add(DetalheErro.linha(1, "cabecalho", "Arquivo vazio ou sem cabeçalho"));
-			return new Resultado(linhas, erros, avisos);
+			return new Resultado(linhas, erros, avisos, 0);
 		}
 		String primeira = texto.get(0).replace("﻿", "");
 		List<String> cabecalho = Arrays.stream(primeira.split(";", -1))
@@ -91,16 +92,18 @@ public final class LeitorCsvFluxo {
 			.toList();
 		if (!cabecalho.equals(CABECALHO)) {
 			erros.add(DetalheErro.linha(1, "cabecalho", "Cabeçalho esperado: " + String.join(";", CABECALHO)));
-			return new Resultado(linhas, erros, avisos);
+			return new Resultado(linhas, erros, avisos, 0);
 		}
 
 		Map<String, Integer> linhaDoCodigo = new HashMap<>();
+		int total = 0;
 		for (int i = 1; i < texto.size(); i++) {
 			int numero = i + 1;
 			String bruta = texto.get(i);
 			if (bruta.isBlank()) {
 				continue;
 			}
+			total++;
 			Linha linha = lerLinha(numero, bruta, linhaDoCodigo, erros);
 			if (linha != null) {
 				linhas.add(linha);
@@ -121,7 +124,7 @@ public final class LeitorCsvFluxo {
 				}
 			}
 		}
-		return new Resultado(List.copyOf(linhas), List.copyOf(erros), List.copyOf(avisos));
+		return new Resultado(List.copyOf(linhas), List.copyOf(erros), List.copyOf(avisos), total);
 	}
 
 	private static Linha lerLinha(int numero, String bruta, Map<String, Integer> linhaDoCodigo,

@@ -6,6 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
@@ -19,6 +20,8 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /** Converte exceções no formato único de erro da API. */
@@ -52,6 +55,17 @@ public class TratadorDeErros {
 		return resposta(HttpStatus.BAD_REQUEST, ErroResposta.de("Parâmetro inválido na requisição"));
 	}
 
+	@ExceptionHandler(MissingServletRequestPartException.class)
+	ResponseEntity<ErroResposta> parteAusente(MissingServletRequestPartException e) {
+		return resposta(HttpStatus.BAD_REQUEST, new ErroResposta("Envie o arquivo",
+				List.of(DetalheErro.campo(e.getRequestPartName(), "Campo obrigatório no formulário"))));
+	}
+
+	@ExceptionHandler(MaxUploadSizeExceededException.class)
+	ResponseEntity<ErroResposta> arquivoGrande(MaxUploadSizeExceededException e) {
+		return resposta(HttpStatus.CONTENT_TOO_LARGE, ErroResposta.de("Arquivo maior que o limite de 5 MB"));
+	}
+
 	@ExceptionHandler(AuthenticationException.class)
 	ResponseEntity<ErroResposta> naoAutenticado(AuthenticationException e) {
 		return resposta(HttpStatus.UNAUTHORIZED, ErroResposta.de("Não autenticado: faça login para continuar"));
@@ -74,7 +88,10 @@ public class TratadorDeErros {
 
 	@ExceptionHandler(HttpMediaTypeNotSupportedException.class)
 	ResponseEntity<ErroResposta> tipoDeMidia(HttpMediaTypeNotSupportedException e) {
-		return resposta(HttpStatus.UNSUPPORTED_MEDIA_TYPE, ErroResposta.de("Envie o corpo como application/json"));
+		// Os endpoints de upload (importação de CSV) recebem multipart/form-data; os demais, JSON
+		boolean upload = e.getSupportedMediaTypes().contains(MediaType.MULTIPART_FORM_DATA);
+		return resposta(HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+				ErroResposta.de("Envie o corpo como " + (upload ? "multipart/form-data" : "application/json")));
 	}
 
 	@ExceptionHandler(DataIntegrityViolationException.class)
