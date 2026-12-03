@@ -373,6 +373,29 @@ export interface HorarioIndisponivel {
   horaFim: string
 }
 
+/** Dia, início e fim; o mesmo corpo serve para cadastrar e editar. */
+export type DadosHorario = Omit<HorarioIndisponivel, 'id'>
+
+// Conflitos do semestre que cai no período (HU16, HU17): backend/.../dto/ConflitoDtos.java
+export interface ConflitoHorario {
+  tipo: 'ENTRE_DISCIPLINAS' | 'HORARIO_INDISPONIVEL'
+  disciplinas: { id: number; codigo: string; nome: string }[]
+  horarioIndisponivelId: number | null
+  dia: DiaSemana
+  horaInicio: string
+  horaFim: string
+  mensagem: string
+}
+
+export interface ConflitosPlanejamento {
+  planejamentoId: number
+  periodoId: number
+  semestreLetivo: string
+  periodoAberto: boolean
+  semestreSimulado: number | null
+  conflitos: ConflitoHorario[]
+}
+
 export interface DisciplinaPlanejada {
   id: number
   codigo: string
@@ -412,6 +435,8 @@ export interface CriarPlanejamento {
   nome: string
   principal?: boolean
   semestres: { disciplinas: number[] }[]
+  /** HU12: montar num fluxo simulado; sem ele, o fluxo atual do aluno. */
+  fluxoId?: number
 }
 
 export interface SemestrePrevisao {

@@ -5047,6 +5047,12 @@ button.ed-subtitulo.vazio {
   font-size: 0.82rem;
 }
 
+.troca-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
 .troca-perdidas {
   margin: 0 0 12px;
   padding-left: 18px;
@@ -5081,6 +5087,195 @@ button.ed-subtitulo.vazio {
   .troca-rodape {
     flex-direction: column;
     align-items: stretch;
+  }
+
+  .troca-acoes {
+    flex-direction: column;
+  }
+}
+
+/* ---------- Horários indisponíveis (T20, HU17) ---------- */
+.lista-horarios {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cartao-horario {
+  display: grid;
+  grid-template-columns: 44px minmax(220px, 1.5fr) minmax(200px, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+  padding: 22px 24px;
+  background: var(--superficie);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+}
+
+.icone-horario {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background: var(--primaria-suave);
+  color: var(--primaria);
+}
+
+.horario-identificacao h2 {
+  font-size: 1.45rem;
+  font-weight: 500;
+}
+
+.horario-identificacao p {
+  margin: 6px 0 0;
+  font-size: 0.88rem;
+}
+
+.horario-carga p {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0 0 8px;
+}
+
+.horario-carga .numeros {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+}
+
+.horario-carga small {
+  color: var(--apoio);
+  font-size: 0.78rem;
+}
+
+.horario-carga .selo {
+  border-radius: 4px;
+  font-weight: 500;
+  white-space: normal;
+}
+
+.selo.horario-conflito {
+  background: var(--disponivel-fundo);
+  color: var(--disponivel-texto);
+}
+
+.selo.horario-livre {
+  background: var(--cursada-fundo);
+  color: var(--cursada-texto);
+}
+
+.horarios-vazio {
+  padding: 32px 24px;
+  text-align: center;
+  background: var(--superficie);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio);
+}
+
+.horarios-vazio h2 {
+  font-size: 1.5rem;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.horarios-dica {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+  padding: 16px 18px;
+  border-radius: 8px;
+  background: var(--cursada-fundo);
+  color: var(--cursada-texto);
+  font-size: 0.85rem;
+}
+
+.horarios-dica p {
+  margin: 4px 0 0;
+}
+
+.horarios-dica a {
+  color: inherit;
+}
+
+.horario-dias {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.horario-dias legend {
+  font-size: 0.85rem;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+
+.horario-dias .dia {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--linha-forte);
+  border-radius: 8px;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.horario-dias .dia input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.horario-dias .dia.marcado {
+  background: var(--primaria-suave);
+  border-color: var(--primaria);
+  color: var(--primaria);
+}
+
+.horario-dias .dia:has(input:focus-visible) {
+  outline: 2px solid var(--primaria);
+  outline-offset: 2px;
+}
+
+.horario-formulario .campo input {
+  width: 100%;
+}
+
+.horario-problema {
+  color: var(--erro);
+}
+
+.dialogo-acoes .horario-remover {
+  margin-right: auto;
+}
+
+.matricula-horarios {
+  margin: 0 0 12px;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 760px) {
+  .cartao-horario {
+    grid-template-columns: 44px 1fr;
+  }
+
+  .horario-carga,
+  .cartao-horario > .botao {
+    grid-column: 2;
+  }
+
+  .cartao-horario > .botao {
+    justify-self: start;
   }
 }
 

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { api, ErroApi } from '../api'
 import { Dialogo } from '../componentes/Dialogo'
-import { hrefDe } from '../navegacao'
+import { hrefDe, lerParametro } from '../navegacao'
 import { NOME_ROTULO } from '../rotulos'
 import type { FluxoResumo, SimulacaoTroca, Usuario } from '../tipos'
 
@@ -36,7 +36,9 @@ export function TrocaDeFluxo({ usuario, aoTrocar }: { usuario: Usuario; aoTrocar
           (f) => f.status === 'PUBLICADO' && f.id !== fluxograma.fluxo.id,
         )
         setOpcoes(lista)
-        setEscolhido(lista[0]?.id ?? null)
+        // Vindo da Simulação (#/troca-de-fluxo?fluxo=3), abre no fluxo dela.
+        const pedido = Number(lerParametro('fluxo'))
+        setEscolhido(lista.find((f) => f.id === pedido)?.id ?? lista[0]?.id ?? null)
       })
       .catch((e) => setErro(mensagem(e, 'Erro ao carregar os fluxos do curso')))
   }, [usuario.id])
@@ -250,9 +252,14 @@ export function TrocaDeFluxo({ usuario, aoTrocar }: { usuario: Usuario; aoTrocar
               {semEquivalencia === 0 ? ' (aqui, todas têm)' : ` (aqui, ${semEquivalencia})`} e só depois passa a
               acompanhar você no novo fluxo.
             </p>
-            <button type="button" className="botao primario" onClick={() => setConfirmando(true)}>
-              Confirmar troca de fluxo
-            </button>
+            <div className="troca-acoes">
+              <a className="botao secundario" href={`${hrefDe('simulacao')}?fluxo=${s.fluxoSimulado.id}`}>
+                Iniciar planejamento neste fluxo
+              </a>
+              <button type="button" className="botao primario" onClick={() => setConfirmando(true)}>
+                Confirmar troca de fluxo
+              </button>
+            </div>
           </div>
 
           <Dialogo

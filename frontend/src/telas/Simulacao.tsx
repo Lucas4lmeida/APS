@@ -14,16 +14,21 @@ import type { Disciplina, EstadoDisciplina, Fluxograma, PlanejamentoResumo, Usua
 
 type Filtro = 'todos' | 'optativas' | number
 
-/** Planejamento aberto pelo hash: #/simulacao?planejamento=12 (Meus planejamentos, T13). */
-function lerPlanejamentoId(): number | null {
+/** Parâmetro numérico do hash: #/simulacao?planejamento=12 (Meus planejamentos, T13), #/simulacao?fluxo=3 (HU12). */
+function lerId(nome: 'planejamento' | 'fluxo'): number | null {
   const consulta = window.location.hash.split('?')[1]
-  const id = Number(new URLSearchParams(consulta).get('planejamento'))
+  const id = Number(new URLSearchParams(consulta).get(nome))
   return Number.isInteger(id) && id > 0 ? id : null
 }
+
+const lerPlanejamentoId = () => lerId('planejamento')
 
 /** HU10 e HU15: simulação semestre a semestre, com o que cada seleção desbloqueia (Figma "Simulação de matrícula"). */
 export function Simulacao({ usuario }: { usuario: Usuario }) {
   const [planejamentoId, setPlanejamentoId] = useState(lerPlanejamentoId)
+  const [fluxoPedido, setFluxoPedido] = useState(() => lerId('fluxo'))
+  // HU12: planejamento num fluxo simulado, com o progresso pelas equivalências.
+  const [simulado, setSimulado] = useState<{ id: number; nome: string; atual: string } | null>(null)
   const [dados, setDados] = useState<Fluxograma | null>(null)
   const [planejamento, setPlanejamento] = useState<PlanejamentoResumo | null>(null)
   const [selecao, setSelecao] = useState<number[][]>([[]])
@@ -37,7 +42,10 @@ export function Simulacao({ usuario }: { usuario: Usuario }) {
   const [pedindoNome, setPedindoNome] = useState(false)
 
   useEffect(() => {
-    const aoMudar = () => setPlanejamentoId(lerPlanejamentoId())
+    const aoMudar = () => {
+      setPlanejamentoId(lerPlanejamentoId())
+      setFluxoPedido(lerId('fluxo'))
+    }
     window.addEventListener('hashchange', aoMudar)
     return () => window.removeEventListener('hashchange', aoMudar)
   }, [])
@@ -52,14 +60,15 @@ export function Simulacao({ usuario }: { usuario: Usuario }) {
       try {
         const fluxograma = await api.fluxograma(usuario.id)
         const aberto = planejamentoId ? await api.planejamento(planejamentoId) : null
+        const fluxoId = aberto ? aberto.planejamento.fluxoId : fluxoPedido
+        // Em outro fluxo, a estrutura e os estados vêm da simulação de troca (os mesmos que o back usa).
+        const troca = fluxoId && fluxoId !== fluxograma.fluxo.id ? await api.simularTroca(usuario.id, fluxoId) : null
         if (cancelado) return
-        setDados(fluxograma)
+        setDados(troca ? { ...fluxograma, fluxo: troca.fluxoSimulado, resumo: troca.resumo } : fluxograma)
+        setSimulado(
+          troca ? { id: troca.fluxoSimulado.id, nome: troca.fluxoSimulado.nome, atual: fluxograma.fluxo.nome } : null,
+        )
         if (aberto) {
-          if (aberto.planejamento.fluxoId !== fluxograma.fluxo.id) {
-            setErro(
-              `Este planejamento foi montado no fluxo ${aberto.planejamento.fluxoNome}, diferente do seu fluxo atual.`,
-            )
-          }
           // As seleções que deixaram de valer vêm em "problemas": voltam para o semestre delas, marcadas.
           const semestres = aberto.semestres.map((s) => s.disciplinas.map((d) => d.id))
           for (const p of aberto.problemas) {
@@ -85,7 +94,7 @@ export function Simulacao({ usuario }: { usuario: Usuario }) {
     return () => {
       cancelado = true
     }
-  }, [usuario.id, planejamentoId])
+  }, [usuario.id, planejamentoId, fluxoPedido])
 
   const todas = useMemo(() => {
     if (!dados) return []
@@ -179,7 +188,7 @@ export function Simulacao({ usuario }: { usuario: Usuario }) {
     try {
       const salvo = planejamento
         ? await api.atualizarPlanejamento(planejamento.id, { semestres })
-        : await api.criarPlanejamento(usuario.id, { nome: nome!, semestres })
+        : await api.criarPlanejamento(usuario.id, { nome: nome!, semestres, fluxoId: simulado?.id })
       setPedindoNome(false)
       // HU11: Meus planejamentos mostra a confirmação de que foi salvo.
       window.location.hash = `${hrefDe('planejamentos')}?salvo=${salvo.planejamento.id}`
@@ -206,7 +215,6 @@ export function Simulacao({ usuario }: { usuario: Usuario }) {
       </main>
     )
   }
-  const outroFluxo = planejamento !== null && planejamento.fluxoId !== dados.fluxo.id
 
   return (
     <main className="pagina simulacao">
@@ -242,180 +250,176 @@ export function Simulacao({ usuario }: { usuario: Usuario }) {
         </div>
       )}
 
-      {!outroFluxo && (
-        <>
-          <ol className="passos-simulacao" aria-label="Semestres">
-            {Array.from({ length: concluidos }, (_, i) => (
-              <li key={`c${i}`} className="passo concluido">
-                <span className="passo-marca" aria-hidden>✓</span>
-                <span>
-                  <strong>{somarSemestre(inicial, i - concluidos)}</strong>
-                  <small>Concluído</small>
-                </span>
-              </li>
-            ))}
-            {selecao.map((_, i) => {
-              const k = i + 1
-              return (
-                <li key={`s${k}`} className={k === atual ? 'passo atual' : 'passo'}>
-                  <button
-                    type="button"
-                    onClick={() => irParaSemestre(k)}
-                    aria-current={k === atual ? 'step' : undefined}
-                  >
-                    <span className="passo-marca">{concluidos + k}</span>
-                    <span>
-                      <strong>{somarSemestre(inicial, i)}</strong>
-                      <small>{k === atual ? 'Em simulação' : 'Planejado'}</small>
-                    </span>
-                  </button>
-                </li>
-              )
-            })}
-          </ol>
-
-          <div className="simulacao-corpo">
-            <section className="simulacao-lista">
-              <div className="simulacao-titulo">
-                <h2>Planejando: semestre {numeroNoFluxo}</h2>
-                <span className="simulacao-letivo">{somarSemestre(inicial, atual - 1)}</span>
-              </div>
-
-              <div className="quadro">
-                <div className="simulacao-cabecalho-lista">
-                  <span>
-                    {listadas.length} de {abertas.length} disponíveis · Filtro:{' '}
-                    <select
-                      value={String(filtroAtivo)}
-                      onChange={(e) => {
-                        const v = e.target.value
-                        setFiltro(v === 'todos' || v === 'optativas' ? v : Number(v))
-                      }}
-                      aria-label="Filtrar pelo semestre do fluxo"
-                    >
-                      <option value="todos">todos os semestres</option>
-                      {opcoesFiltro.map((n) => (
-                        <option key={n} value={n}>
-                          {ordinalSemestre(n)}
-                        </option>
-                      ))}
-                      <option value="optativas">optativas</option>
-                    </select>
-                  </span>
-                  <span>Créditos</span>
-                </div>
-
-                <ul className="simulacao-itens">
-                  {invalidas.map((d) => (
-                    <LinhaDisciplina
-                      key={d.id}
-                      disciplina={d}
-                      marcada
-                      aviso={motivo(d, estados, concluidas, porId)}
-                      porId={porId}
-                      aoAlternar={alternar}
-                    />
-                  ))}
-                  {listadas.map((d) => (
-                    <LinhaDisciplina
-                      key={d.id}
-                      disciplina={d}
-                      marcada={validas.includes(d.id)}
-                      porId={porId}
-                      aoAlternar={alternar}
-                    />
-                  ))}
-                  {listadas.length === 0 && invalidas.length === 0 && (
-                    <li className="simulacao-vazio">Nenhuma disciplina disponível com este filtro.</li>
-                  )}
-                </ul>
-
-                <div className="simulacao-total">
-                  <span>
-                    {validas.length} {validas.length === 1 ? 'disciplina selecionada' : 'disciplinas selecionadas'}
-                  </span>
-                  <span className="simulacao-creditos">{creditosSemestre} créditos</span>
-                </div>
-              </div>
-
-              <p className="nota">Você pode ajustar esta seleção antes de salvar. Nenhuma matrícula será realizada.</p>
-              <p className="nota">
-                Optativas: {optativosJa + optativosPlanejados} de {optativosExigidos} créditos exigidos já cursados ou
-                planejados
-                {optativosFaltam > 0 ? ` · faltam ${optativosFaltam}` : ''}.
-              </p>
-            </section>
-
-            <aside className="simulacao-desbloqueios">
-              <span className="icone-desbloqueio" aria-hidden>
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6">
-                  <rect x="5" y="11" width="14" height="9" rx="2" />
-                  <path d="M8 11V8a4 4 0 0 1 7.5-2" strokeLinecap="round" />
-                </svg>
-              </span>
-              <h2>Isso vai desbloquear</h2>
-              <p className="texto-apoio">
-                {desbloqueadas.length === 0
-                  ? 'Com a seleção atual, nenhuma disciplina nova ficaria disponível nos próximos semestres.'
-                  : `Com a seleção atual, ${desbloqueadas.length} ${
-                      desbloqueadas.length === 1 ? 'disciplina ficaria disponível' : 'disciplinas ficariam disponíveis'
-                    } nos próximos semestres.`}
-              </p>
-              <ul>
-                {desbloqueadas.map((d) => (
-                  <li key={d.id}>
-                    <span className="cartao-codigo">{d.codigo}</span>
-                    <strong>{d.nome}</strong>
-                    <span className="selo mini estado-disponivel">
-                      {d.tipo === 'OPTATIVA' ? 'optativa' : d.semestre ? ordinalSemestre(d.semestre) : ''}
-                    </span>
-                    <small>
-                      Após concluir:{' '}
-                      {d.preRequisitos
-                        .filter((r) => validas.includes(r))
-                        .map((r) => porId.get(r)?.nome)
-                        .join(', ')}
-                    </small>
-                  </li>
-                ))}
-              </ul>
-              <p className="nota">Os desbloqueios dependem da aprovação nas disciplinas e da oferta do curso.</p>
-            </aside>
-          </div>
-
-          <div className="simulacao-acoes">
-            <button
-              type="button"
-              className="botao-link"
-              disabled={atual === 1}
-              onClick={() => irParaSemestre(atual - 1)}
-            >
-              ← Semestre anterior
-            </button>
-            <div>
-              <button
-                type="button"
-                className="botao secundario"
-                disabled={salvando}
-                onClick={() => (planejamento ? void salvar() : setPedindoNome(true))}
-              >
-                Salvar planejamento
-              </button>
-              <button type="button" className="botao primario" onClick={() => irParaSemestre(atual + 1)}>
-                Avançar para o próximo semestre →
-              </button>
-            </div>
-          </div>
-        </>
-      )}
-
-      {outroFluxo && (
-        <p>
-          <a href={hrefDe('planejamentos')}>
-            Voltar para Meus planejamentos
-          </a>
+      {simulado && (
+        <p className="alerta info">
+          Planejamento na matriz {simulado.nome}, com o que você já cursou aproveitado pelas equivalências. Seu fluxo
+          continua sendo o {simulado.atual} até você{' '}
+          <a href={`${hrefDe('troca-de-fluxo')}?fluxo=${simulado.id}`}>confirmar a troca</a>.
         </p>
       )}
+
+      <ol className="passos-simulacao" aria-label="Semestres">
+        {Array.from({ length: concluidos }, (_, i) => (
+          <li key={`c${i}`} className="passo concluido">
+            <span className="passo-marca" aria-hidden>✓</span>
+            <span>
+              <strong>{somarSemestre(inicial, i - concluidos)}</strong>
+              <small>Concluído</small>
+            </span>
+          </li>
+        ))}
+        {selecao.map((_, i) => {
+          const k = i + 1
+          return (
+            <li key={`s${k}`} className={k === atual ? 'passo atual' : 'passo'}>
+              <button
+                type="button"
+                onClick={() => irParaSemestre(k)}
+                aria-current={k === atual ? 'step' : undefined}
+              >
+                <span className="passo-marca">{concluidos + k}</span>
+                <span>
+                  <strong>{somarSemestre(inicial, i)}</strong>
+                  <small>{k === atual ? 'Em simulação' : 'Planejado'}</small>
+                </span>
+              </button>
+            </li>
+          )
+        })}
+      </ol>
+
+      <div className="simulacao-corpo">
+        <section className="simulacao-lista">
+          <div className="simulacao-titulo">
+            <h2>Planejando: semestre {numeroNoFluxo}</h2>
+            <span className="simulacao-letivo">{somarSemestre(inicial, atual - 1)}</span>
+          </div>
+
+          <div className="quadro">
+            <div className="simulacao-cabecalho-lista">
+              <span>
+                {listadas.length} de {abertas.length} disponíveis · Filtro:{' '}
+                <select
+                  value={String(filtroAtivo)}
+                  onChange={(e) => {
+                    const v = e.target.value
+                    setFiltro(v === 'todos' || v === 'optativas' ? v : Number(v))
+                  }}
+                  aria-label="Filtrar pelo semestre do fluxo"
+                >
+                  <option value="todos">todos os semestres</option>
+                  {opcoesFiltro.map((n) => (
+                    <option key={n} value={n}>
+                      {ordinalSemestre(n)}
+                    </option>
+                  ))}
+                  <option value="optativas">optativas</option>
+                </select>
+              </span>
+              <span>Créditos</span>
+            </div>
+
+            <ul className="simulacao-itens">
+              {invalidas.map((d) => (
+                <LinhaDisciplina
+                  key={d.id}
+                  disciplina={d}
+                  marcada
+                  aviso={motivo(d, estados, concluidas, porId)}
+                  porId={porId}
+                  aoAlternar={alternar}
+                />
+              ))}
+              {listadas.map((d) => (
+                <LinhaDisciplina
+                  key={d.id}
+                  disciplina={d}
+                  marcada={validas.includes(d.id)}
+                  porId={porId}
+                  aoAlternar={alternar}
+                />
+              ))}
+              {listadas.length === 0 && invalidas.length === 0 && (
+                <li className="simulacao-vazio">Nenhuma disciplina disponível com este filtro.</li>
+              )}
+            </ul>
+
+            <div className="simulacao-total">
+              <span>
+                {validas.length} {validas.length === 1 ? 'disciplina selecionada' : 'disciplinas selecionadas'}
+              </span>
+              <span className="simulacao-creditos">{creditosSemestre} créditos</span>
+            </div>
+          </div>
+
+          <p className="nota">Você pode ajustar esta seleção antes de salvar. Nenhuma matrícula será realizada.</p>
+          <p className="nota">
+            Optativas: {optativosJa + optativosPlanejados} de {optativosExigidos} créditos exigidos já cursados ou
+            planejados
+            {optativosFaltam > 0 ? ` · faltam ${optativosFaltam}` : ''}.
+          </p>
+        </section>
+
+        <aside className="simulacao-desbloqueios">
+          <span className="icone-desbloqueio" aria-hidden>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6">
+              <rect x="5" y="11" width="14" height="9" rx="2" />
+              <path d="M8 11V8a4 4 0 0 1 7.5-2" strokeLinecap="round" />
+            </svg>
+          </span>
+          <h2>Isso vai desbloquear</h2>
+          <p className="texto-apoio">
+            {desbloqueadas.length === 0
+              ? 'Com a seleção atual, nenhuma disciplina nova ficaria disponível nos próximos semestres.'
+              : `Com a seleção atual, ${desbloqueadas.length} ${
+                  desbloqueadas.length === 1 ? 'disciplina ficaria disponível' : 'disciplinas ficariam disponíveis'
+                } nos próximos semestres.`}
+          </p>
+          <ul>
+            {desbloqueadas.map((d) => (
+              <li key={d.id}>
+                <span className="cartao-codigo">{d.codigo}</span>
+                <strong>{d.nome}</strong>
+                <span className="selo mini estado-disponivel">
+                  {d.tipo === 'OPTATIVA' ? 'optativa' : d.semestre ? ordinalSemestre(d.semestre) : ''}
+                </span>
+                <small>
+                  Após concluir:{' '}
+                  {d.preRequisitos
+                    .filter((r) => validas.includes(r))
+                    .map((r) => porId.get(r)?.nome)
+                    .join(', ')}
+                </small>
+              </li>
+            ))}
+          </ul>
+          <p className="nota">Os desbloqueios dependem da aprovação nas disciplinas e da oferta do curso.</p>
+        </aside>
+      </div>
+
+      <div className="simulacao-acoes">
+        <button
+          type="button"
+          className="botao-link"
+          disabled={atual === 1}
+          onClick={() => irParaSemestre(atual - 1)}
+        >
+          ← Semestre anterior
+        </button>
+        <div>
+          <button
+            type="button"
+            className="botao secundario"
+            disabled={salvando}
+            onClick={() => (planejamento ? void salvar() : setPedindoNome(true))}
+          >
+            Salvar planejamento
+          </button>
+          <button type="button" className="botao primario" onClick={() => irParaSemestre(atual + 1)}>
+            Avançar para o próximo semestre →
+          </button>
+        </div>
+      </div>
 
       <p className="rodape-pagina">Seu caminho, com mais clareza. A simulação não substitui a matrícula oficial.</p>
 

@@ -10,6 +10,7 @@ import { Simulacao } from './telas/Simulacao'
 import { Previsao } from './telas/Previsao'
 import { Matricula } from './telas/Matricula'
 import { TrocaDeFluxo } from './telas/TrocaDeFluxo'
+import { HorariosIndisponiveis } from './telas/HorariosIndisponiveis'
 import {
   DESTINOS_COORDENADOR,
   useCaminho,
@@ -120,6 +121,9 @@ export function App() {
           aoTrocar={(fluxoId) => atualizarSessao({ ...sessao, usuario: { ...usuario, fluxoId } })}
         />
       )
+      break
+    case 'horarios-indisponiveis':
+      tela = <HorariosIndisponiveis usuario={usuario} />
       break
   }
 

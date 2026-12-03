@@ -31,7 +31,9 @@ public final class PlanejamentoDtos {
 			Boolean principal,
 			@NotNull(message = "Informe os semestres simulados")
 			@Size(max = 30, message = "No máximo 30 semestres simulados")
-			List<@Valid @NotNull SemestreRequest> semestres) {
+			List<@Valid @NotNull SemestreRequest> semestres,
+			@Schema(description = "Fluxo simulado (HU12); sem ele, o fluxo atual do aluno")
+			Long fluxoId) {
 	}
 
 	/** Alteração parcial: campos ausentes (null) ficam como estão. */

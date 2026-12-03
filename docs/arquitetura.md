@@ -204,7 +204,7 @@ Ofertas (T10):
 | PUT, DELETE | `/alunos/{id}/disciplinas/{discId}` | Al | HU07, HU09, HU18, HU19 | Marcar cursada/cursando (inclusive pré-requisito externo); DELETE desmarca |
 | GET | `/alunos/{id}/fluxograma` | Al | HU08, HU15 | Estados, resumo (percentual, cursadas, cursando, disponíveis) e créditos optativos |
 | GET | `/disciplinas/{id}` | Todos | HU09 | Detalhes e cadeia de pré-requisitos (antes e depois) |
-| GET, POST | `/alunos/{id}/planejamentos` | Al | HU10, HU11 | Listar e salvar planejamentos |
+| GET, POST | `/alunos/{id}/planejamentos` | Al | HU10, HU11, HU12 | Listar e salvar planejamentos (no fluxo atual ou num fluxo simulado) |
 | GET, PUT, DELETE | `/planejamentos/{id}` | Al | HU10, HU11, HU14, HU16 | Abrir, alterar (inclui nome, principal e "confirmar seleção") ou remover |
 | GET | `/planejamentos/{id}/fluxograma` | Al | HU10 | Estados recalculados considerando os semestres simulados |
 | GET | `/planejamentos/{id}/previsao` | Al | HU21 | Conclusão prevista e créditos concluídos, planejados e pendentes |
@@ -214,7 +214,8 @@ Ofertas (T10):
 
 **Planejamentos (T11), contrato:**
 
-- `POST /alunos/{id}/planejamentos` recebe `{ "nome", "principal"?, "semestres": [ { "disciplinas": [ids] }, … ] }`. A posição em `semestres` é o semestre simulado (0 → 1º). Usa o fluxo atual do aluno, e `semestreInicial` é o semestre letivo atual.
+- `POST /alunos/{id}/planejamentos` recebe `{ "nome", "principal"?, "semestres": [ { "disciplinas": [ids] }, … ], "fluxoId"? }`. A posição em `semestres` é o semestre simulado (0 → 1º), e `semestreInicial` é o semestre letivo atual. Sem `fluxoId`, usa o fluxo atual do aluno. Com `fluxoId` de outro fluxo (HU12), valem as regras da simulação de troca (publicado, do mesmo curso; rascunho dá 404 e outro curso 422), e o fluxo do aluno não muda.
+- Num planejamento fora do fluxo atual do aluno, o que já foi cursado vem das equivalências, como em `GET /alunos/{id}/fluxos/{fluxoId}/simulacao` (as aproveitadas contam como marcadas). Isso vale para o fluxograma, a previsão e a matrícula do planejamento. Se o aluno confirmar a troca para esse fluxo (HU13), o planejamento passa a usar as marcações reais.
 - `PUT /planejamentos/{id}` é parcial: `nome`, `principal` e `semestres` ausentes ficam como estão. `principal: true` tira o principal do anterior.
 - Seleção que não respeita a regra da seção 5 (pré-requisito pendente, já cursada ou cursando, externa ou repetida) → 409, com um detalhe por disciplina (`campo` = `semestres[i].disciplinas`). Disciplina de outro fluxo → 404. Nome repetido → 409.
 - Se as marcações mudam depois de salvar, o planejamento continua salvo: `GET` devolve `valido: false` e a lista `problemas`, e a seleção afetada não conta para desbloqueio nem créditos.
@@ -287,5 +288,4 @@ PUT e DELETE são idempotentes.
 ## 7. Entregas
 
 - **MVP — jornada do aluno (entregue):** HU22 (criar conta e entrar), HU06 (escolher o fluxo), HU07 (marcar cursadas), HU08 (matriz com estados e resumo), HU09 (detalhes e modo foco) e HU18/HU19 (cursando, desmarcar).
-- **Segunda entrega (entregue em dezembro de 2026):** telas do admin (HU01, HU02) com o primeiro admin por migração, incluindo as ações da coordenação em qualquer curso; telas da coordenação (HU03 a HU05, HU20); simulação, planejamentos e previsão (HU10, HU11, HU15, HU21); troca de fluxo (HU12, HU13); matrícula do período com conflito de horário (HU14, HU16); back-end dos horários indisponíveis (HU17); Docker Compose.
-- **Falta:** a tela de horários indisponíveis (HU17, T20); iniciar um planejamento no fluxo simulado, a partir da troca de fluxo (HU12), o que pede um `fluxoId` opcional no `POST` de planejamentos.
+- **Segunda entrega (entregue em dezembro de 2026):** telas do admin (HU01, HU02) com o primeiro admin por migração, incluindo as ações da coordenação em qualquer curso; telas da coordenação (HU03 a HU05, HU20); simulação, planejamentos e previsão (HU10, HU11, HU15, HU21); troca de fluxo, com planejamento no fluxo simulado (HU12, HU13); matrícula do período com conflito de horário (HU14, HU16); horários indisponíveis (HU17); Docker Compose.

@@ -34,12 +34,7 @@ Atualizado em 3 de dezembro de 2026. O `main` tem as três áreas do sistema:
 
 - **Admin institucional:** cursos, coordenadores e períodos de matrícula, e as mesmas ações da coordenação em qualquer curso, pelo item Coordenação (HU01, HU02).
 - **Coordenação:** painel, novo fluxo do zero, duplicando ou por CSV, editor visual com publicação e "Ver como aluno", equivalências e oferta do período (HU03, HU04, HU05, HU20).
-- **Aluno:** criar conta e entrar, escolher o fluxo, matriz com estados, detalhes e modo foco, marcar cursada e cursando (HU06 a HU09, HU18, HU19, HU22); simulação semestre a semestre, meus planejamentos e previsão de formatura (HU10, HU11, HU15, HU21); troca de fluxo com confirmação (HU12, HU13); matrícula do período, com aviso de conflito de horário (HU14 a HU16).
-
-**Falta:**
-
-- **HU17, tela de horários indisponíveis (T20):** a API já cadastra os horários e a Matrícula do período já avisa o conflito com eles, mas o aluno ainda não tem a tela para informá-los.
-- **HU12:** iniciar um planejamento já no fluxo simulado, a partir da troca de fluxo. Hoje o planejamento usa sempre o fluxo atual do aluno.
+- **Aluno:** criar conta e entrar, escolher o fluxo, matriz com estados, detalhes e modo foco, marcar cursada e cursando (HU06 a HU09, HU18, HU19, HU22); simulação semestre a semestre, meus planejamentos e previsão de formatura (HU10, HU11, HU15, HU21); troca de fluxo, com planejamento no fluxo simulado e confirmação (HU12, HU13); matrícula do período, com aviso de conflito de horário, e horários indisponíveis (HU14 a HU17).
 
 A especificação foi revisada e alinhada com o protótipo em novembro de 2026; todas as telas que faltavam (D1 a D12) foram desenhadas ([Telas que faltam](docs/prototipo-figma.md#telas-que-faltam)).
 

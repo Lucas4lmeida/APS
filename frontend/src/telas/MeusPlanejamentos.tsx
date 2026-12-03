@@ -179,6 +179,7 @@ export function MeusPlanejamentos({ usuario }: { usuario: Usuario }) {
               <CartaoPlanejamento
                 key={p.id}
                 planejamento={p}
+                outraMatriz={p.fluxoId !== usuario.fluxoId}
                 ocupado={ocupado === p.id}
                 aoDefinirPrincipal={() => void definirPrincipal(p)}
                 aoRenomear={() => setRenomeando(p)}
@@ -240,12 +241,15 @@ export function MeusPlanejamentos({ usuario }: { usuario: Usuario }) {
 
 function CartaoPlanejamento({
   planejamento: p,
+  outraMatriz,
   ocupado,
   aoDefinirPrincipal,
   aoRenomear,
   aoRemover,
 }: {
   planejamento: PlanejamentoResumo
+  /** HU12: montado num fluxo simulado, diferente do atual do aluno. */
+  outraMatriz: boolean
   ocupado: boolean
   aoDefinirPrincipal: () => void
   aoRenomear: () => void
@@ -270,6 +274,7 @@ function CartaoPlanejamento({
           {p.conclusaoPrevista
             ? `${semestres}, conclusão prevista ${p.conclusaoPrevista}`
             : 'Nenhuma disciplina planejada ainda'}
+          {outraMatriz && ` · na matriz ${p.fluxoNome}`}
         </p>
         <small>
           Criado em {formatarData(p.criadoEm)} · Última edição em {formatarData(p.atualizadoEm)}
