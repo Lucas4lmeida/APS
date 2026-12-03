@@ -12,15 +12,19 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import br.aps.fluxograma.dto.ConflitoDtos.ConflitosResposta;
 import br.aps.fluxograma.dto.PlanejamentoDtos.AtualizarPlanejamentoRequest;
 import br.aps.fluxograma.dto.PlanejamentoDtos.CriarPlanejamentoRequest;
 import br.aps.fluxograma.dto.PlanejamentoDtos.PlanejamentoDetalhe;
 import br.aps.fluxograma.dto.PlanejamentoDtos.PlanejamentoFluxograma;
 import br.aps.fluxograma.dto.PlanejamentoDtos.PlanejamentoResumo;
+import br.aps.fluxograma.dto.PlanejamentoDtos.PrevisaoFormatura;
 import br.aps.fluxograma.security.UsuarioAutenticado;
+import br.aps.fluxograma.service.ConflitoService;
 import br.aps.fluxograma.service.PlanejamentoService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -29,13 +33,16 @@ import jakarta.validation.Valid;
 /** Planejamentos do aluno: só o próprio aluno acessa (403 para outro aluno). */
 @RestController
 @PreAuthorize("hasRole('ALUNO')")
-@Tag(name = "Planejamentos", description = "HU10, HU11, HU15")
+@Tag(name = "Planejamentos", description = "HU10, HU11, HU15, HU16, HU17, HU21")
 public class PlanejamentoController {
 
 	private final PlanejamentoService planejamentoService;
 
-	public PlanejamentoController(PlanejamentoService planejamentoService) {
+	private final ConflitoService conflitoService;
+
+	public PlanejamentoController(PlanejamentoService planejamentoService, ConflitoService conflitoService) {
 		this.planejamentoService = planejamentoService;
+		this.conflitoService = conflitoService;
 	}
 
 	@GetMapping("/alunos/{id}/planejamentos")
@@ -61,7 +68,7 @@ public class PlanejamentoController {
 	}
 
 	@PutMapping("/planejamentos/{id}")
-	@Operation(summary = "Alterar nome, semestres ou principal (campos ausentes ficam como estão)")
+	@Operation(summary = "Alterar nome, semestres ou principal (campos ausentes ficam como estão); confirmarSelecao dá 409 se houver conflito de horário")
 	public PlanejamentoDetalhe atualizar(@PathVariable Long id,
 			@Valid @RequestBody AtualizarPlanejamentoRequest requisicao, @AuthenticationPrincipal Jwt jwt) {
 		return planejamentoService.atualizar(id, UsuarioAutenticado.de(jwt), requisicao);
@@ -78,5 +85,18 @@ public class PlanejamentoController {
 	@Operation(summary = "Fluxograma simulado: disponíveis, selecionadas e liberadas em cada semestre simulado")
 	public PlanejamentoFluxograma fluxograma(@PathVariable Long id, @AuthenticationPrincipal Jwt jwt) {
 		return planejamentoService.fluxograma(id, UsuarioAutenticado.de(jwt));
+	}
+
+	@GetMapping("/planejamentos/{id}/previsao")
+	@Operation(summary = "Previsão de formatura: conclusão prevista, percurso por semestre e créditos pendentes")
+	public PrevisaoFormatura previsao(@PathVariable Long id, @AuthenticationPrincipal Jwt jwt) {
+		return planejamentoService.previsao(id, UsuarioAutenticado.de(jwt));
+	}
+
+	@GetMapping("/planejamentos/{id}/conflitos")
+	@Operation(summary = "Conflitos de horário do semestre que cai no período: entre disciplinas e com horários indisponíveis")
+	public ConflitosResposta conflitos(@PathVariable Long id, @RequestParam Long periodoId,
+			@AuthenticationPrincipal Jwt jwt) {
+		return conflitoService.listar(id, periodoId, UsuarioAutenticado.de(jwt));
 	}
 }

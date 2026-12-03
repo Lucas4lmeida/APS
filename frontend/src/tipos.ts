@@ -170,6 +170,9 @@ export interface AtualizarPlanejamento {
   nome?: string
   principal?: boolean
   semestres?: { disciplinas: number[] }[]
+  /** "Confirmar seleção" (HU16): o back recusa com 409 se houver conflito de horário. */
+  confirmarSelecao?: boolean
+  periodoId?: number
 }
 
 /** Coordenador de um curso (HU01). */
@@ -339,6 +342,96 @@ export interface AvisoFluxo {
   codigo: string | null
   preRequisitoId: number | null
   mensagem: string
+}
+
+// Matrícula do período (HU14 a HU17)
+
+/** Semestre simulado no fluxograma do planejamento: ids de disciplinas do fluxo. */
+export interface SemestreSimulado {
+  numero: number
+  semestreLetivo: string
+  disponiveis: number[]
+  selecionadas: number[]
+  liberadas: number[]
+  creditos: number
+  creditosOptativos: number
+}
+
+export interface PlanejamentoFluxograma {
+  planejamento: PlanejamentoResumo
+  fluxo: FluxoDetalhe
+  semestres: SemestreSimulado[]
+  disponiveisAoFinal: number[]
+  obrigatoriasPendentes: number[]
+}
+
+/** Horário em que o aluno não pode ter aula (HU17). */
+export interface HorarioIndisponivel {
+  id: number
+  dia: DiaSemana
+  horaInicio: string
+  horaFim: string
+}
+
+export interface DisciplinaPlanejada {
+  id: number
+  codigo: string
+  nome: string
+  creditos: number
+  tipo: TipoDisciplina
+  semestre: number | null
+}
+
+export interface SemestrePlanejado {
+  numero: number
+  semestreLetivo: string
+  disciplinas: DisciplinaPlanejada[]
+  creditos: number
+  creditosOptativos: number
+}
+
+export type MotivoProblema = 'JA_CURSADA' | 'JA_CURSANDO' | 'EXTERNA' | 'REPETIDA' | 'PRE_REQUISITOS_PENDENTES'
+
+/** Seleção salva que deixou de valer. Não vem em `semestres`. */
+export interface ProblemaPlanejamento {
+  semestre: number
+  disciplinaId: number
+  codigo: string
+  motivo: MotivoProblema
+  preRequisitosPendentes: string[]
+  mensagem: string
+}
+
+export interface PlanejamentoDetalhe {
+  planejamento: PlanejamentoResumo
+  semestres: SemestrePlanejado[]
+  problemas: ProblemaPlanejamento[]
+}
+
+export interface CriarPlanejamento {
+  nome: string
+  principal?: boolean
+  semestres: { disciplinas: number[] }[]
+}
+
+export interface SemestrePrevisao {
+  semestreLetivo: string
+  situacao: 'CONCLUIDO' | 'PLANEJADO'
+  quantidadeDisciplinas: number
+  creditos: number
+}
+
+/** GET /planejamentos/{id}/previsao (HU21). */
+export interface PrevisaoFormatura {
+  planejamento: PlanejamentoResumo
+  /** Nulo quando não há disciplina planejada. */
+  conclusaoPrevista: string | null
+  duracaoSemestres: number
+  quantidadeDisciplinas: number
+  semestres: SemestrePrevisao[]
+  totais: TotaisPlanejamento
+  completo: boolean
+  obrigatoriasPendentes: DisciplinaPlanejada[]
 }
 
 // Troca de fluxo (HU12, HU13): backend/src/main/java/br/aps/fluxograma/dto/TrocaFluxoDtos.java

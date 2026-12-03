@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react'
 import {
   DESTINOS,
   DESTINOS_ADMIN,
@@ -51,8 +52,21 @@ export function Topo({
     .map((p) => p[0]?.toUpperCase())
     .join('')
 
+  // O topo cresce em telas estreitas; o painel de detalhes usa --topo-altura para começar logo abaixo dele.
+  const topo = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    const elemento = topo.current
+    if (!elemento) return
+    const raiz = document.documentElement
+    const medir = () => raiz.style.setProperty('--topo-altura', `${elemento.offsetHeight}px`)
+    medir()
+    const observador = new ResizeObserver(medir)
+    observador.observe(elemento)
+    return () => observador.disconnect()
+  }, [])
+
   return (
-    <header className="topo">
+    <header className="topo" ref={topo}>
       <Marca />
       {mostrarNavegacao && (
         <nav className="destinos" aria-label={rotulo}>

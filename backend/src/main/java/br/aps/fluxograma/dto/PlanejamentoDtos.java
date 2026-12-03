@@ -40,7 +40,15 @@ public final class PlanejamentoDtos {
 			@Schema(description = "true marca como principal (o anterior deixa de ser); false só desmarca")
 			Boolean principal,
 			@Size(max = 30, message = "No máximo 30 semestres simulados")
-			List<@Valid @NotNull SemestreRequest> semestres) {
+			List<@Valid @NotNull SemestreRequest> semestres,
+			@Schema(description = "true para \"Confirmar seleção\" (HU16): só é aceito com o período aberto e sem conflito de horário")
+			Boolean confirmarSelecao,
+			@Schema(description = "Período de matrícula da seleção; obrigatório para confirmar")
+			Long periodoId) {
+
+		public boolean ehConfirmacao() {
+			return Boolean.TRUE.equals(confirmarSelecao);
+		}
 	}
 
 	/**
@@ -85,5 +93,27 @@ public final class PlanejamentoDtos {
 	public record PlanejamentoFluxograma(PlanejamentoResumo planejamento, FluxoDetalhe fluxo,
 			List<SemestreSimulado> semestres, List<Long> disponiveisAoFinal, List<Long> obrigatoriasPendentes,
 			List<ProblemaPlanejamento> problemas) {
+	}
+
+	public enum SituacaoSemestre {
+		CONCLUIDO, PLANEJADO
+	}
+
+	/**
+	 * Um semestre do percurso (HU21). Os concluídos agrupam as obrigatórias cursadas pelo
+	 * semestre do fluxo, rotulados para trás a partir do semestre inicial (arquitetura, 3.1).
+	 */
+	public record SemestrePrevisao(String semestreLetivo, SituacaoSemestre situacao, int quantidadeDisciplinas,
+			int creditos) {
+	}
+
+	/**
+	 * Previsão de formatura de um planejamento (HU21). {@code conclusaoPrevista} é o semestre
+	 * letivo do último semestre planejado (nulo sem disciplina planejada); a duração conta os
+	 * semestres concluídos e os planejados. {@code completo} é falso quando faltam créditos.
+	 */
+	public record PrevisaoFormatura(PlanejamentoResumo planejamento, String conclusaoPrevista,
+			int duracaoSemestres, int quantidadeDisciplinas, List<SemestrePrevisao> semestres, Totais totais,
+			boolean completo, List<DisciplinaPlanejada> obrigatoriasPendentes) {
 	}
 }

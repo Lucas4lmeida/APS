@@ -22,12 +22,14 @@ import br.aps.fluxograma.dto.OfertaDtos.OfertasResposta;
 import br.aps.fluxograma.dto.OfertaDtos.PeriodoResumo;
 import br.aps.fluxograma.erro.ApiException;
 import br.aps.fluxograma.erro.DetalheErro;
+import br.aps.fluxograma.model.Aluno;
 import br.aps.fluxograma.model.BlocoHorario;
 import br.aps.fluxograma.model.Disciplina;
 import br.aps.fluxograma.model.Fluxo;
 import br.aps.fluxograma.model.Oferta;
 import br.aps.fluxograma.model.PeriodoMatricula;
 import br.aps.fluxograma.model.TipoDisciplina;
+import br.aps.fluxograma.repository.AlunoRepository;
 import br.aps.fluxograma.repository.DisciplinaRepository;
 import br.aps.fluxograma.repository.FluxoRepository;
 import br.aps.fluxograma.repository.OfertaRepository;
@@ -56,25 +58,57 @@ public class OfertaService {
 
 	private final AutorizacaoCurso autorizacaoCurso;
 
+	private final AlunoRepository alunoRepository;
+
 	private final Clock relogio;
 
 	public OfertaService(OfertaRepository ofertaRepository, PeriodoMatriculaRepository periodoRepository,
 			FluxoRepository fluxoRepository, DisciplinaRepository disciplinaRepository,
-			AutorizacaoCurso autorizacaoCurso, Clock relogio) {
+			AutorizacaoCurso autorizacaoCurso, AlunoRepository alunoRepository, Clock relogio) {
 		this.ofertaRepository = ofertaRepository;
 		this.periodoRepository = periodoRepository;
 		this.fluxoRepository = fluxoRepository;
 		this.disciplinaRepository = disciplinaRepository;
 		this.autorizacaoCurso = autorizacaoCurso;
+		this.alunoRepository = alunoRepository;
 		this.relogio = relogio;
 	}
 
 	@Transactional(readOnly = true)
 	public OfertasResposta listar(Long periodoId, Long fluxoId, UsuarioAutenticado usuario) {
 		PeriodoMatricula periodo = periodo(periodoId);
+		if (usuario.ehAluno()) {
+			return paraAluno(periodo, fluxoId, usuario);
+		}
 		Fluxo fluxo = fluxoDoCurso(fluxoId, periodo);
 		autorizacaoCurso.exigirGestao(periodo.getCurso().getId(), usuario);
 		return resposta(periodo, fluxo, ofertaRepository.findDoPeriodoEFluxo(periodo.getId(), fluxo.getId()));
+	}
+
+	/**
+	 * HU14: o aluno vê as ofertas de um período do seu curso, para um fluxo publicado (o seu ou
+	 * outro, como na simulação de troca). Fora do período aberto, sem horário nem professor.
+	 */
+	private OfertasResposta paraAluno(PeriodoMatricula periodo, Long fluxoId, UsuarioAutenticado usuario) {
+		Aluno aluno = alunoRepository.findById(usuario.id())
+			.orElseThrow(() -> ApiException.naoEncontrado("Aluno não encontrado"));
+		if (aluno.getFluxo() == null) {
+			throw ApiException.naoEncontrado("Nenhum fluxo selecionado. Escolha o seu fluxo antes de ver as ofertas.");
+		}
+		if (!aluno.getFluxo().getCurso().getId().equals(periodo.getCurso().getId())) {
+			throw ApiException.proibido("Acesso negado: o período é de outro curso");
+		}
+		Fluxo fluxo = fluxoRepository.findById(fluxoId)
+			.filter(Fluxo::isPublicado)
+			.orElseThrow(() -> ApiException.naoEncontrado("Fluxo não encontrado"));
+		fluxoDoCurso(fluxo.getId(), periodo);
+		OfertasResposta resposta = resposta(periodo, fluxo,
+				ofertaRepository.findDoPeriodoEFluxo(periodo.getId(), fluxo.getId()));
+		if (resposta.periodo().aberto()) {
+			return resposta;
+		}
+		return new OfertasResposta(resposta.periodo(), resposta.fluxoId(), resposta.fluxoNome(),
+				resposta.ofertas().stream().map(OfertaResposta::semHorarioNemProfessor).toList());
 	}
 
 	/** Substitui as ofertas do fluxo no período pelas enviadas. */

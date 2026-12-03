@@ -17,11 +17,16 @@ import type {
   FluxoResumo,
   OfertasDoPeriodo,
   AtualizarPlanejamento,
+  CriarPlanejamento,
+  PlanejamentoDetalhe,
+  PrevisaoFormatura,
   PlanejamentoResumo,
   PaginaEquivalencias,
   PeriodoMatricula,
   PreviaImportacao,
   Sessao,
+  PlanejamentoFluxograma,
+  HorarioIndisponivel,
   SimulacaoTroca,
   Situacao,
 } from './tipos'
@@ -137,10 +142,20 @@ export const api = {
     requisicao<void>('DELETE', `/alunos/${alunoId}/disciplinas/${disciplinaId}`),
   planejamentos: (alunoId: number) =>
     requisicao<PlanejamentoResumo[]>('GET', `/alunos/${alunoId}/planejamentos`),
+  planejamento: (planejamentoId: number) =>
+    requisicao<PlanejamentoDetalhe>('GET', `/planejamentos/${planejamentoId}`),
+  previsao: (planejamentoId: number) =>
+    requisicao<PrevisaoFormatura>('GET', `/planejamentos/${planejamentoId}/previsao`),
+  criarPlanejamento: (alunoId: number, dados: CriarPlanejamento) =>
+    requisicao<PlanejamentoDetalhe>('POST', `/alunos/${alunoId}/planejamentos`, dados),
   atualizarPlanejamento: (planejamentoId: number, dados: AtualizarPlanejamento) =>
-    requisicao<{ planejamento: PlanejamentoResumo }>('PUT', `/planejamentos/${planejamentoId}`, dados),
+    requisicao<PlanejamentoDetalhe>('PUT', `/planejamentos/${planejamentoId}`, dados),
   removerPlanejamento: (planejamentoId: number) =>
     requisicao<void>('DELETE', `/planejamentos/${planejamentoId}`),
+  fluxogramaDoPlanejamento: (planejamentoId: number) =>
+    requisicao<PlanejamentoFluxograma>('GET', `/planejamentos/${planejamentoId}/fluxograma`),
+  horariosIndisponiveis: (alunoId: number) =>
+    requisicao<HorarioIndisponivel[]>('GET', `/alunos/${alunoId}/horarios-indisponiveis`),
 
   // Admin institucional (HU01, HU02)
   criarCurso: (dados: DadosCurso) => requisicao<Curso>('POST', '/cursos', dados),
