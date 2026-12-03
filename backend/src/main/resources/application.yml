@@ -15,6 +15,11 @@ spring:
       ddl-auto: validate
   flyway:
     locations: classpath:db/migration
+    # Primeiro admin institucional (V2_04). Sem ADMIN_SENHA a migração falha, a não ser que já haja admin.
+    placeholders:
+      admin_email: ${ADMIN_EMAIL:admin@aps.dev}
+      admin_nome: ${ADMIN_NOME:Admin Institucional}
+      admin_senha: ${ADMIN_SENHA:}
 
 server:
   port: ${PORTA:8080}

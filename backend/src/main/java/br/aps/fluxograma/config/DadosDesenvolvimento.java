@@ -15,7 +15,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import br.aps.fluxograma.model.AdminInstitucional;
 import br.aps.fluxograma.model.Aluno;
 import br.aps.fluxograma.model.Coordenador;
 import br.aps.fluxograma.model.Curso;
@@ -38,7 +37,7 @@ import br.aps.fluxograma.service.LeitorCsvFluxo;
  * existe. As senhas abaixo valem só para desenvolvimento e estão documentadas no README.
  * <ul>
  * <li>curso CC e fluxo 2023.1 publicado, lido de docs/exemplos/modelo-fluxo.csv;</li>
- * <li>admin institucional e coordenador de exemplo;</li>
+ * <li>coordenador de exemplo (o admin vem da migração V2_04, com a senha do perfil dev);</li>
  * <li>aluno de demonstração (nome genérico) com os semestres 1 a 4 cursados.</li>
  * </ul>
  */
@@ -123,10 +122,6 @@ public class DadosDesenvolvimento implements ApplicationRunner {
 		Fluxo fluxo = fluxoRepository.findByCursoIdAndNome(curso.getId(), FLUXO_NOME)
 			.orElseGet(() -> importarFluxo(curso));
 
-		if (!usuarioRepository.existsByEmailIgnoreCase(ADMIN_EMAIL)) {
-			usuarioRepository.save(
-					new AdminInstitucional(ADMIN_EMAIL, "Admin Institucional", codificador.encode(ADMIN_SENHA)));
-		}
 		if (!usuarioRepository.existsByEmailIgnoreCase(COORDENADOR_EMAIL)) {
 			usuarioRepository.save(new Coordenador(COORDENADOR_EMAIL, "Coordenação de Ciência da Computação",
 					codificador.encode(COORDENADOR_SENHA), curso));
