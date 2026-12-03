@@ -2,3 +2,8 @@
 app:
   jwt:
     segredo: ${JWT_SEGREDO:segredo-so-para-desenvolvimento-local-aps-2026}
+spring:
+  flyway:
+    placeholders:
+      # Mesma senha do README; só para desenvolvimento
+      admin_senha: ${ADMIN_SENHA:admin123}

@@ -5,7 +5,7 @@ import { Acesso } from './telas/Acesso'
 import { SelecionarFluxo } from './telas/SelecionarFluxo'
 import { Matriz } from './telas/Matriz'
 import { Topo } from './componentes/Topo'
-import { EmConstrucao } from './telas/EmConstrucao'
+import { EmConstrucao, PainelEmConstrucao } from './telas/EmConstrucao'
 import { useDestino } from './navegacao'
 
 export function App() {
@@ -26,18 +26,21 @@ export function App() {
   const sair = () => atualizarSessao(null)
   const { usuario } = sessao
 
-  if (usuario.papel !== 'ALUNO') {
+  // HU22: coordenador e admin institucional vão para o painel de gestão do seu papel.
+  // T07 (Painel do coordenador) e T03 (Admin · Cursos) trocam o <PainelEmConstrucao> pela tela.
+  if (usuario.papel === 'COORDENADOR') {
     return (
       <>
         <Topo usuario={usuario} aoSair={sair} mostrarNavegacao={false} />
-        <main className="pagina estreita">
-          <p className="sobretitulo">Área em construção</p>
-          <h1>Olá, {usuario.nome}</h1>
-          <p className="texto-apoio">
-            Este MVP cobre a jornada do aluno. As telas do coordenador e do admin institucional entram nas próximas
-            etapas; a API já reconhece o seu papel.
-          </p>
-        </main>
+        <PainelEmConstrucao nome="Painel do coordenador" task="T07" usuario={usuario.nome} />
+      </>
+    )
+  }
+  if (usuario.papel === 'ADMIN_INSTITUCIONAL') {
+    return (
+      <>
+        <Topo usuario={usuario} aoSair={sair} mostrarNavegacao={false} />
+        <PainelEmConstrucao nome="Admin · Cursos" task="T03" usuario={usuario.nome} />
       </>
     )
   }
