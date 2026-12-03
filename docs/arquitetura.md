@@ -220,6 +220,14 @@ Ofertas (T10):
 - `totais` (lista, detalhe e fluxograma): créditos concluídos, cursando, planejados e pendentes em relação ao total exigido. Optativos acima do exigido não contam no total.
 - `GET /planejamentos/{id}/fluxograma` devolve o fluxo com os estados reais e, por semestre simulado, `disponiveis`, `selecionadas` e `liberadas` (ids), além de `disponiveisAoFinal` e `obrigatoriasPendentes`. O front da simulação (T12) recalcula os desbloqueios na hora com os pré-requisitos do fluxo, e o back confere de novo ao salvar.
 
+**Conflitos de horário (T18), contrato:**
+
+- `GET /planejamentos/{id}/conflitos?periodoId=` olha o semestre simulado com o mesmo semestre letivo do período (`semestreSimulado`, nulo se o planejamento não chega nele) e compara as ofertas das disciplinas selecionadas nesse semestre entre si e com os horários indisponíveis do aluno. Carga flexível e disciplina sem oferta no período não entram.
+- Cada item de `conflitos` tem `tipo` (`ENTRE_DISCIPLINAS` ou `HORARIO_INDISPONIVEL`), `disciplinas` (`id`, `codigo`, `nome`), `dia`, `horaInicio` e `horaFim` (o trecho em que os horários se cruzam), `horarioIndisponivelId` (só no segundo tipo) e `mensagem`. Um conflito por dia: duas disciplinas que se cruzam na terça e na quinta geram dois itens.
+- Fora do período aberto, `periodoAberto: false` e a lista vem vazia, porque o aluno não vê os horários (HU14).
+- Período de outro curso → 422 (`campo: "periodoId"`); inexistente → 404; planejamento de outro aluno → 403.
+- "Confirmar seleção": `PUT /planejamentos/{id}` com `confirmarSelecao: true` e `periodoId`. Grava como no rascunho, mas com conflito → 409 (um detalhe por conflito, `campo` = `semestres[i].disciplinas`) e nada é gravado; período fechado → 409; sem `periodoId` → 400.
+
 **Simulação de troca de fluxo (T15), contrato:**
 
 - `GET /alunos/{id}/fluxos/{fluxoId}/simulacao` só consulta: o fluxo do aluno não muda (a troca é a confirmação da HU13). Vale para fluxo publicado do mesmo curso, inclusive em prévia. Rascunho ou inexistente → 404; o próprio fluxo do aluno ou fluxo de outro curso → 422 com `campo: "fluxoId"`; aluno sem fluxo → 404.
