@@ -35,6 +35,7 @@ import br.aps.fluxograma.repository.CursaRepository;
 import br.aps.fluxograma.repository.CursoRepository;
 import br.aps.fluxograma.repository.DisciplinaRepository;
 import br.aps.fluxograma.repository.FluxoRepository;
+import br.aps.fluxograma.repository.PeriodoMatriculaRepository;
 import br.aps.fluxograma.repository.SemestreFluxoRepository;
 import br.aps.fluxograma.security.UsuarioAutenticado;
 
@@ -56,6 +57,8 @@ public class FluxoService {
 
 	private final CursaRepository cursaRepository;
 
+	private final PeriodoMatriculaRepository periodoRepository;
+
 	private final MapeadorFluxo mapeador;
 
 	private final Clock relogio;
@@ -63,7 +66,8 @@ public class FluxoService {
 	public FluxoService(CursoRepository cursoRepository, FluxoRepository fluxoRepository,
 			SemestreFluxoRepository semestreRepository, DisciplinaRepository disciplinaRepository,
 			CoordenadorRepository coordenadorRepository, AlunoRepository alunoRepository,
-			CursaRepository cursaRepository, MapeadorFluxo mapeador, Clock relogio) {
+			CursaRepository cursaRepository, PeriodoMatriculaRepository periodoRepository, MapeadorFluxo mapeador,
+			Clock relogio) {
 		this.cursoRepository = cursoRepository;
 		this.fluxoRepository = fluxoRepository;
 		this.semestreRepository = semestreRepository;
@@ -71,17 +75,21 @@ public class FluxoService {
 		this.coordenadorRepository = coordenadorRepository;
 		this.alunoRepository = alunoRepository;
 		this.cursaRepository = cursaRepository;
+		this.periodoRepository = periodoRepository;
 		this.mapeador = mapeador;
 		this.relogio = relogio;
 	}
 
 	/**
-	 * Semestre letivo atual do curso. Pela arquitetura é o do período de matrícula aberto ou,
-	 * se não houver, o do último já iniciado; como períodos de matrícula ainda não fazem parte
-	 * do MVP, usa a data de hoje (janeiro–junho = .1, julho–dezembro = .2).
+	 * Semestre letivo atual do curso (A12): o do período de matrícula aberto ou, se não houver, o
+	 * do último já iniciado. Sem nenhum período iniciado, usa a data de hoje (janeiro–junho = .1,
+	 * julho–dezembro = .2), como antes da T02.
 	 */
 	public SemestreLetivo semestreLetivoAtual(Long cursoId) {
-		return SemestreLetivo.daData(LocalDate.now(relogio));
+		LocalDate hoje = LocalDate.now(relogio);
+		return periodoRepository.findFirstByCursoIdAndDataInicioLessThanEqualOrderByDataInicioDesc(cursoId, hoje)
+			.map(p -> SemestreLetivo.parse(p.getSemestreLetivo()))
+			.orElseGet(() -> SemestreLetivo.daData(hoje));
 	}
 
 	@Transactional(readOnly = true)
@@ -115,7 +123,8 @@ public class FluxoService {
 			return new FluxoResumo(f.getId(), curso.getId(), f.getNome(), f.getVigenciaInicio(), f.getStatus(),
 					rotulos.get(f.getId()), semestres.getOrDefault(f.getId(), 0), obrigatorias[0], optativas[0],
 					obrigatorias[1], f.getCreditosOptativosExigidos(),
-					obrigatorias[1] + f.getCreditosOptativosExigidos());
+					obrigatorias[1] + f.getCreditosOptativosExigidos(), f.getCriadoEm(), f.getAtualizadoEm(),
+					f.getFluxoBase() == null ? null : f.getFluxoBase().getNome());
 		}).toList();
 	}
 

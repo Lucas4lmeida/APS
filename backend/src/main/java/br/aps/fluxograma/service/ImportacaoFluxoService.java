@@ -28,8 +28,8 @@ import br.aps.fluxograma.repository.SemestreFluxoRepository;
 import br.aps.fluxograma.service.LeitorCsvFluxo.Linha;
 
 /**
- * Cria um fluxo a partir do CSV já lido (HU03). No MVP é usada pelo seed de desenvolvimento;
- * os endpoints de importação do coordenador ficam para a próxima etapa.
+ * Cria um fluxo a partir do CSV já lido (HU03): usada pela importação da coordenação
+ * ({@link CriacaoFluxoService}) e pelo seed de desenvolvimento.
  */
 @Service
 public class ImportacaoFluxoService {
@@ -50,6 +50,16 @@ public class ImportacaoFluxoService {
 	@Transactional
 	public Fluxo criarFluxo(Curso curso, String nome, String vigenciaInicio, int creditosOptativosExigidos,
 			StatusFluxo status, LeitorCsvFluxo.Resultado csv) {
+		return criarFluxo(curso, nome, vigenciaInicio, creditosOptativosExigidos, status, csv, 0);
+	}
+
+	/**
+	 * @param semestresMinimos semestres a criar mesmo que o CSV não use todos (os vazios ficam no
+	 *        fim, para o coordenador preencher no editor)
+	 */
+	@Transactional
+	public Fluxo criarFluxo(Curso curso, String nome, String vigenciaInicio, int creditosOptativosExigidos,
+			StatusFluxo status, LeitorCsvFluxo.Resultado csv, int semestresMinimos) {
 		if (!csv.valido()) {
 			throw new ApiException(HttpStatus.UNPROCESSABLE_CONTENT,
 					"Arquivo CSV inválido. Nenhuma disciplina foi cadastrada.", csv.erros());
@@ -67,6 +77,7 @@ public class ImportacaoFluxoService {
 			.mapToInt(Linha::semestre)
 			.max()
 			.orElse(0);
+		ultimoSemestre = Math.max(ultimoSemestre, semestresMinimos);
 		List<SemestreFluxo> semestres = new ArrayList<>();
 		for (int numero = 1; numero <= ultimoSemestre; numero++) {
 			semestres.add(new SemestreFluxo(fluxo, numero, null));

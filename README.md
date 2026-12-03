@@ -75,6 +75,8 @@ Abra http://localhost:5173. O Vite repassa as chamadas `/api` para a API na port
 | Coordenador | `coordenacao.cc@aps.dev` | `coord123` |
 | Admin institucional | `admin@aps.dev` | `admin123` |
 
+**Primeiro admin institucional:** é criado pela migração `V2_04` na primeira vez que a API sobe num banco sem admin. No perfil `dev` ele é o `admin@aps.dev` da tabela acima. Fora do perfil `dev`, defina `ADMIN_SENHA` (e, se quiser, `ADMIN_EMAIL` e `ADMIN_NOME`); sem ela a API não sobe num banco sem admin.
+
 **Testes:** `./mvnw verify` em `backend/` (unitários e de integração, com o PostgreSQL embutido) e `npm run build` em `frontend/` (checagem de tipos e build).
 
 **Fora do MVP (próximos passos):** telas do coordenador e do admin (HU01 a HU05, HU20), simulação, planejamentos e previsão de formatura (HU10, HU11, HU21), troca de fluxo (HU12, HU13), matrícula do período e horários (HU14 a HU17) e a dockerização com Docker Compose prevista na [arquitetura](docs/arquitetura.md).
