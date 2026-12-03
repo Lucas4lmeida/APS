@@ -287,5 +287,5 @@ PUT e DELETE são idempotentes.
 ## 7. Entregas
 
 - **MVP — jornada do aluno (entregue):** HU22 (criar conta e entrar), HU06 (escolher o fluxo), HU07 (marcar cursadas), HU08 (matriz com estados e resumo), HU09 (detalhes e modo foco) e HU18/HU19 (cursando, desmarcar).
-- **Segunda entrega (entregue em dezembro de 2026):** telas do admin (HU01, HU02) com o primeiro admin por migração; telas da coordenação (HU03 a HU05, HU20); simulação, planejamentos e previsão (HU10, HU11, HU15, HU21); troca de fluxo (HU12, HU13); matrícula do período com conflito de horário (HU14, HU16); back-end dos horários indisponíveis (HU17); Docker Compose.
-- **Falta:** a tela de horários indisponíveis (HU17, T20); iniciar um planejamento no fluxo simulado, a partir da troca de fluxo (HU12), o que pede um `fluxoId` opcional no `POST` de planejamentos; e as ações do coordenador na área do admin (HU01), que a API já aceita.
+- **Segunda entrega (entregue em dezembro de 2026):** telas do admin (HU01, HU02) com o primeiro admin por migração; telas da coordenação (HU03 a HU05, HU20); simulação, planejamentos e previsão (HU10, HU11, HU15, HU21); troca de fluxo (HU12, HU13); matrícula do período com conflito de horário (HU14, HU16); horários indisponíveis (HU17); Docker Compose.
+- **Falta:** iniciar um planejamento no fluxo simulado, a partir da troca de fluxo (HU12), o que pede um `fluxoId` opcional no `POST` de planejamentos; e as ações do coordenador na área do admin (HU01), que a API já aceita.
