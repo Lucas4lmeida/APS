@@ -123,7 +123,8 @@ public class FluxoService {
 			return new FluxoResumo(f.getId(), curso.getId(), f.getNome(), f.getVigenciaInicio(), f.getStatus(),
 					rotulos.get(f.getId()), semestres.getOrDefault(f.getId(), 0), obrigatorias[0], optativas[0],
 					obrigatorias[1], f.getCreditosOptativosExigidos(),
-					obrigatorias[1] + f.getCreditosOptativosExigidos());
+					obrigatorias[1] + f.getCreditosOptativosExigidos(), f.getCriadoEm(), f.getAtualizadoEm(),
+					f.getFluxoBase() == null ? null : f.getFluxoBase().getNome());
 		}).toList();
 	}
 

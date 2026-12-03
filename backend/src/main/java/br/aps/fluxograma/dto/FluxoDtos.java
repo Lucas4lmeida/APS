@@ -1,5 +1,6 @@
 package br.aps.fluxograma.dto;
 
+import java.time.Instant;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
@@ -18,10 +19,14 @@ public final class FluxoDtos {
 	public record CursoResposta(Long id, String codigo, String nome) {
 	}
 
-	/** Item da lista de fluxos do curso, com o rótulo calculado. */
+	/**
+	 * Item da lista de fluxos do curso, com o rótulo calculado. {@code fluxoBaseNome} é o fluxo do
+	 * qual este foi duplicado (Painel do coordenador: "a partir da Matriz 2023").
+	 */
 	public record FluxoResumo(Long id, Long cursoId, String nome, String vigenciaInicio, StatusFluxo status,
 			RotuloFluxo rotulo, int quantidadeSemestres, int quantidadeObrigatorias, int quantidadeOptativas,
-			int creditosObrigatorios, int creditosOptativosExigidos, int totalCreditosExigidos) {
+			int creditosObrigatorios, int creditosOptativosExigidos, int totalCreditosExigidos, Instant criadoEm,
+			Instant atualizadoEm, @JsonInclude(JsonInclude.Include.NON_NULL) String fluxoBaseNome) {
 	}
 
 	/**
