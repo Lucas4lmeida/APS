@@ -160,6 +160,15 @@ Criação de fluxo (T05). "C" vale para o coordenador **do próprio curso** e pa
 - `POST /cursos/{id}/fluxos/importacao` recebe `multipart/form-data` com `arquivo`, `nome`, `vigenciaInicio`, `creditosOptativosExigidos` e `quantidadeSemestres` opcional, e devolve 201 com o fluxo completo. Erro de formato → 422 com os detalhes por linha e campo.
 - Arquivo: UTF-8 (com ou sem BOM; outra codificação → 422) e até 5 MB (acima → 413). Sem a parte `arquivo` → 400 com `campo: "arquivo"`.
 
+Editor de fluxo (T06):
+
+- Toda alteração do editor (`PUT /fluxos/{id}`, semestres, disciplinas e publicação) devolve o fluxo completo, no formato de `GET /fluxos/{id}`, porque mover uma disciplina renumera a posição das outras. `POST` de semestre e de disciplina devolve 201.
+- `PUT /fluxos/{id}` recebe `{ "nome", "vigenciaInicio", "creditosOptativosExigidos" }`; nome repetido no curso → 409 com `campo: "nome"`. `DELETE /fluxos/{id}` → 204, ou 409 se algum aluno segue o fluxo, tem planejamento nele ou marcou alguma disciplina dele.
+- Semestres: `POST` acrescenta no fim (`{ "titulo"? }`, até o 98º); `PUT` renomeia (título vazio tira o título); `DELETE` só com o semestre vazio (409 se tiver disciplinas), e os seguintes sobem um número, com as suas disciplinas e títulos.
+- Disciplinas: `POST /fluxos/{id}/disciplinas` e `PUT /disciplinas/{id}` recebem `{ "codigo", "nome", "creditos", "cargaHoraria", "tipo", "semestre", "posicao"?, "preRequisitos"?: [ids], "pendente"? }`. Obrigatória exige `semestre` existente; optativa e externa vão sem semestre (422). `posicao` é o lugar na linha do semestre (ou no catálogo de optativas), a partir de 0; sem ela, a disciplina vai para o fim ou fica onde está. Mudar `semestre` move o card, e as linhas de origem e destino são renumeradas. Código repetido no fluxo (sem diferenciar maiúsculas) → 409 com `campo: "codigo"`. Pré-requisito de outro fluxo, a própria disciplina ou circular → 422 com `campo: "preRequisitos"`. `pendente: false` numa externa confirma o pré-requisito externo vindo do CSV.
+- `DELETE /disciplinas/{id}` → 409 se algum aluno já a marcou; senão a disciplina sai também da lista de pré-requisitos das outras (e das ofertas, equivalências e planejamentos).
+- `GET /fluxos/{id}/avisos` devolve `[{ "tipo", "disciplinaId", "codigo", "preRequisitoId", "mensagem" }]`, com `tipo` `PRE_REQUISITO_FORA_DE_ORDEM`, `EXTERNA_PENDENTE` ou `SEM_DISCIPLINAS` (fluxo sem obrigatórias). `POST /fluxos/{id}/publicacao` publica, ou devolve 409 com um detalhe (`campo: "avisos"`) por aviso. Publicar de novo não muda nada, e fluxo publicado continua editável.
+
 ### 4.4 Equivalências e ofertas (coordenador)
 
 | Método | Endpoint | Papel | HU | Descrição |
@@ -168,7 +177,7 @@ Criação de fluxo (T05). "C" vale para o coordenador **do próprio curso** e pa
 | GET, POST | `/disciplinas/{id}/equivalencias` | C | HU04 | Listar e cadastrar equivalências (409 se repetida ou do mesmo fluxo) |
 | PUT | `/disciplinas/{id}/equivalencias/{equivalenteId}` | C | HU04 | Editar: troca o par por outro numa transação só (remover + cadastrar) |
 | DELETE | `/disciplinas/{id}/equivalencias/{equivalenteId}` | C | HU04 | Remover |
-| GET | `/periodos-matricula/{id}/fluxos/{fluxoId}/ofertas` | Todos | HU05, HU14 | Ofertas do período para o fluxo (aluno só vê durante o período aberto) |
+| GET | `/periodos-matricula/{id}/fluxos/{fluxoId}/ofertas` | Todos | HU05, HU14 | Ofertas do período para o fluxo (aluno só vê durante o período aberto; a visão do aluno é a T17) |
 | PUT | `/periodos-matricula/{id}/fluxos/{fluxoId}/ofertas` | C | HU05 | Substituir o conjunto de ofertas (422 se faltar horário/carga flexível ou responsável) |
 
 Equivalências (T09):
@@ -177,6 +186,13 @@ Equivalências (T09):
 - A lista entre dois fluxos devolve `{ "itens", "total", "pagina", "tamanho", "totalPaginas" }`, com `pagina` começando em 0 e `tamanho` 5 por padrão (máximo 100). A busca ignora acentos e maiúsculas e olha código e nome das duas pontas. A ordem é pelo semestre do fluxo consultado (optativas no fim) e depois pelo código. Sem `outroFluxo` → 400.
 - `POST` recebe `{ "equivalenteId" }` e devolve 201. `PUT` recebe `{ "disciplinaId", "equivalenteId" }` com o novo par. Mesmo fluxo ou par já cadastrado, em qualquer ordem → 409 com `campo: "equivalenteId"`. Fluxos de cursos diferentes ou pré-requisito externo → 422. `DELETE` aceita o par em qualquer ordem.
 - O par é guardado uma vez; o índice único sobre `LEAST`/`GREATEST` dos dois ids impede a ordem inversa (`V2_09`).
+
+Ofertas (T10):
+
+- A resposta é `{ "periodo": { "id", "semestreLetivo", "dataInicio", "dataFim", "aberto" }, "fluxoId", "fluxoNome", "ofertas": [...] }`. Cada oferta traz `disciplinaId`, `codigo`, `nome`, `creditos`, `tipo`, `semestre` (nulo nas optativas), `professor`, `cargaFlexivel` e `blocos` (`[{ "dia": "SEG", "horaInicio": "08:00", "horaFim": "10:00" }]`, na ordem da semana). A lista segue a ordem do fluxo, com as optativas no fim.
+- O `PUT` recebe `{ "ofertas": [{ "disciplinaId", "professor", "cargaFlexivel", "blocos" }] }` e substitui todas as ofertas do fluxo naquele período: a disciplina que não vier deixa de ser ofertada; lista vazia remove todas.
+- 422, sem salvar nada, com um detalhe por problema em `ofertas[i].<campo>`: professor vazio; sem horário e sem carga flexível; carga flexível com horário; hora de fim que não é depois da de início; horário repetido; disciplina de outro fluxo, repetida ou pré-requisito externo. Fluxo de outro curso que não o do período → 422.
+- O fluxo pode ser rascunho, para a coordenação preparar a oferta antes de publicar. Tabelas `oferta` e `bloco_horario` na `V2_10`.
 
 ### 4.5 Aluno
 
@@ -203,6 +219,13 @@ Equivalências (T09):
 - Se as marcações mudam depois de salvar, o planejamento continua salvo: `GET` devolve `valido: false` e a lista `problemas`, e a seleção afetada não conta para desbloqueio nem créditos.
 - `totais` (lista, detalhe e fluxograma): créditos concluídos, cursando, planejados e pendentes em relação ao total exigido. Optativos acima do exigido não contam no total.
 - `GET /planejamentos/{id}/fluxograma` devolve o fluxo com os estados reais e, por semestre simulado, `disponiveis`, `selecionadas` e `liberadas` (ids), além de `disponiveisAoFinal` e `obrigatoriasPendentes`. O front da simulação (T12) recalcula os desbloqueios na hora com os pré-requisitos do fluxo, e o back confere de novo ao salvar.
+
+**Simulação de troca de fluxo (T15), contrato:**
+
+- `GET /alunos/{id}/fluxos/{fluxoId}/simulacao` só consulta: o fluxo do aluno não muda (a troca é a confirmação da HU13). Vale para fluxo publicado do mesmo curso, inclusive em prévia. Rascunho ou inexistente → 404; o próprio fluxo do aluno ou fluxo de outro curso → 422 com `campo: "fluxoId"`; aluno sem fluxo → 404.
+- Devolve `fluxoAtual` (`id`, `nome`, `vigenciaInicio`, `rotulo`), `fluxoSimulado` (mesmo formato de `GET /fluxos/{id}`, com o `estado` de cada disciplina) e `resumo` (o mesmo da Matriz, HU08, calculado no fluxo simulado).
+- `aproveitadas`: disciplinas do fluxo simulado que o aluno já cumpre, com `situacao` (CURSADA se alguma origem está cursada; senão, CURSANDO), `origens` (as do fluxo atual) e `porEquivalencia`. Pré-requisito externo cumprido é a mesma disciplina nos dois fluxos e é aproveitado pelo código (`porEquivalencia: false`).
+- `pendentes`: obrigatórias do fluxo simulado não aproveitadas. `semEquivalencia`: marcadas no fluxo atual sem correspondente no simulado, com a `situacao`; é a lista que a confirmação da troca (HU13) mostra.
 
 ### 4.6 Contrato e erros
 

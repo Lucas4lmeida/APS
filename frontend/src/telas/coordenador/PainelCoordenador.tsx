@@ -4,7 +4,7 @@ import { Icone, type NomeIcone } from '../../componentes/Icone'
 import { lerParametro } from '../../navegacao'
 import { NOME_ROTULO } from '../../rotulos'
 import type { FluxoResumo, PeriodoMatricula, RotuloFluxo, Usuario } from '../../tipos'
-import { CabecalhoCoordenacao, formatarInstante, RodapeCoordenacao, useCursoEFluxos } from './comum'
+import { CabecalhoCoordenacao, formatarInstante, periodoEmDestaque, RodapeCoordenacao, useCursoEFluxos } from './comum'
 
 /** Vigente primeiro, depois prévias, em acompanhamento e rascunhos; dentro de cada um, a vigência mais nova. */
 const ORDEM: Record<RotuloFluxo, number> = { VIGENTE: 0, PREVIA: 1, EM_ACOMPANHAMENTO: 2, RASCUNHO: 3 }
@@ -109,18 +109,6 @@ export function PainelCoordenador({ usuario }: { usuario: Usuario }) {
 
       <RodapeCoordenacao />
     </main>
-  )
-}
-
-/** O período aberto; se não houver, o próximo a abrir; senão, o último encerrado. */
-function periodoEmDestaque(periodos: PeriodoMatricula[]) {
-  const hoje = new Date().toISOString().slice(0, 10)
-  const ordenados = [...periodos].sort((a, b) => a.dataInicio.localeCompare(b.dataInicio))
-  return (
-    ordenados.find((p) => p.aberto) ??
-    ordenados.find((p) => p.dataInicio > hoje) ??
-    ordenados[ordenados.length - 1] ??
-    null
   )
 }
 

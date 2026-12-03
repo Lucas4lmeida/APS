@@ -11,4 +11,7 @@ public interface AlunoRepository extends JpaRepository<Aluno, Long> {
 	Optional<Aluno> findByMatricula(String matricula);
 
 	boolean existsByMatricula(String matricula);
+
+	/** Algum aluno segue o fluxo. */
+	boolean existsByFluxoId(Long fluxoId);
 }
