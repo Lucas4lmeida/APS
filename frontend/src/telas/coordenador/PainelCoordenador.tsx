@@ -172,7 +172,6 @@ function CartaoFluxo({ fluxo: f, curso }: { fluxo: FluxoResumo; curso?: string }
           {f.quantidadeOptativas} {f.quantidadeOptativas === 1 ? 'optativa' : 'optativas'} no catálogo · semestre 99
         </small>
       </div>
-      {/* O editor visual é a T08 */}
       <a className="botao secundario" href={`#/fluxos/editor?fluxo=${f.id}`}>
         Editar fluxo
       </a>

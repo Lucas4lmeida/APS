@@ -313,3 +313,30 @@ export interface DadosOferta {
   cargaFlexivel: boolean
   blocos: BlocoHorario[]
 }
+
+// Editor de fluxo (HU20)
+
+/** Disciplina enviada ao editor. Obrigatória tem semestre; optativa e externa, não. */
+export interface DadosDisciplina {
+  codigo: string
+  nome: string
+  creditos: number
+  cargaHoraria: number
+  tipo: TipoDisciplina
+  semestre: number | null
+  /** Lugar na linha do semestre (ou no catálogo), a partir de 0; ausente = fim ou onde já está. */
+  posicao?: number | null
+  preRequisitos: number[]
+  /** false confirma um pré-requisito externo vindo do CSV. */
+  pendente?: boolean
+}
+
+export type TipoAviso = 'PRE_REQUISITO_FORA_DE_ORDEM' | 'EXTERNA_PENDENTE' | 'SEM_DISCIPLINAS'
+
+export interface AvisoFluxo {
+  tipo: TipoAviso
+  disciplinaId: number | null
+  codigo: string | null
+  preRequisitoId: number | null
+  mensagem: string
+}

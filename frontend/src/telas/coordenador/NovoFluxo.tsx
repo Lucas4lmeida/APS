@@ -91,8 +91,7 @@ export function NovoFluxo({ usuario }: { usuario: Usuario }) {
         creditosOptativosExigidos: optativos,
         baseFluxoId: modo === 'duplicar' ? (base?.id ?? undefined) : undefined,
       })
-      // Até o editor visual (T08) existir, volta ao painel com o rascunho na lista
-      window.location.hash = `#/painel?criado=${encodeURIComponent(criado.nome)}`
+      window.location.hash = `#/fluxos/editor?fluxo=${criado.id}`
     } catch (falha) {
       setErro(falha instanceof ErroApi ? falha : new ErroApi(0, 'Não foi possível criar o fluxo'))
       setEnviando(false)
