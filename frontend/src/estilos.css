@@ -3865,3 +3865,294 @@ button.ed-subtitulo.vazio {
     flex-wrap: wrap;
   }
 }
+
+/* ---------- Simulação de matrícula (T12) ---------- */
+.simulacao h2 {
+  font-weight: 500;
+}
+
+.passos-simulacao {
+  display: flex;
+  gap: 4px;
+  list-style: none;
+  margin: 0 0 28px;
+  padding: 10px;
+  background: var(--superficie);
+  border: 1px solid var(--linha);
+  border-radius: 14px;
+  overflow-x: auto;
+}
+
+.passo,
+.passo button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.passo {
+  flex: 1;
+  min-width: 112px;
+  padding: 8px 10px;
+  border-radius: 8px;
+}
+
+.passo button {
+  width: 100%;
+  border: 0;
+  background: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.passo strong,
+.passo small {
+  display: block;
+}
+
+.passo strong {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.passo small {
+  font-size: 0.7rem;
+  color: var(--apoio);
+}
+
+.passo-marca {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  background: var(--bloqueada-fundo);
+  color: var(--apoio);
+}
+
+.passo.concluido .passo-marca {
+  background: var(--cursada-fundo);
+  color: var(--cursada-texto);
+}
+
+.passo.atual {
+  background: var(--primaria-suave);
+}
+
+.passo.atual .passo-marca {
+  background: var(--primaria);
+  color: #fff;
+}
+
+.passo.atual small {
+  color: var(--primaria);
+}
+
+.simulacao-corpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 24px;
+  align-items: start;
+}
+
+.simulacao-titulo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.simulacao-titulo h2 {
+  font-size: 1.6rem;
+  margin: 0;
+}
+
+.simulacao-letivo,
+.simulacao-creditos,
+.simulacao-creditos-item {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--primaria);
+}
+
+.simulacao-cabecalho-lista,
+.simulacao-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  font-size: 0.75rem;
+  color: var(--apoio);
+}
+
+.simulacao-cabecalho-lista {
+  border-bottom: 1px solid var(--linha);
+}
+
+.simulacao-cabecalho-lista > span:last-child {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.68rem;
+}
+
+.simulacao-cabecalho-lista select {
+  font: inherit;
+  color: var(--texto);
+  border: 1px solid var(--linha-forte);
+  border-radius: 6px;
+  padding: 2px 6px;
+  background: var(--superficie);
+}
+
+.simulacao-itens {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.simulacao-item {
+  border-bottom: 1px solid var(--linha);
+}
+
+.simulacao-item.marcada {
+  background: var(--primaria-suave);
+}
+
+.simulacao-item label {
+  display: grid;
+  grid-template-columns: auto 64px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  cursor: pointer;
+}
+
+.simulacao-item input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--primaria);
+}
+
+.simulacao-item .cartao-codigo {
+  color: var(--primaria);
+}
+
+.simulacao-item-texto strong,
+.simulacao-item-texto small {
+  display: block;
+}
+
+.simulacao-item-texto strong {
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+
+.simulacao-item-texto .selo {
+  margin-left: 8px;
+}
+
+.simulacao-item-texto small {
+  font-size: 0.72rem;
+  color: var(--apoio);
+}
+
+.simulacao-item-texto .simulacao-aviso {
+  color: var(--erro);
+}
+
+.simulacao-vazio {
+  padding: 16px;
+  color: var(--apoio);
+  font-size: 0.85rem;
+}
+
+.simulacao-desbloqueios {
+  background: var(--superficie);
+  border: 1px solid var(--linha);
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.icone-desbloqueio {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--disponivel-fundo);
+  color: var(--disponivel-texto);
+}
+
+.simulacao-desbloqueios h2 {
+  font-size: 1.5rem;
+  margin: 14px 0 6px;
+}
+
+.simulacao-desbloqueios > .texto-apoio {
+  font-size: 0.8rem;
+}
+
+.simulacao-desbloqueios ul {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+
+.simulacao-desbloqueios li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 12px 0;
+  border-top: 1px solid var(--linha);
+}
+
+.simulacao-desbloqueios li strong {
+  font-weight: 500;
+  font-size: 0.88rem;
+}
+
+.simulacao-desbloqueios li small {
+  font-size: 0.72rem;
+  color: var(--apoio);
+}
+
+.simulacao-acoes {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--linha);
+}
+
+.simulacao-acoes > div {
+  display: flex;
+  gap: 10px;
+}
+
+.botao-link:disabled {
+  opacity: 0.45;
+  cursor: default;
+  text-decoration: none;
+}
+
+@media (max-width: 1100px) {
+  .simulacao-corpo {
+    grid-template-columns: 1fr;
+  }
+
+  .simulacao-acoes {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  .simulacao-acoes > div {
+    flex-direction: column;
+  }
+}
