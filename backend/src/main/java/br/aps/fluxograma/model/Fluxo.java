@@ -119,4 +119,15 @@ public class Fluxo {
 	public void registrarAlteracao() {
 		this.atualizadoEm = Instant.now();
 	}
+
+	public void alterarDados(String nome, String vigenciaInicio, int creditosOptativosExigidos) {
+		this.nome = nome;
+		this.vigenciaInicio = vigenciaInicio;
+		this.creditosOptativosExigidos = creditosOptativosExigidos;
+	}
+
+	/** Torna o fluxo visível para os alunos (HU20); quem confere os avisos é o serviço. */
+	public void publicar() {
+		this.status = StatusFluxo.PUBLICADO;
+	}
 }
