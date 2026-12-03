@@ -1,8 +1,8 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { api } from '../../api'
 import { Icone } from '../../componentes/Icone'
-import type { Curso, FluxoResumo } from '../../tipos'
-import { formatarData, mensagemDe } from '../admin/comum'
+import type { Curso, FluxoResumo, PeriodoMatricula } from '../../tipos'
+import { formatarData, hojeIso, mensagemDe } from '../admin/comum'
 
 /** Curso da coordenação (o coordenador é vinculado a um curso, HU01) e os fluxos dele. */
 export function useCursoEFluxos(cursoId: number | undefined) {
@@ -24,6 +24,18 @@ export function useCursoEFluxos(cursoId: number | undefined) {
   }, [cursoId])
 
   return { curso, fluxos, erro }
+}
+
+/** O período aberto; se não houver, o próximo a abrir; senão, o último encerrado. */
+export function periodoEmDestaque(periodos: PeriodoMatricula[]) {
+  const hoje = hojeIso()
+  const ordenados = [...periodos].sort((a, b) => a.dataInicio.localeCompare(b.dataInicio))
+  return (
+    ordenados.find((p) => p.aberto) ??
+    ordenados.find((p) => p.dataInicio > hoje) ??
+    ordenados[ordenados.length - 1] ??
+    null
+  )
 }
 
 /** Instante ISO-8601 → "07 out. 2026", na data local. */

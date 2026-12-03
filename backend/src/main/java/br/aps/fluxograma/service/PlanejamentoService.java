@@ -97,10 +97,10 @@ public class PlanejamentoService {
 		String nome = nome(requisicao.nome());
 		exigirNomeLivre(alunoId, nome, NENHUM);
 		Contexto contexto = contexto(alunoId, fluxo.getId());
-		Map<Long, Integer> selecao = validar(contexto, requisicao.semestres());
+		SemestreLetivo inicial = fluxoService.semestreLetivoAtual(fluxo.getCurso().getId());
+		Map<Long, Integer> selecao = validar(contexto, requisicao.semestres(), inicial);
 
-		String semestreInicial = fluxoService.semestreLetivoAtual(fluxo.getCurso().getId()).toString();
-		Planejamento planejamento = new Planejamento(aluno, fluxo, nome, semestreInicial, agora());
+		Planejamento planejamento = new Planejamento(aluno, fluxo, nome, inicial.toString(), agora());
 		planejamento.substituirDisciplinas(selecao);
 		if (Boolean.TRUE.equals(requisicao.principal())) {
 			planejamentoRepository.desmarcarPrincipal(alunoId, NENHUM);
@@ -128,7 +128,8 @@ public class PlanejamentoService {
 		}
 		Contexto contexto = contexto(planejamento);
 		if (requisicao.semestres() != null) {
-			planejamento.substituirDisciplinas(validar(contexto, requisicao.semestres()));
+			planejamento.substituirDisciplinas(validar(contexto, requisicao.semestres(),
+					SemestreLetivo.parse(planejamento.getSemestreInicial())));
 		}
 		if (Boolean.TRUE.equals(requisicao.principal()) && !planejamento.isPrincipal()) {
 			planejamentoRepository.desmarcarPrincipal(alunoId, planejamento.getId());
@@ -162,7 +163,7 @@ public class PlanejamentoService {
 					s.selecionadas(), s.liberadas(), s.creditos(), s.creditosOptativos()))
 			.toList();
 		return new PlanejamentoFluxograma(resumo(planejamento, resultado), fluxo, semestres,
-				resultado.disponiveisAoFinal(), resultado.obrigatoriasPendentes(), problemas(contexto, resultado));
+				resultado.disponiveisAoFinal(), resultado.obrigatoriasPendentes(), problemas(contexto, resultado, inicial));
 	}
 
 	/** Previsão de formatura (HU21): percurso semestre a semestre, créditos e o que falta. */
@@ -217,7 +218,8 @@ public class PlanejamentoService {
 					s.selecionadas().stream().map(porId::get).map(PlanejamentoService::planejada).toList(),
 					s.creditos(), s.creditosOptativos()))
 			.toList();
-		return new PlanejamentoDetalhe(resumo(planejamento, resultado), semestres, problemas(contexto, resultado));
+		return new PlanejamentoDetalhe(resumo(planejamento, resultado), semestres,
+				problemas(contexto, resultado, inicial));
 	}
 
 	private static PlanejamentoResumo resumo(Planejamento p, Resultado resultado) {
@@ -239,7 +241,8 @@ public class PlanejamentoService {
 	 * Confere a seleção enviada: disciplinas do fluxo do planejamento e regra de desbloqueio
 	 * (409 com um detalhe por disciplina). Devolve id → semestre simulado.
 	 */
-	private static Map<Long, Integer> validar(Contexto contexto, List<SemestreRequest> semestres) {
+	private static Map<Long, Integer> validar(Contexto contexto, List<SemestreRequest> semestres,
+			SemestreLetivo inicial) {
 		List<List<Long>> selecao = semestres.stream().map(SemestreRequest::disciplinas).toList();
 		List<Long> desconhecidas = selecao.stream()
 			.flatMap(List::stream)
@@ -252,7 +255,7 @@ public class PlanejamentoService {
 		}
 		Resultado resultado = contexto.simular(selecao);
 		if (!resultado.valido()) {
-			List<DetalheErro> detalhes = problemas(contexto, resultado).stream()
+			List<DetalheErro> detalhes = problemas(contexto, resultado, inicial).stream()
 				.map(p -> DetalheErro.campo("semestres[" + (p.semestre() - 1) + "].disciplinas", p.mensagem()))
 				.toList();
 			throw ApiException.conflito("Algumas disciplinas não podem entrar no semestre simulado escolhido",
@@ -267,21 +270,24 @@ public class PlanejamentoService {
 		return porDisciplina;
 	}
 
-	private static List<ProblemaPlanejamento> problemas(Contexto contexto, Resultado resultado) {
+	/** Mensagens com o semestre letivo (ex.: 2027.1), que é como as telas identificam o semestre. */
+	private static List<ProblemaPlanejamento> problemas(Contexto contexto, Resultado resultado,
+			SemestreLetivo inicial) {
 		Map<Long, Disciplina> porId = contexto.porId();
 		List<ProblemaPlanejamento> problemas = new ArrayList<>();
 		for (Problema p : resultado.problemas()) {
 			Disciplina d = porId.get(p.disciplinaId());
 			String rotulo = d.getCodigo() + " — " + d.getNome();
+			String semestre = inicial.somar(p.semestre() - 1).toString();
 			List<String> pendentes = p.preRequisitosPendentes().stream().map(r -> porId.get(r).getCodigo()).toList();
 			String mensagem = switch (p.motivo()) {
 				case JA_CURSADA -> rotulo + " já está cursada";
 				case JA_CURSANDO -> rotulo
-						+ " está como cursando e já conta como concluída a partir do 1º semestre simulado";
+						+ " está como cursando e já conta como concluída a partir de " + inicial;
 				case EXTERNA -> rotulo + " é um pré-requisito externo e não entra no planejamento";
-				case REPETIDA -> rotulo + " aparece em mais de um semestre simulado";
-				case PRE_REQUISITOS_PENDENTES -> rotulo + " no " + p.semestre()
-						+ "º semestre simulado: faltam os pré-requisitos " + String.join(", ", pendentes);
+				case REPETIDA -> rotulo + " aparece em mais de um semestre";
+				case PRE_REQUISITOS_PENDENTES -> rotulo + " em " + semestre + ": faltam os pré-requisitos "
+						+ String.join(", ", pendentes);
 			};
 			problemas.add(new ProblemaPlanejamento(p.semestre(), d.getId(), d.getCodigo(), p.motivo(), pendentes,
 					mensagem));

@@ -276,6 +276,44 @@ export interface PaginaEquivalencias {
   totalPaginas: number
 }
 
+// Oferta do período (HU05)
+
+export type DiaSemana = 'SEG' | 'TER' | 'QUA' | 'QUI' | 'SEX' | 'SAB' | 'DOM'
+
+/** Horas no formato HH:mm. */
+export interface BlocoHorario {
+  dia: DiaSemana
+  horaInicio: string
+  horaFim: string
+}
+
+export interface Oferta {
+  disciplinaId: number
+  codigo: string
+  nome: string
+  creditos: number
+  tipo: TipoDisciplina
+  semestre: number | null
+  professor: string
+  cargaFlexivel: boolean
+  blocos: BlocoHorario[]
+}
+
+export interface OfertasDoPeriodo {
+  periodo: { id: number; semestreLetivo: string; dataInicio: string; dataFim: string; aberto: boolean }
+  fluxoId: number
+  fluxoNome: string
+  ofertas: Oferta[]
+}
+
+/** Uma disciplina ofertada no PUT; com carga flexível, sem blocos. */
+export interface DadosOferta {
+  disciplinaId: number
+  professor: string
+  cargaFlexivel: boolean
+  blocos: BlocoHorario[]
+}
+
 export interface DisciplinaPlanejada {
   id: number
   codigo: string
