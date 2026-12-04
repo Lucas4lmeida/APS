@@ -147,4 +147,11 @@ public class Disciplina {
 	public void confirmarExterna() {
 		this.pendente = false;
 	}
+
+	/** Volta o pré-requisito externo a pendente (descartar a confirmação no editor, HU20). */
+	public void voltarAPendente() {
+		if (tipo == TipoDisciplina.EXTERNA) {
+			this.pendente = true;
+		}
+	}
 }

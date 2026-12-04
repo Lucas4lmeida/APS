@@ -109,4 +109,10 @@ public class EditorFluxoController {
 	public FluxoDetalhe removerDisciplina(@PathVariable Long id, @AuthenticationPrincipal Jwt jwt) {
 		return editor.removerDisciplina(id, UsuarioAutenticado.de(jwt));
 	}
+
+	@PostMapping("/disciplinas/{id}/restauracao")
+	@Operation(summary = "Desfazer a remoção da disciplina, com as ligações apagadas junto (Descartar alterações)")
+	public FluxoDetalhe restaurarDisciplina(@PathVariable Long id, @AuthenticationPrincipal Jwt jwt) {
+		return editor.restaurarDisciplina(id, UsuarioAutenticado.de(jwt));
+	}
 }

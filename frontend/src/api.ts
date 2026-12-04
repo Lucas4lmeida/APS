@@ -225,6 +225,9 @@ export const api = {
   editarDisciplina: (disciplinaId: number, dados: DadosDisciplina) =>
     requisicao<FluxoDetalhe>('PUT', `/disciplinas/${disciplinaId}`, dados),
   removerDisciplina: (disciplinaId: number) => requisicao<FluxoDetalhe>('DELETE', `/disciplinas/${disciplinaId}`),
+  /** Desfaz a remoção: mesmo id, com pré-requisitos, equivalências, ofertas e planejamentos. */
+  restaurarDisciplina: (disciplinaId: number) =>
+    requisicao<FluxoDetalhe>('POST', `/disciplinas/${disciplinaId}/restauracao`),
 
   // Oferta do período (HU05)
   ofertas: (periodoId: number, fluxoId: number) =>

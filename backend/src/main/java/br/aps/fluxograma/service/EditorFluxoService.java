@@ -69,10 +69,13 @@ public class EditorFluxoService {
 
 	private final EntityManager entityManager;
 
+	private final LixeiraDisciplinas lixeira;
+
 	public EditorFluxoService(FluxoRepository fluxoRepository, SemestreFluxoRepository semestreRepository,
 			DisciplinaRepository disciplinaRepository, CursaRepository cursaRepository,
 			AlunoRepository alunoRepository, PlanejamentoRepository planejamentoRepository, FluxoService fluxoService,
-			MapeadorFluxo mapeador, AutorizacaoCurso autorizacaoCurso, EntityManager entityManager) {
+			MapeadorFluxo mapeador, AutorizacaoCurso autorizacaoCurso, EntityManager entityManager,
+			LixeiraDisciplinas lixeira) {
 		this.fluxoRepository = fluxoRepository;
 		this.semestreRepository = semestreRepository;
 		this.disciplinaRepository = disciplinaRepository;
@@ -83,6 +86,7 @@ public class EditorFluxoService {
 		this.mapeador = mapeador;
 		this.autorizacaoCurso = autorizacaoCurso;
 		this.entityManager = entityManager;
+		this.lixeira = lixeira;
 	}
 
 	// ---------- Fluxo ----------
@@ -220,6 +224,10 @@ public class EditorFluxoService {
 		if (r.tipo() == TipoDisciplina.EXTERNA && Boolean.FALSE.equals(r.pendente())) {
 			disciplina.confirmarExterna();
 		}
+		else if (r.tipo() == TipoDisciplina.EXTERNA && Boolean.TRUE.equals(r.pendente())) {
+			// Descartar a confirmação no editor
+			disciplina.voltarAPendente();
+		}
 		definirPreRequisitos(disciplina, r, todas);
 		if (posicao == null && linha(disciplina).equals(linhaAntiga)) {
 			posicao = indiceNaLinha(todas, disciplina);
@@ -240,6 +248,8 @@ public class EditorFluxoService {
 		Fluxo fluxo = disciplina.getFluxo();
 		List<Disciplina> todas = disciplinaRepository.findByFluxoComPreRequisitos(fluxo.getId());
 		Disciplina removida = todas.stream().filter(d -> d.getId().equals(disciplinaId)).findFirst().orElseThrow();
+		// Para "Descartar alterações": a cópia leva também o que a cascata apaga
+		lixeira.guardar(removida.getId(), indiceNaLinha(todas, removida));
 		String linha = linha(removida);
 		// Sai também da lista de pré-requisitos das outras
 		todas.forEach(d -> d.getPreRequisitos().remove(removida));
@@ -249,6 +259,39 @@ public class EditorFluxoService {
 		compactar(restantes, linha);
 		fluxo.registrarAlteracao();
 		return detalhe(fluxo);
+	}
+
+	/**
+	 * Desfaz a remoção (Descartar alterações): a disciplina volta com o mesmo id, no mesmo lugar, e
+	 * com os pré-requisitos, equivalências, ofertas e planejamentos que a remoção apagou. 404 sem
+	 * remoção guardada; 409 se o código voltou a ser usado; 422 se o semestre dela não existe mais.
+	 */
+	@Transactional
+	public FluxoDetalhe restaurarDisciplina(Long disciplinaId, UsuarioAutenticado usuario) {
+		LixeiraDisciplinas.Removida removida = lixeira.ultima(disciplinaId)
+			.filter(r -> !disciplinaRepository.existsById(disciplinaId))
+			.orElseThrow(() -> ApiException.naoEncontrado("Não há remoção dessa disciplina para desfazer"));
+		Fluxo fluxo = fluxoGerido(removida.fluxoId(), usuario);
+		if (disciplinaRepository.findByFluxoComPreRequisitos(fluxo.getId())
+			.stream()
+			.anyMatch(d -> d.getCodigo().equalsIgnoreCase(removida.codigo()))) {
+			throw ApiException.conflito("Já existe uma disciplina com o código " + removida.codigo() + " neste fluxo",
+					List.of(DetalheErro.campo("codigo", "Código já usado neste fluxo")));
+		}
+		if (removida.semestre() != null
+				&& semestreRepository.findByIdFluxoIdAndIdNumero(fluxo.getId(), removida.semestre()).isEmpty()) {
+			throw invalida("semestre", "O fluxo não tem mais o " + removida.semestre() + "º semestre");
+		}
+		entityManager.flush();
+		lixeira.restaurar(removida.id());
+		// O que veio pelo SQL ainda não está nas entidades carregadas
+		entityManager.clear();
+		Fluxo atual = fluxoRepository.findById(fluxo.getId()).orElseThrow();
+		List<Disciplina> todas = disciplinaRepository.findByFluxoComPreRequisitos(atual.getId());
+		Disciplina restaurada = todas.stream().filter(d -> d.getId().equals(disciplinaId)).findFirst().orElseThrow();
+		posicionar(todas, restaurada, removida.posicao());
+		atual.registrarAlteracao();
+		return detalhe(atual);
 	}
 
 	// ---------- Regras ----------

@@ -1,5 +1,6 @@
 package br.aps.fluxograma.controller;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
@@ -15,6 +16,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import javax.sql.DataSource;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -23,6 +26,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -68,6 +72,9 @@ class ApiEditorFluxoIntegracaoTest {
 
 	@Autowired
 	private ImportacaoFluxoService importacao;
+
+	@Autowired
+	private DataSource dataSource;
 
 	private Curso curso;
 
@@ -226,6 +233,103 @@ class ApiEditorFluxoIntegracaoTest {
 			.andExpect(status().isOk())
 			.andExpect(jsonPath("$.externas[0].pendente").value(false));
 		autenticado(get("/fluxos/" + importado.getId() + "/avisos"), coordenador).andExpect(jsonPath("$", hasSize(0)));
+
+		// Descartar: a confirmação volta atrás, e a externa removida volta pendente e ligada a P1
+		autenticado(json(put("/disciplinas/" + zz), """
+				{"codigo": "ZZ999", "nome": "ZZ999", "creditos": 0, "cargaHoraria": 0, "tipo": "EXTERNA", "pendente": true}
+				"""), coordenador)
+			.andExpect(jsonPath("$.externas[0].pendente").value(true));
+		autenticado(delete("/disciplinas/" + zz), coordenador).andExpect(jsonPath("$.externas", hasSize(0)));
+		autenticado(post("/disciplinas/" + zz + "/restauracao"), coordenador).andExpect(status().isOk())
+			.andExpect(jsonPath("$.externas[0].id").value(zz))
+			.andExpect(jsonPath("$.externas[0].pendente").value(true))
+			.andExpect(jsonPath("$.semestres[0].disciplinas[0].preRequisitos", contains((int) zz)));
+	}
+
+	@Test
+	@DisplayName("HU20: descartar a remoção traz a disciplina de volta com o mesmo id e as ligações apagadas")
+	void descartarRemocao() throws Exception {
+		JdbcClient sql = JdbcClient.create(dataSource);
+		adicionar(disciplina("E1", "EXTERNA", null, null));
+		adicionar(disciplina("A1", "OBRIGATORIA", 1, null));
+		adicionar(disciplina("A2", "OBRIGATORIA", 1, null, "E1"));
+		adicionar(disciplina("A9", "OBRIGATORIA", 1, null));
+		adicionar(disciplina("A3", "OBRIGATORIA", 2, null, "A1", "A2"));
+		long a2 = id("A2");
+		long e1 = id("E1");
+
+		// Ligações que a remoção apaga em cascata: equivalência com outro fluxo, oferta e planejamento
+		String outro = autenticado(json(post("/cursos/" + curso.getId() + "/fluxos"), """
+				{"nome": "Outro", "vigenciaInicio": "2031.1", "quantidadeSemestres": 1, "creditosOptativosExigidos": 0}
+				"""), coordenador).andReturn().getResponse().getContentAsString();
+		long outroId = ((Number) JsonPath.read(outro, "$.id")).longValue();
+		String comY1 = autenticado(json(post("/fluxos/" + outroId + "/disciplinas"), """
+				{"codigo": "Y1", "nome": "Y1", "creditos": 4, "cargaHoraria": 64, "tipo": "OBRIGATORIA", "semestre": 1}
+				"""), coordenador).andReturn().getResponse().getContentAsString();
+		long y1 = ((Number) JsonPath.read(comY1, "$.semestres[0].disciplinas[0].id")).longValue();
+		sql.sql("INSERT INTO equivalencia (disciplina_id, equivalente_id) VALUES (?, ?)").params(y1, a2).update();
+		long periodo = sql.sql("""
+				INSERT INTO periodo_matricula (curso_id, semestre_letivo, data_inicio, data_fim)
+				VALUES (?, '2030.1', DATE '2030-01-10', DATE '2030-01-20') RETURNING id
+				""").params(curso.getId()).query(Long.class).single();
+		long oferta = sql.sql("INSERT INTO oferta (disciplina_id, periodo_id, professor) VALUES (?, ?, 'Prof. Ana') RETURNING id")
+			.params(a2, periodo).query(Long.class).single();
+		sql.sql("""
+				INSERT INTO bloco_horario (oferta_id, dia_semana, hora_inicio, hora_fim)
+				VALUES (?, 'SEG', '08:00', '10:00'), (?, 'QUA', '08:00', '10:00')
+				""").params(oferta, oferta).update();
+		String sessao = mvc.perform(json(post("/auth/registro"), """
+				{"matricula": "%1$s", "nome": "Aluno Descarte", "email": "desc%1$s@teste.dev", "senha": "segredo1"}
+				""".formatted("77" + System.nanoTime() % 100_000_000)))
+			.andReturn().getResponse().getContentAsString();
+		long alunoId = ((Number) JsonPath.read(sessao, "$.usuario.id")).longValue();
+		long plano = sql.sql("""
+				INSERT INTO planejamento (aluno_id, fluxo_id, nome, semestre_inicial, criado_em, atualizado_em)
+				VALUES (?, ?, 'Plano', '2030.1', now(), now()) RETURNING id
+				""").params(alunoId, fluxoId).query(Long.class).single();
+		sql.sql("INSERT INTO planejamento_disciplina VALUES (?, ?, 2)").params(plano, a2).update();
+		// Ordem gravada a partir de 1, como no seed: a volta usa o lugar na linha, não a ordem
+		sql.sql("UPDATE disciplina SET ordem = ordem + 1 WHERE fluxo_id = ?").params(fluxoId).update();
+
+		autenticado(delete("/disciplinas/" + a2), coordenador).andExpect(status().isOk())
+			.andExpect(jsonPath("$.semestres[0].disciplinas[*].codigo", contains("A1", "A9")))
+			.andExpect(jsonPath("$.semestres[1].disciplinas[0].preRequisitos", hasSize(1)));
+		assertLigacoes(sql, a2, 0);
+
+		// Outra coordenação não desfaz
+		String outroCoordenador = login(DadosDesenvolvimento.COORDENADOR_EMAIL, DadosDesenvolvimento.COORDENADOR_SENHA);
+		autenticado(post("/disciplinas/" + a2 + "/restauracao"), outroCoordenador).andExpect(status().isForbidden());
+
+		autenticado(post("/disciplinas/" + a2 + "/restauracao"), coordenador).andExpect(status().isOk())
+			.andExpect(jsonPath("$.semestres[0].disciplinas[*].codigo", contains("A1", "A2", "A9")))
+			.andExpect(jsonPath("$.semestres[0].disciplinas[*].ordem", contains(0, 1, 2)))
+			.andExpect(jsonPath("$.semestres[0].disciplinas[1].id").value(a2))
+			.andExpect(jsonPath("$.semestres[0].disciplinas[1].preRequisitos", contains((int) e1)))
+			.andExpect(jsonPath("$.semestres[1].disciplinas[0].preRequisitos", hasSize(2)));
+		assertLigacoes(sql, a2, 1);
+		assertThat(sql.sql("""
+				SELECT o.professor || ' ' || count(b.id) FROM oferta o JOIN bloco_horario b ON b.oferta_id = o.id
+				WHERE o.disciplina_id = ? GROUP BY o.professor
+				""").params(a2).query(String.class).single()).isEqualTo("Prof. Ana 2");
+		// Uma remoção, um desfazer
+		autenticado(post("/disciplinas/" + a2 + "/restauracao"), coordenador).andExpect(status().isNotFound());
+
+		// Código usado de novo depois da remoção: não restaura por cima
+		autenticado(delete("/disciplinas/" + a2), coordenador).andExpect(status().isOk());
+		adicionar(disciplina("A2", "OBRIGATORIA", 2, null)).andExpect(status().isCreated());
+		autenticado(post("/disciplinas/" + a2 + "/restauracao"), coordenador).andExpect(status().isConflict())
+			.andExpect(jsonPath("$.detalhes[0].campo").value("codigo"));
+	}
+
+	/** Equivalência, oferta e planejamento ligados à disciplina. */
+	private static void assertLigacoes(JdbcClient sql, long disciplinaId, int esperado) {
+		assertThat(sql.sql("""
+				SELECT ARRAY[
+				  (SELECT count(*) FROM equivalencia WHERE ? IN (disciplina_id, equivalente_id)),
+				  (SELECT count(*) FROM oferta WHERE disciplina_id = ?),
+				  (SELECT count(*) FROM planejamento_disciplina WHERE disciplina_id = ? AND semestre_simulado = 2)]::text
+				""").params(disciplinaId, disciplinaId, disciplinaId).query(String.class).single())
+			.isEqualTo("{%1$d,%1$d,%1$d}".formatted(esperado));
 	}
 
 	@Test

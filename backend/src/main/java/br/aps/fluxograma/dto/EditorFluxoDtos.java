@@ -48,6 +48,7 @@ public final class EditorFluxoDtos {
 			Integer semestre,
 			@Min(value = 0, message = "A posição começa em 0") Integer posicao,
 			@Schema(description = "Ids de disciplinas do mesmo fluxo") List<Long> preRequisitos,
+			@Schema(description = "Só pré-requisito externo: false confirma; true volta a pendente (descartar)")
 			Boolean pendente) {
 	}
 }

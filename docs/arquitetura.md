@@ -97,6 +97,7 @@ PK = chave primária; FK = chave estrangeira.
 | `cursa` | **aluno_id** FK, **disciplina_id** FK, situacao (`CURSANDO`/`CURSADA`); PK composta |
 | `planejamento` | **id** PK, aluno_id FK, fluxo_id FK, nome, semestre_inicial, principal, criado_em, atualizado_em; único (aluno_id, nome); no máximo um principal por aluno |
 | `planejamento_disciplina` | **planejamento_id** FK, **disciplina_id** FK, semestre_simulado; PK composta |
+| `disciplina_removida` | **id** PK, fluxo_id FK, disciplina_id (id que a disciplina tinha, sem FK), dados (JSONB: a disciplina e o que a remoção apagou em cascata), removida_em; usada só para desfazer a remoção no editor (HU20) |
 
 ### 3.3 Formato do CSV (HU03)
 
@@ -150,6 +151,7 @@ Todos os endpoints, exceto login e cadastro, exigem o token JWT. Coluna **Papel*
 | PUT, DELETE | `/fluxos/{id}/semestres/{numero}` | C | HU20 | Renomear ou remover semestre (vazio) |
 | POST | `/fluxos/{id}/disciplinas` | C | HU20 | Adicionar disciplina |
 | PUT, DELETE | `/disciplinas/{id}` | C | HU20 | Editar (inclui semestre, ordem, tipo e pré-requisitos) ou remover; 409 ao remover disciplina já marcada por aluno |
+| POST | `/disciplinas/{id}/restauracao` | C | HU20 | Desfazer a remoção ("Descartar alterações"), com as ligações apagadas junto |
 | GET | `/fluxos/{id}/avisos` | C | HU20 | Avisos que impedem a publicação |
 | POST | `/fluxos/{id}/publicacao` | C | HU20 | Publicar; 409 se houver avisos |
 
@@ -165,8 +167,9 @@ Editor de fluxo (T06):
 - Toda alteração do editor (`PUT /fluxos/{id}`, semestres, disciplinas e publicação) devolve o fluxo completo, no formato de `GET /fluxos/{id}`, porque mover uma disciplina renumera a posição das outras. `POST` de semestre e de disciplina devolve 201.
 - `PUT /fluxos/{id}` recebe `{ "nome", "vigenciaInicio", "creditosOptativosExigidos" }`; nome repetido no curso → 409 com `campo: "nome"`. `DELETE /fluxos/{id}` → 204, ou 409 se algum aluno segue o fluxo, tem planejamento nele ou marcou alguma disciplina dele.
 - Semestres: `POST` acrescenta no fim (`{ "titulo"? }`, até o 98º); `PUT` renomeia (título vazio tira o título); `DELETE` só com o semestre vazio (409 se tiver disciplinas), e os seguintes sobem um número, com as suas disciplinas e títulos.
-- Disciplinas: `POST /fluxos/{id}/disciplinas` e `PUT /disciplinas/{id}` recebem `{ "codigo", "nome", "creditos", "cargaHoraria", "tipo", "semestre", "posicao"?, "preRequisitos"?: [ids], "pendente"? }`. Obrigatória exige `semestre` existente; optativa e externa vão sem semestre (422). `posicao` é o lugar na linha do semestre (ou no catálogo de optativas), a partir de 0; sem ela, a disciplina vai para o fim ou fica onde está. Mudar `semestre` move o card, e as linhas de origem e destino são renumeradas. Código repetido no fluxo (sem diferenciar maiúsculas) → 409 com `campo: "codigo"`. Pré-requisito de outro fluxo, a própria disciplina ou circular → 422 com `campo: "preRequisitos"`. `pendente: false` numa externa confirma o pré-requisito externo vindo do CSV.
-- `DELETE /disciplinas/{id}` → 409 se algum aluno já a marcou; senão a disciplina sai também da lista de pré-requisitos das outras (e das ofertas, equivalências e planejamentos).
+- Disciplinas: `POST /fluxos/{id}/disciplinas` e `PUT /disciplinas/{id}` recebem `{ "codigo", "nome", "creditos", "cargaHoraria", "tipo", "semestre", "posicao"?, "preRequisitos"?: [ids], "pendente"? }`. Obrigatória exige `semestre` existente; optativa e externa vão sem semestre (422). `posicao` é o lugar na linha do semestre (ou no catálogo de optativas), a partir de 0; sem ela, a disciplina vai para o fim ou fica onde está. Mudar `semestre` move o card, e as linhas de origem e destino são renumeradas. Código repetido no fluxo (sem diferenciar maiúsculas) → 409 com `campo: "codigo"`. Pré-requisito de outro fluxo, a própria disciplina ou circular → 422 com `campo: "preRequisitos"`. `pendente: false` numa externa confirma o pré-requisito externo vindo do CSV; `pendente: true` a volta a pendente (é o que o editor envia ao descartar a confirmação).
+- `DELETE /disciplinas/{id}` → 409 se algum aluno já a marcou; senão a disciplina sai também da lista de pré-requisitos das outras (e das ofertas, equivalências e planejamentos). Antes de apagar, o back guarda em `disciplina_removida` a disciplina, o lugar dela na linha e essas ligações.
+- `POST /disciplinas/{id}/restauracao` desfaz a última remoção da disciplina: ela volta com o mesmo id, no mesmo lugar e com a mesma pendência, e voltam os pré-requisitos (nos dois sentidos), equivalências, ofertas com os blocos de horário e planejamentos cujo outro lado ainda existe. 404 se não há remoção guardada (cada remoção se desfaz uma vez), 409 com `campo: "codigo"` se o código voltou a ser usado no fluxo, 422 se o semestre dela não existe mais. É o que o "Descartar alterações" do editor usa; cópias com mais de 30 dias são apagadas.
 - `GET /fluxos/{id}/avisos` devolve `[{ "tipo", "disciplinaId", "codigo", "preRequisitoId", "mensagem" }]`, com `tipo` `PRE_REQUISITO_FORA_DE_ORDEM`, `EXTERNA_PENDENTE` ou `SEM_DISCIPLINAS` (fluxo sem obrigatórias). `POST /fluxos/{id}/publicacao` publica, ou devolve 409 com um detalhe (`campo: "avisos"`) por aviso. Publicar de novo não muda nada, e fluxo publicado continua editável.
 
 ### 4.4 Equivalências e ofertas (coordenador)
