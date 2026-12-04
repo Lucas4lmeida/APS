@@ -25,6 +25,8 @@ services:
       DB_URL: jdbc:postgresql://db:5432/aps
       DB_USUARIO: aps
       DB_SENHA: aps
+      # dev = contas e fluxo de desenvolvimento; dev,demo = também os dados da apresentação
+      SPRING_PROFILES_ACTIVE: ${PERFIS:-dev}
     ports:
       - "${PORTA_API:-8080}:8080"
     depends_on:
