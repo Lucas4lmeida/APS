@@ -42,7 +42,7 @@ Também foi considerado o comentário do professor sobre o protótipo: o coorden
 | A9 | Glossário cita "Fluxo 2015, Fluxo 2022"; o Figma usa "Fluxo 2015.1" e "Fluxo 2023.1". | Nome do fluxo = ano e semestre de início (ex.: 2023.1). | 📘 |
 | A10 | A oferta é salva de uma vez por período ("Salvar oferta do período", HU05), mas a API só tinha criação e edição de ofertas uma a uma. | `PUT /periodos-matricula/{id}/fluxos/{fluxoId}/ofertas` substitui o conjunto de ofertas do fluxo no período. | 📘 |
 | A11 | O aluno precisa saber se há período de matrícula aberto (HU14), mas a listagem de períodos estava só na área do admin. | `GET /cursos/{id}/periodos-matricula` liberado para todos os papéis (com filtro `?aberto=true`). | 📘 |
-| A12 | Estado "Período atual: 2026.2" no Figma com 0 disciplinas cursando e o mesmo semestre sendo simulado — o termo "atual" não estava definido. | "Semestre letivo atual" = o do período de matrícula aberto ou, se não houver, o do último período já iniciado. O 1º semestre simulado é esse semestre. | 📘 |
+| A12 | Estado "Período atual: 2026.2" no Figma com 0 disciplinas cursando e o mesmo semestre sendo simulado — o termo "atual" não estava definido. | "Semestre letivo atual" = o do período de matrícula aberto ou, se não houver, o do último período já iniciado. O 1º semestre simulado de um planejamento novo é o da próxima matrícula: o do período aberto ou do próximo cadastrado (assim, um plano feito em dezembro começa no semestre seguinte). | 📘 |
 
 ## B. Protótipo (Figma) × HU / Arquitetura
 

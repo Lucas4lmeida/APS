@@ -95,7 +95,8 @@ public class PlanejamentoService {
 
 	/**
 	 * Salva um planejamento no fluxo atual do aluno ou, com {@code fluxoId}, num fluxo simulado
-	 * (HU12). O 1º semestre simulado é o semestre letivo atual.
+	 * (HU12). O 1º semestre simulado é o da próxima matrícula do curso
+	 * ({@link FluxoService#primeiroSemestreDoPlanejamento}).
 	 */
 	@Transactional
 	public PlanejamentoDetalhe criar(Long alunoId, CriarPlanejamentoRequest requisicao) {
@@ -104,7 +105,7 @@ public class PlanejamentoService {
 		String nome = nome(requisicao.nome());
 		exigirNomeLivre(alunoId, nome, NENHUM);
 		Contexto contexto = contexto(alunoId, fluxo.getId());
-		SemestreLetivo inicial = fluxoService.semestreLetivoAtual(fluxo.getCurso().getId());
+		SemestreLetivo inicial = fluxoService.primeiroSemestreDoPlanejamento(fluxo.getCurso().getId());
 		Map<Long, Integer> selecao = validar(contexto, requisicao.semestres(), inicial);
 
 		Planejamento planejamento = new Planejamento(aluno, fluxo, nome, inicial.toString(), agora());

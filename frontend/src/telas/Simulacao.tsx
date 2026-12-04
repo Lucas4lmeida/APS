@@ -7,7 +7,7 @@ import {
   concluidasAntesDe,
   disponiveis,
   liberadas,
-  semestreLetivoAtual,
+  primeiroSemestreDoPlano,
   somarSemestre,
 } from '../simulacao'
 import type { Disciplina, EstadoDisciplina, Fluxograma, PlanejamentoResumo, Usuario } from '../tipos'
@@ -31,6 +31,8 @@ export function Simulacao({ usuario }: { usuario: Usuario }) {
   const [simulado, setSimulado] = useState<{ id: number; nome: string; atual: string } | null>(null)
   const [dados, setDados] = useState<Fluxograma | null>(null)
   const [planejamento, setPlanejamento] = useState<PlanejamentoResumo | null>(null)
+  // Semestre em que um planejamento novo começa (o da próxima matrícula do curso)
+  const [inicialNovo, setInicialNovo] = useState(() => primeiroSemestreDoPlano([]))
   const [selecao, setSelecao] = useState<number[][]>([[]])
   const [atual, setAtual] = useState(1)
   const [filtro, setFiltro] = useState<Filtro | null>(null)
@@ -63,7 +65,9 @@ export function Simulacao({ usuario }: { usuario: Usuario }) {
         const fluxoId = aberto ? aberto.planejamento.fluxoId : fluxoPedido
         // Em outro fluxo, a estrutura e os estados vêm da simulação de troca (os mesmos que o back usa).
         const troca = fluxoId && fluxoId !== fluxograma.fluxo.id ? await api.simularTroca(usuario.id, fluxoId) : null
+        const periodos = aberto ? null : await api.periodos(fluxograma.fluxo.curso.id).catch(() => [])
         if (cancelado) return
+        if (periodos) setInicialNovo(primeiroSemestreDoPlano(periodos))
         setDados(troca ? { ...fluxograma, fluxo: troca.fluxoSimulado, resumo: troca.resumo } : fluxograma)
         setSimulado(
           troca ? { id: troca.fluxoSimulado.id, nome: troca.fluxoSimulado.nome, atual: fluxograma.fluxo.nome } : null,
@@ -118,7 +122,7 @@ export function Simulacao({ usuario }: { usuario: Usuario }) {
     return numeros.size
   }, [todas])
 
-  const inicial = planejamento?.semestreInicial ?? semestreLetivoAtual()
+  const inicial = planejamento?.semestreInicial ?? inicialNovo
   const selecionadas = selecao[atual - 1] ?? []
   const concluidas = useMemo(() => concluidasAntesDe(atual, estados, selecao), [atual, estados, selecao])
   const abertas = useMemo(() => disponiveis(todas, concluidas), [todas, concluidas])
