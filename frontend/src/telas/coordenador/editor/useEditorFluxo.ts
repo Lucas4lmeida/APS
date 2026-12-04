@@ -5,7 +5,9 @@ import type { AvisoFluxo, DadosDisciplina, Disciplina, FluxoDetalhe } from '../.
 // Estado do editor de fluxo (HU20). Cada alteração vai na hora para a API (salvamento
 // automático), numa fila, para o arrastar e o que se digita no painel não se atropelarem. Para
 // "Descartar alterações", cada alteração guarda a operação inversa; descartar aplica as inversas
-// da última para a primeira e o fluxo volta a como estava ao abrir o editor.
+// da última para a primeira e o fluxo volta a como estava ao abrir o editor. A volta de uma
+// remoção é feita pelo back, que guardou a disciplina com tudo o que a remoção apagou em cascata
+// (ofertas, equivalências, planejamentos), e ela volta com o mesmo id.
 
 /** Volta uma alteração. Recebe o fluxo atual, porque algumas inversas dependem dele. */
 type Inversa = (atual: FluxoDetalhe) => Promise<FluxoDetalhe>
@@ -57,19 +59,6 @@ export function useEditorFluxo(fluxoId: number | null) {
   const atual = useRef<FluxoDetalhe | null>(null)
   const historico = useRef<Inversa[]>([])
   const fila = useRef<Promise<unknown>>(Promise.resolve())
-  // Disciplina removida e recriada ao descartar ganha outro id: inversas antigas usam o novo
-  const novosIds = useRef(new Map<number, number>())
-
-  const id = useCallback((original: number) => {
-    let resolvido = original
-    while (novosIds.current.has(resolvido)) resolvido = novosIds.current.get(resolvido)!
-    return resolvido
-  }, [])
-
-  const mapear = useCallback(
-    (dados: DadosDisciplina): DadosDisciplina => ({ ...dados, preRequisitos: dados.preRequisitos.map(id) }),
-    [id],
-  )
 
   const atualizar = useCallback(
     (novo: FluxoDetalhe) => {
@@ -149,36 +138,22 @@ export function useEditorFluxo(fluxoId: number | null) {
       aplicar(async () => {
         const novo = await api.adicionarDisciplina(fluxoId!, dados)
         const criada = porCodigo(novo, dados.codigo)!
-        return { fluxo: novo, inversa: async () => api.removerDisciplina(id(criada.id)) }
+        return { fluxo: novo, inversa: async () => api.removerDisciplina(criada.id) }
       }).then((f) => porCodigo(f, dados.codigo)!.id),
 
     editarDisciplina: (disciplinaId: number, dados: DadosDisciplina) =>
       aplicar(async (f) => {
         const antes = todasDisciplinas(f).find((d) => d.id === disciplinaId)!
-        const antigos = dadosDe(antes, f)
+        // A pendência também volta: confirmar uma externa do CSV pode ser descartado
+        const antigos = { ...dadosDe(antes, f), pendente: antes.tipo === 'EXTERNA' ? antes.pendente : undefined }
         const novo = await api.editarDisciplina(disciplinaId, dados)
-        // Confirmar externa não tem volta pela API: essa parte fica, o resto é desfeito
-        return { fluxo: novo, inversa: async () => api.editarDisciplina(id(disciplinaId), mapear(antigos)) }
+        return { fluxo: novo, inversa: async () => api.editarDisciplina(disciplinaId, antigos) }
       }),
 
     removerDisciplina: (disciplinaId: number) =>
-      aplicar(async (f) => {
-        const todas = todasDisciplinas(f)
-        const removida = todas.find((d) => d.id === disciplinaId)!
-        const antigos = dadosDe(removida, f)
-        const dependentes = todas
-          .filter((d) => d.preRequisitos.includes(disciplinaId))
-          .map((d) => ({ id: d.id, dados: dadosDe(d, f) }))
+      aplicar(async () => {
         const novo = await api.removerDisciplina(disciplinaId)
-        return {
-          fluxo: novo,
-          inversa: async () => {
-            let resultado = await api.adicionarDisciplina(fluxoId!, mapear(antigos))
-            novosIds.current.set(disciplinaId, porCodigo(resultado, antigos.codigo)!.id)
-            for (const dep of dependentes) resultado = await api.editarDisciplina(id(dep.id), mapear(dep.dados))
-            return resultado
-          },
-        }
+        return { fluxo: novo, inversa: async () => api.restaurarDisciplina(disciplinaId) }
       }),
 
     adicionarSemestre: (titulo?: string | null) =>

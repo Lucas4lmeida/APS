@@ -71,7 +71,7 @@ export function EditorFluxo({ usuario }: { usuario: Usuario }) {
     setFocar(null)
   }, [fluxo, focar])
 
-  // A disciplina selecionada pode ter sido removida (ou recriada ao descartar)
+  // A disciplina selecionada pode ter sido removida
   useEffect(() => {
     if (selecionada != null && !porId.has(selecionada)) setSelecionada(null)
   }, [porId, selecionada])
@@ -616,8 +616,8 @@ export function EditorFluxo({ usuario }: { usuario: Usuario }) {
         }
       >
         <p className="texto-apoio">
-          {removendo?.nome} sai do fluxo e da lista de pré-requisitos das outras disciplinas. Dá para desfazer com
-          “Descartar alterações”.
+          {removendo?.nome} sai do fluxo e da lista de pré-requisitos das outras disciplinas, e também das ofertas,
+          equivalências e planejamentos dos alunos em que estiver. “Descartar alterações” traz tudo de volta.
         </p>
       </Dialogo>
 

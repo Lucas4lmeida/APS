@@ -330,7 +330,7 @@ export interface DadosDisciplina {
   /** Lugar na linha do semestre (ou no catálogo), a partir de 0; ausente = fim ou onde já está. */
   posicao?: number | null
   preRequisitos: number[]
-  /** false confirma um pré-requisito externo vindo do CSV. */
+  /** Pré-requisito externo vindo do CSV: false confirma; true volta a pendente (descartar). */
   pendente?: boolean
 }
 
