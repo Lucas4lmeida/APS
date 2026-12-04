@@ -92,6 +92,22 @@ public class FluxoService {
 			.orElseGet(() -> SemestreLetivo.daData(hoje));
 	}
 
+	/**
+	 * Semestre letivo em que começa um planejamento novo: o da próxima matrícula do aluno. É o do
+	 * período aberto ou do próximo já cadastrado; com todos os períodos encerrados, o seguinte ao
+	 * do último (a matrícula dele já passou); sem nenhum período, o próximo semestre a começar
+	 * pela data. Assim, um plano feito em dezembro já começa no semestre que vem e coincide com o
+	 * período que o admin abrir para ele.
+	 */
+	public SemestreLetivo primeiroSemestreDoPlanejamento(Long cursoId) {
+		LocalDate hoje = LocalDate.now(relogio);
+		return periodoRepository.findFirstByCursoIdAndDataFimGreaterThanEqualOrderByDataInicioAsc(cursoId, hoje)
+			.map(p -> SemestreLetivo.parse(p.getSemestreLetivo()))
+			.or(() -> periodoRepository.findFirstByCursoIdOrderByDataInicioDesc(cursoId)
+				.map(p -> SemestreLetivo.parse(p.getSemestreLetivo()).somar(1)))
+			.orElseGet(() -> SemestreLetivo.proximoAComecar(hoje));
+	}
+
 	@Transactional(readOnly = true)
 	public List<CursoResposta> listarCursos() {
 		return cursoRepository.findAllByOrderByNomeAsc().stream().map(mapeador::curso).toList();

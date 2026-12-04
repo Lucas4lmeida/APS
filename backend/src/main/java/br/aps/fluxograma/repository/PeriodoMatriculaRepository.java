@@ -17,6 +17,12 @@ public interface PeriodoMatriculaRepository extends JpaRepository<PeriodoMatricu
 	Optional<PeriodoMatricula> findFirstByCursoIdAndDataInicioLessThanEqualOrderByDataInicioDesc(Long cursoId,
 			LocalDate hoje);
 
+	/** O período aberto em {@code hoje} ou, se não houver, o próximo a abrir. */
+	Optional<PeriodoMatricula> findFirstByCursoIdAndDataFimGreaterThanEqualOrderByDataInicioAsc(Long cursoId,
+			LocalDate hoje);
+
+	Optional<PeriodoMatricula> findFirstByCursoIdOrderByDataInicioDesc(Long cursoId);
+
 	@Query("""
 			select count(p) > 0 from PeriodoMatricula p
 			where p.curso.id = :cursoId and p.semestreLetivo = :semestreLetivo and p.id <> :excetoId

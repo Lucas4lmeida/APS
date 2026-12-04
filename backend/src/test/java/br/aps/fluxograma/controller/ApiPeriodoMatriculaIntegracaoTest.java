@@ -155,6 +155,32 @@ class ApiPeriodoMatriculaIntegracaoTest {
 		assertThat(fluxoService.semestreLetivoAtual(curso)).hasToString("2002.2");
 	}
 
+	@Test
+	@DisplayName("Planejamento novo começa no semestre da próxima matrícula do curso")
+	void primeiroSemestreDoPlanejamento() throws Exception {
+		String admin = token(DadosDesenvolvimento.ADMIN_EMAIL, DadosDesenvolvimento.ADMIN_SENHA);
+		long curso = novoCurso();
+		String base = "/cursos/" + curso + "/periodos-matricula";
+		LocalDate hoje = LocalDate.now();
+
+		// Sem período: o próximo semestre a começar pela data
+		assertThat(fluxoService.primeiroSemestreDoPlanejamento(curso)).isEqualTo(SemestreLetivo.proximoAComecar(hoje));
+
+		// Todos encerrados: o seguinte ao do último
+		com(json(post(base), periodo("2001.1", "2001-01-10", "2001-01-20")), admin).andExpect(status().isCreated());
+		assertThat(fluxoService.primeiroSemestreDoPlanejamento(curso)).hasToString("2001.2");
+
+		// Um período ainda por abrir já define o semestre (o semestre letivo atual continua 2001.1)
+		com(json(post(base), periodo("2090.1", "2090-01-10", "2090-01-20")), admin).andExpect(status().isCreated());
+		assertThat(fluxoService.primeiroSemestreDoPlanejamento(curso)).hasToString("2090.1");
+		assertThat(fluxoService.semestreLetivoAtual(curso)).hasToString("2001.1");
+
+		// O aberto hoje vem antes do futuro
+		com(json(post(base), periodo("2002.2", hoje.minusDays(1).toString(), hoje.plusDays(1).toString())), admin)
+			.andExpect(status().isCreated());
+		assertThat(fluxoService.primeiroSemestreDoPlanejamento(curso)).hasToString("2002.2");
+	}
+
 	// --- apoio ---
 
 	private long novoCurso() {

@@ -1,4 +1,4 @@
-import type { Disciplina, EstadoDisciplina } from './tipos'
+import type { Disciplina, EstadoDisciplina, PeriodoMatricula } from './tipos'
 
 // Regra da simulação (docs/arquitetura.md, seção 5), a mesma de SimulacaoPlanejamento no back-end.
 // O front recalcula na hora (HU10) e o back confere de novo ao salvar.
@@ -36,10 +36,26 @@ export function somarSemestre(semestre: string, n: number) {
   return `${Math.floor(indice / 2)}.${(indice % 2) + 1}`
 }
 
+/** Data local "AAAA-MM-DD", no formato das datas dos períodos. */
+function dataIso(d: Date) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
 /**
- * Semestre letivo atual, para um planejamento ainda não salvo. Mesma regra de
- * FluxoService.semestreLetivoAtual no back-end (janeiro a junho = .1); ao salvar, vale o do back.
+ * Semestre em que começa um planejamento ainda não salvo: o da próxima matrícula. Mesma regra de
+ * FluxoService.primeiroSemestreDoPlanejamento no back-end; ao salvar, vale o do back.
  */
-export function semestreLetivoAtual(hoje = new Date()) {
-  return `${hoje.getFullYear()}.${hoje.getMonth() < 6 ? 1 : 2}`
+export function primeiroSemestreDoPlano(periodos: PeriodoMatricula[], hoje = new Date()) {
+  const dia = dataIso(hoje)
+  const porInicio = [...periodos].sort((a, b) => a.dataInicio.localeCompare(b.dataInicio))
+  // O aberto hoje ou o próximo a abrir
+  const proximo = porInicio.find((p) => p.dataFim >= dia)
+  if (proximo) return proximo.semestreLetivo
+  // Todos encerrados: o seguinte ao do último
+  const ultimo = porInicio[porInicio.length - 1]
+  if (ultimo) return somarSemestre(ultimo.semestreLetivo, 1)
+  // Sem período: o próximo a começar as aulas (.1 em março, .2 em agosto)
+  const mes = hoje.getMonth() + 1
+  const ano = hoje.getFullYear()
+  return mes <= 2 ? `${ano}.1` : mes <= 7 ? `${ano}.2` : `${ano + 1}.1`
 }

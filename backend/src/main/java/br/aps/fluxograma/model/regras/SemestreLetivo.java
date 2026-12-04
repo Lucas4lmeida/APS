@@ -32,6 +32,19 @@ public record SemestreLetivo(int ano, int periodo) implements Comparable<Semestr
 		return new SemestreLetivo(data.getYear(), data.getMonthValue() <= 6 ? 1 : 2);
 	}
 
+	/**
+	 * O próximo semestre letivo a começar as aulas: o .1 começa em março e o .2 em agosto. Em
+	 * janeiro e fevereiro é o .1 do ano; de março a julho, o .2; de agosto a dezembro, o .1 do ano
+	 * seguinte.
+	 */
+	public static SemestreLetivo proximoAComecar(LocalDate data) {
+		int mes = data.getMonthValue();
+		if (mes <= 2) {
+			return new SemestreLetivo(data.getYear(), 1);
+		}
+		return mes <= 7 ? new SemestreLetivo(data.getYear(), 2) : new SemestreLetivo(data.getYear() + 1, 1);
+	}
+
 	/** O semestre letivo {@code semestres} à frente (ex.: 2026.2 + 1 = 2027.1). */
 	public SemestreLetivo somar(int semestres) {
 		int indice = ano * 2 + (periodo - 1) + semestres;
