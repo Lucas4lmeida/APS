@@ -11,9 +11,6 @@ import { LinhaEditor, type Destino } from './LinhaEditor'
 import { PainelEdicao, type ModoPainel } from './PainelEdicao'
 import { dadosDe, daLinha, linhaDe, mensagemDeErro, todasDisciplinas, useEditorFluxo, type Linha } from './useEditorFluxo'
 
-/** Semestres sempre abertos; os demais podem ficar recolhidos para focar na edição (Figma). */
-const ABERTOS = 4
-
 function doisDigitos(n: number) {
   return String(n).padStart(2, '0')
 }
@@ -48,7 +45,6 @@ export function EditorFluxo({ usuario }: { usuario: Usuario }) {
   const [selecionada, setSelecionada] = useState<number | null>(null)
   const [nova, setNova] = useState<Extract<ModoPainel, { tipo: 'nova' }> | null>(null)
   const [busca, setBusca] = useState('')
-  const [expandido, setExpandido] = useState(false)
   const [arrastando, setArrastando] = useState<number | null>(null)
   const [destino, setDestino] = useState<Destino | null>(null)
   const [verComoAluno, setVerComoAluno] = useState(false)
@@ -271,24 +267,6 @@ export function EditorFluxo({ usuario }: { usuario: Usuario }) {
 
   // ---------- Linhas ----------
 
-  const comDestaque = (numero: number) =>
-    fluxo!.semestres
-      .find((s) => s.numero === numero)!
-      .disciplinas.some((d) => d.id === selecionada || avisoNoCard.has(d.id) || encontradas?.has(d.id))
-  const recolhidos = new Set(
-    !expandido && arrastando == null && fluxo.semestres.length > ABERTOS + 1
-      ? fluxo.semestres.filter((s, i) => i >= ABERTOS && !comDestaque(s.numero)).map((s) => s.numero)
-      : [],
-  )
-
-  const blocos: ({ tipo: 'linha'; numero: number } | { tipo: 'recolhido'; numeros: number[] })[] = []
-  for (const s of fluxo.semestres) {
-    const anterior = blocos[blocos.length - 1]
-    if (!recolhidos.has(s.numero)) blocos.push({ tipo: 'linha', numero: s.numero })
-    else if (anterior?.tipo === 'recolhido') anterior.numeros.push(s.numero)
-    else blocos.push({ tipo: 'recolhido', numeros: [s.numero] })
-  }
-
   const propsLinha = {
     porId,
     avisos: avisoNoCard,
@@ -433,26 +411,7 @@ export function EditorFluxo({ usuario }: { usuario: Usuario }) {
             <p className="carregando">O fluxo ainda não tem semestres. Adicione o primeiro para começar.</p>
           )}
 
-          {blocos.map((b) => {
-            if (b.tipo === 'recolhido') {
-              const semestres = fluxo.semestres.filter((s) => b.numeros.includes(s.numero))
-              const total = semestres.reduce((t, s) => t + s.disciplinas.length, 0)
-              const primeiro = b.numeros[0]
-              const ultimo = b.numeros[b.numeros.length - 1]
-              return (
-                <div className="ed-recolhido" key={`r${primeiro}`}>
-                  <Icone nome="baixo" tamanho={14} />
-                  <h3>{primeiro === ultimo ? `${primeiro}º semestre` : `${primeiro}º a ${ultimo}º semestre`}</h3>
-                  <span>
-                    {total} {total === 1 ? 'disciplina' : 'disciplinas'} · sem avisos · recolhidos para focar na edição
-                  </span>
-                  <button type="button" className="botao-link" onClick={() => setExpandido(true)}>
-                    Expandir
-                  </button>
-                </div>
-              )
-            }
-            const s = fluxo.semestres.find((x) => x.numero === b.numero)!
+          {fluxo.semestres.map((s) => {
             const horas = s.disciplinas.reduce((t, d) => t + d.cargaHoraria, 0)
             return (
               <LinhaEditor
@@ -475,12 +434,6 @@ export function EditorFluxo({ usuario }: { usuario: Usuario }) {
               />
             )
           })}
-
-          {expandido && fluxo.semestres.length > ABERTOS + 1 && (
-            <button type="button" className="botao-link ed-recolher" onClick={() => setExpandido(false)}>
-              Recolher semestres sem avisos
-            </button>
-          )}
 
           <button
             type="button"
