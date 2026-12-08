@@ -3358,34 +3358,6 @@ button.ed-subtitulo.vazio {
   cursor: pointer;
 }
 
-.ed-recolhido {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin: 18px 0 0;
-  padding: 14px 20px;
-  border: 1px solid var(--linha);
-  border-radius: 10px;
-  background: var(--fundo);
-  color: var(--apoio);
-  font-size: 0.85rem;
-}
-
-.ed-recolhido h3 {
-  color: var(--texto);
-  font-size: 1.3rem;
-  font-weight: 500;
-}
-
-.ed-recolhido span {
-  flex: 1;
-}
-
-.ed-recolher {
-  margin-top: 10px;
-  font-size: 0.8rem;
-}
-
 .ed-novo-semestre {
   display: flex;
   align-items: center;
