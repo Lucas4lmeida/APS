@@ -29,6 +29,7 @@ export function CartaoDisciplina({
   pino,
   desabilitada,
   dica,
+  detalhe,
 }: {
   disciplina: Disciplina
   destaque?: Destaque
@@ -40,6 +41,8 @@ export function CartaoDisciplina({
   /** Não pode ser escolhida; o clique não faz nada. */
   desabilitada?: boolean
   dica?: string
+  /** Linhas extras abaixo do nome (horário e professor da oferta, na matrícula). */
+  detalhe?: string[]
 }) {
   const estado = (d.estado ?? 'BLOQUEADA').toLowerCase()
   const classes = [
@@ -74,6 +77,11 @@ export function CartaoDisciplina({
       </span>
       <span className="cartao-codigo">{d.codigo}</span>
       <span className="cartao-nome">{d.nome}</span>
+      {detalhe?.map((linha) => (
+        <span key={linha} className="cartao-detalhe">
+          {linha}
+        </span>
+      ))}
       <span className="cartao-rodape">
         <span>{d.preRequisitos.length ? `${d.preRequisitos.length} pré` : 'sem pré'}</span>
         <span>{d.creditos} cr</span>

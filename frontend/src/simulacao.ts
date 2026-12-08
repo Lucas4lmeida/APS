@@ -59,3 +59,29 @@ export function primeiroSemestreDoPlano(periodos: PeriodoMatricula[], hoje = new
   const ano = hoje.getFullYear()
   return mes <= 2 ? `${ano}.1` : mes <= 7 ? `${ano}.2` : `${ano + 1}.1`
 }
+
+// Cores dos semestres planejados (simulação e matrícula); o aluno troca e a escolha fica guardada no navegador.
+export const PALETA = ['#3d4f91', '#b0472f', '#1f7a6d', '#8a5a00', '#7a3f8f', '#4f6b1f']
+export const NOME_COR: Record<string, string> = {
+  '#3d4f91': 'azul',
+  '#b0472f': 'vermelha',
+  '#1f7a6d': 'verde',
+  '#8a5a00': 'mostarda',
+  '#7a3f8f': 'roxa',
+  '#4f6b1f': 'oliva',
+}
+export const CHAVE_CORES = 'aps.cores-planejamento'
+
+export function lerCores(): string[] {
+  try {
+    const lista = JSON.parse(localStorage.getItem(CHAVE_CORES) ?? '[]')
+    return Array.isArray(lista) ? lista.filter((c) => PALETA.includes(c)) : []
+  } catch {
+    return []
+  }
+}
+
+/** Cor do semestre planejado k (1 = primeiro do planejamento). */
+export function corDoSemestre(k: number, cores: string[]) {
+  return cores[k - 1] ?? PALETA[(k - 1) % PALETA.length]
+}
