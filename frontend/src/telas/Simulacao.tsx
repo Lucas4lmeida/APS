@@ -2,31 +2,20 @@ import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { api, ErroApi } from '../api'
 import { CartaoDisciplina } from '../componentes/CartaoDisciplina'
 import { Dialogo } from '../componentes/Dialogo'
+import { QuadroSemestres } from '../componentes/QuadroSemestres'
 import { hrefDe } from '../navegacao'
-import { ordinalSemestre } from '../rotulos'
-import { concluidasAntesDe, liberadas, primeiroSemestreDoPlano, somarSemestre } from '../simulacao'
+import {
+  CHAVE_CORES,
+  concluidasAntesDe,
+  corDoSemestre,
+  lerCores,
+  liberadas,
+  NOME_COR,
+  PALETA,
+  primeiroSemestreDoPlano,
+  somarSemestre,
+} from '../simulacao'
 import type { Disciplina, EstadoDisciplina, Fluxograma, PlanejamentoResumo, Usuario } from '../tipos'
-
-// Cores dos semestres planejados; o aluno troca e a escolha fica guardada no navegador.
-const PALETA = ['#3d4f91', '#b0472f', '#1f7a6d', '#8a5a00', '#7a3f8f', '#4f6b1f']
-const NOME_COR: Record<string, string> = {
-  '#3d4f91': 'azul',
-  '#b0472f': 'vermelha',
-  '#1f7a6d': 'verde',
-  '#8a5a00': 'mostarda',
-  '#7a3f8f': 'roxa',
-  '#4f6b1f': 'oliva',
-}
-const CHAVE_CORES = 'aps.cores-planejamento'
-
-function lerCores(): string[] {
-  try {
-    const lista = JSON.parse(localStorage.getItem(CHAVE_CORES) ?? '[]')
-    return Array.isArray(lista) ? lista.filter((c) => PALETA.includes(c)) : []
-  } catch {
-    return []
-  }
-}
 
 /** Parâmetro numérico do hash: #/simulacao?planejamento=12 (Meus planejamentos, T13), #/simulacao?fluxo=3 (HU12). */
 function lerId(nome: 'planejamento' | 'fluxo'): number | null {
@@ -152,7 +141,7 @@ export function Simulacao({ usuario }: { usuario: Usuario }) {
 
   const inicial = planejamento?.semestreInicial ?? inicialNovo
   const letivo = (k: number) => somarSemestre(inicial, k - 1)
-  const cor = (k: number) => cores[k - 1] ?? PALETA[(k - 1) % PALETA.length]
+  const cor = (k: number) => corDoSemestre(k, cores)
 
   const jaFeita = (d: Disciplina) => d.estado === 'CURSADA' || d.estado === 'CURSANDO'
   const faltamPara = (d: Disciplina, k: number) => {
@@ -466,44 +455,11 @@ export function Simulacao({ usuario }: { usuario: Usuario }) {
           </li>
         </ul>
 
-        <div className="linhas">
-          {fluxo.semestres.map((s) => (
-            <div className="linha-semestre" key={s.numero}>
-              <div className="rotulo-semestre">
-                <h3>{ordinalSemestre(s.numero)}</h3>
-                {s.titulo && <p>{s.titulo}</p>}
-                <small>
-                  {s.disciplinas.length} {s.disciplinas.length === 1 ? 'disciplina' : 'disciplinas'}
-                </small>
-              </div>
-              <div className="cartoes">{s.disciplinas.map(cartao)}</div>
-            </div>
-          ))}
-
-          {fluxo.optativas.length > 0 && (
-            <div className="linha-semestre optativas">
-              <div className="rotulo-semestre">
-                <h3>Optativas</h3>
-                <p>
-                  {optativosJa + optativosPlanejados} de {optativosExigidos} créditos
-                </p>
-                <small>{fluxo.optativas.length} no catálogo</small>
-              </div>
-              <div className="cartoes">{fluxo.optativas.map(cartao)}</div>
-            </div>
-          )}
-
-          {fluxo.externas.length > 0 && (
-            <div className="linha-semestre externas">
-              <div className="rotulo-semestre">
-                <h3>Externos</h3>
-                <p>Pré-requisitos de fora do fluxo</p>
-                <small>não entram no planejamento</small>
-              </div>
-              <div className="cartoes">{fluxo.externas.map(cartao)}</div>
-            </div>
-          )}
-        </div>
+        <QuadroSemestres
+          fluxo={fluxo}
+          cartao={cartao}
+          sobreOptativas={`${optativosJa + optativosPlanejados} de ${optativosExigidos} créditos`}
+        />
       </section>
 
       <p className="nota">Você pode ajustar o planejamento antes de salvar. Nenhuma matrícula será realizada.</p>

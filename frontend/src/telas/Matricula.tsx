@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { api, ErroApi } from '../api'
+import { CartaoDisciplina } from '../componentes/CartaoDisciplina'
+import { QuadroSemestres } from '../componentes/QuadroSemestres'
 import { hrefDe, lerParametro } from '../navegacao'
+import { corDoSemestre, lerCores, somarSemestre } from '../simulacao'
 import type {
   DiaSemana,
   Disciplina,
@@ -321,27 +324,23 @@ function PeriodoAberto({ base, periodo }: { base: Base; periodo: PeriodoMatricul
     if (!dados || numero < 1) return null
     const { fluxograma, ofertas } = dados
     const semestre = fluxograma.semestres[numero - 1]
+    // Pré-requisitos cumpridos até este semestre do plano (inclui as já escolhidas nele).
     const selecionaveis = new Set([
       ...(semestre ? semestre.disponiveis : fluxograma.disponiveisAoFinal),
       ...(semestre?.selecionadas ?? []),
     ])
     const ofertaPorId = new Map(ofertas.map((o) => [o.disciplinaId, o]))
-    const visiveis = ofertas.filter((o) => selecionaveis.has(o.disciplinaId))
-    const estados = new Map(
-      [...fluxograma.fluxo.semestres.flatMap((s) => s.disciplinas), ...fluxograma.fluxo.optativas].map((d) => [
-        d.id,
-        d.estado,
-      ]),
-    )
-    const pendentes = ofertas.filter(
-      (o) => !selecionaveis.has(o.disciplinaId) && estados.get(o.disciplinaId) === 'BLOQUEADA',
-    )
-    const escolhidas = visiveis.filter((o) => selecao.has(o.disciplinaId))
+    const escolhidas = ofertas.filter((o) => selecao.has(o.disciplinaId) && selecionaveis.has(o.disciplinaId))
     const semOferta = [...selecao].filter((id) => !ofertaPorId.has(id))
+    // Em que semestre do plano (1 = primeiro) está cada disciplina dos outros semestres.
+    const planejadaEm = new Map<number, number>()
+    fluxograma.semestres.forEach((s, i) => {
+      if (i !== numero - 1) s.selecionadas.forEach((id) => planejadaEm.set(id, i + 1))
+    })
     return {
-      obrigatorias: visiveis.filter((o) => o.tipo === 'OBRIGATORIA'),
-      optativas: visiveis.filter((o) => o.tipo === 'OPTATIVA'),
-      pendentes,
+      selecionaveis,
+      ofertaPorId,
+      planejadaEm,
       escolhidas,
       semOferta,
       conflitos: calcularConflitos(escolhidas, base.horarios),
@@ -453,81 +452,76 @@ function PeriodoAberto({ base, periodo }: { base: Base; periodo: PeriodoMatricul
     )
   }
 
-  const { obrigatorias, optativas, pendentes, escolhidas, semOferta, conflitos } = calculo
+  const { selecionaveis, ofertaPorId, planejadaEm, escolhidas, semOferta, conflitos } = calculo
   const creditos = escolhidas.reduce((n, o) => n + o.creditos, 0)
   const nObrigatorias = escolhidas.filter((o) => o.tipo === 'OBRIGATORIA').length
   const nOptativas = escolhidas.length - nObrigatorias
+  const cores = lerCores()
+  const letivo = (k: number) => somarSemestre(plano.semestreInicial, k - 1)
 
-  function linha(o: Oferta) {
-    const marcada = selecao.has(o.disciplinaId)
-    const meus = conflitos.filter((c) => c.ids.includes(o.disciplinaId))
-    const status = meus.map((c) =>
-      c.indisponivel ? 'Horário indisponível' : `Conflito com ${c.codigos.find((cod) => cod !== o.codigo)}`,
-    )
+  function cartao(d: Disciplina) {
+    const comum = { esmaecida: false, aoClicar: () => alternar(d.id) }
+    const oferta = ofertaPorId.get(d.id)
+    const detalhe = oferta
+      ? [horarioDaTurma(oferta).map((h) => `${h.dias} ${h.horas}`).join(' · '), oferta.professor].filter(Boolean)
+      : undefined
+    if (d.tipo === 'EXTERNA' || d.estado === 'CURSADA' || d.estado === 'CURSANDO') {
+      return <CartaoDisciplina key={d.id} {...comum} disciplina={d} desabilitada dica="Já cursada: não entra na matrícula" />
+    }
+    if (selecao.has(d.id)) {
+      const meus = conflitos.filter((c) => c.ids.includes(d.id))
+      const aviso = !oferta
+        ? `Sem oferta em ${periodo.semestreLetivo}`
+        : meus
+            .map((c) =>
+              c.indisponivel ? 'Horário indisponível' : `Conflito com ${c.codigos.find((cod) => cod !== d.codigo)}`,
+            )
+            .join('; ') || undefined
+      return (
+        <CartaoDisciplina
+          key={d.id}
+          {...comum}
+          disciplina={{ ...d, estado: 'DISPONIVEL' }}
+          rotulo="Selecionada"
+          pino={{ texto: periodo.semestreLetivo, cor: corDoSemestre(numero, cores), aviso }}
+          detalhe={detalhe}
+          dica="Clique para tirar da seleção"
+        />
+      )
+    }
+    const outro = planejadaEm.get(d.id)
+    const pino = outro ? { texto: letivo(outro), cor: corDoSemestre(outro, cores) } : undefined
+    if (oferta && selecionaveis.has(d.id)) {
+      return (
+        <CartaoDisciplina
+          key={d.id}
+          {...comum}
+          disciplina={{ ...d, estado: 'DISPONIVEL' }}
+          rotulo={`Ofertada em ${periodo.semestreLetivo}`}
+          pino={pino}
+          detalhe={detalhe}
+          dica={
+            outro
+              ? `Planejada para ${letivo(outro)}. Clique para trazer para ${periodo.semestreLetivo}`
+              : `Clique para escolher em ${periodo.semestreLetivo}`
+          }
+        />
+      )
+    }
     return (
-      <li key={o.disciplinaId} className={marcada ? 'marcada' : undefined}>
-        <label>
-          <input type="checkbox" checked={marcada} onChange={() => alternar(o.disciplinaId)} />
-          <span className="disciplina">
-            <small>
-              <span className="codigo">{o.codigo}</span> · {o.creditos} cr
-            </small>
-            <strong>{o.nome}</strong>
-            <small>{o.professor}</small>
-          </span>
-          <span className="turma">
-            {horarioDaTurma(o).map((h) => (
-              <span key={h.dias + h.horas}>
-                <small>{h.dias}</small>
-                <span className="horas">{h.horas}</span>
-              </span>
-            ))}
-            {status.length > 0 ? (
-              status.map((s) => (
-                <small key={s} className="conflito">
-                  ⚠ {s}
-                </small>
-              ))
-            ) : (
-              <small>{marcada ? 'Selecionada' : 'Não selecionada'}</small>
-            )}
-          </span>
-        </label>
-      </li>
-    )
-  }
-
-  function coluna(titulo: string, lista: Oferta[], tipo: 'OBRIGATORIA' | 'OPTATIVA') {
-    const marcadas = lista.filter((o) => selecao.has(o.disciplinaId)).length
-    const bloqueadas = pendentes.filter((o) => o.tipo === tipo).length
-    return (
-      <section className={`matricula-coluna ${tipo === 'OPTATIVA' ? 'optativas' : ''}`}>
-        <header>
-          <h2>{titulo}</h2>
-          <span className="selo neutro">
-            {marcadas} de {lista.length} selecionadas
-          </span>
-        </header>
-        <p className="matricula-legenda">
-          <span>
-            {lista.length} {lista.length === 1 ? 'oferta' : 'ofertas'} em {periodo.semestreLetivo} · pré-requisitos
-            atendidos
-          </span>
-          <span>Horário da turma</span>
-        </p>
-        {lista.length === 0 ? (
-          <p className="texto-apoio matricula-nada">Nenhuma oferta disponível para você neste período.</p>
-        ) : (
-          <ul>{lista.map(linha)}</ul>
-        )}
-        {bloqueadas > 0 && (
-          <p className="texto-apoio matricula-nada">
-            {bloqueadas === 1
-              ? 'Outra ofertada ainda tem pré-requisito pendente.'
-              : `Outras ${bloqueadas} ofertadas ainda têm pré-requisito pendente.`}
-          </p>
-        )}
-      </section>
+      <CartaoDisciplina
+        key={d.id}
+        {...comum}
+        disciplina={{ ...d, estado: 'BLOQUEADA' }}
+        rotulo={pino ? 'Planejada' : selecionaveis.has(d.id) ? 'Sem oferta' : 'Bloqueada'}
+        pino={pino}
+        desabilitada
+        dica={
+          selecionaveis.has(d.id)
+            ? `Sem oferta em ${periodo.semestreLetivo}`
+            : `Pré-requisito pendente para ${periodo.semestreLetivo}`
+        }
+      />
     )
   }
 
@@ -575,10 +569,22 @@ function PeriodoAberto({ base, periodo }: { base: Base; periodo: PeriodoMatricul
         </p>
       )}
 
-      <div className="matricula-colunas">
-        {coluna('Obrigatórias ofertadas', obrigatorias, 'OBRIGATORIA')}
-        {coluna('Optativas ofertadas', optativas, 'OPTATIVA')}
-      </div>
+      <section className="quadro">
+        <ul className="legenda" aria-label="Legenda">
+          <li className="estado-disponivel">
+            <span className="ponto" /> Ofertada em {periodo.semestreLetivo}, pré-requisitos cumpridos
+          </li>
+          <li className="estado-bloqueada">
+            <span className="ponto" /> Sem oferta ou bloqueada
+          </li>
+          <li className="plano-legenda-feita">
+            <span className="ponto" /> Já cursada ou cursando
+          </li>
+          <li className="tracejada">Optativa</li>
+          <li className="texto-apoio">O selo mostra o semestre do planejamento em que a disciplina está.</li>
+        </ul>
+        <QuadroSemestres fluxo={dados!.fluxograma.fluxo} cartao={cartao} />
+      </section>
 
       <section className="matricula-resumo">
         <div>
