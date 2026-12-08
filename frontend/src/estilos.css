@@ -3842,273 +3842,176 @@ button.ed-subtitulo.vazio {
   }
 }
 
-/* ---------- Simulação de matrícula (T12) ---------- */
+/* ---------- Simulação de matrícula (T12): quadro da matriz com selos por semestre ---------- */
 .simulacao h2 {
-  font-weight: 500;
+  font-size: 1.35rem;
 }
 
-.passos-simulacao {
-  display: flex;
-  gap: 4px;
-  list-style: none;
-  margin: 0 0 28px;
-  padding: 10px;
-  background: var(--superficie);
-  border: 1px solid var(--linha);
-  border-radius: 14px;
-  overflow-x: auto;
+.plano-resumo {
+  grid-template-columns: repeat(4, 1fr);
 }
 
-.passo,
-.passo button {
+.plano-barra {
   display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--linha);
+}
+
+.plano-barra-titulo {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--apoio);
+}
+
+.plano-semestres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.plano-semestre,
+.plano-novo {
+  display: grid;
+  grid-template-columns: auto 1fr;
   align-items: center;
-  gap: 10px;
-}
-
-.passo {
-  flex: 1;
-  min-width: 112px;
-  padding: 8px 10px;
-  border-radius: 8px;
-}
-
-.passo button {
-  width: 100%;
-  border: 0;
-  background: none;
-  padding: 0;
+  column-gap: 8px;
+  min-width: 132px;
+  padding: 8px 14px;
+  border: 1px solid var(--linha-forte);
+  border-radius: 10px;
+  background: var(--superficie);
   text-align: left;
   cursor: pointer;
 }
 
-.passo strong,
-.passo small {
-  display: block;
+.plano-semestre strong {
+  font-size: 0.95rem;
 }
 
-.passo strong {
-  font-family: var(--mono);
-  font-size: 0.78rem;
-  font-weight: 500;
-}
-
-.passo small {
-  font-size: 0.7rem;
-  color: var(--apoio);
-}
-
-.passo-marca {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
+.plano-semestre small {
+  grid-column: 2;
   font-size: 0.72rem;
-  background: var(--bloqueada-fundo);
   color: var(--apoio);
 }
 
-.passo.concluido .passo-marca {
-  background: var(--cursada-fundo);
-  color: var(--cursada-texto);
+.plano-semestre.ativo {
+  border-color: var(--cor-pino);
+  box-shadow: 0 0 0 2px var(--cor-pino);
 }
 
-.passo.atual {
-  background: var(--primaria-suave);
+.plano-pino {
+  grid-row: span 2;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--cor-pino);
 }
 
-.passo.atual .passo-marca {
-  background: var(--primaria);
-  color: #fff;
-}
-
-.passo.atual small {
-  color: var(--primaria);
-}
-
-.simulacao-corpo {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
-  gap: 24px;
-  align-items: start;
-}
-
-.simulacao-titulo {
+.plano-novo {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-}
-
-.simulacao-titulo h2 {
-  font-size: 1.6rem;
-  margin: 0;
-}
-
-.simulacao-letivo,
-.simulacao-creditos,
-.simulacao-creditos-item {
-  font-family: var(--mono);
-  font-size: 0.8rem;
+  justify-content: center;
+  border-style: dashed;
   color: var(--primaria);
+  font-weight: 600;
 }
 
-.simulacao-cabecalho-lista,
-.simulacao-total {
+.plano-cores {
   display: flex;
-  justify-content: space-between;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  padding: 10px 16px;
-  font-size: 0.75rem;
+  gap: 8px;
+  font-size: 0.82rem;
   color: var(--apoio);
 }
 
-.simulacao-cabecalho-lista {
-  border-bottom: 1px solid var(--linha);
-}
-
-.simulacao-cabecalho-lista > span:last-child {
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  font-size: 0.68rem;
-}
-
-.simulacao-cabecalho-lista select {
-  font: inherit;
-  color: var(--texto);
-  border: 1px solid var(--linha-forte);
-  border-radius: 6px;
-  padding: 2px 6px;
-  background: var(--superficie);
-}
-
-.simulacao-itens {
-  list-style: none;
-  margin: 0;
+.plano-cor {
+  width: 22px;
+  height: 22px;
   padding: 0;
-}
-
-.simulacao-item {
-  border-bottom: 1px solid var(--linha);
-}
-
-.simulacao-item.marcada {
-  background: var(--primaria-suave);
-}
-
-.simulacao-item label {
-  display: grid;
-  grid-template-columns: auto 64px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 16px;
+  border: 2px solid var(--superficie);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--linha-forte);
   cursor: pointer;
 }
 
-.simulacao-item input {
-  width: 16px;
-  height: 16px;
-  accent-color: var(--primaria);
+.plano-cor.escolhida {
+  box-shadow: 0 0 0 2px var(--texto);
 }
 
-.simulacao-item .cartao-codigo {
-  color: var(--primaria);
+.plano-cores .busca {
+  margin-left: auto;
 }
 
-.simulacao-item-texto strong,
-.simulacao-item-texto small {
-  display: block;
+.plano-legenda-feita {
+  color: #9a968f;
 }
 
-.simulacao-item-texto strong {
-  font-weight: 500;
-  font-size: 0.9rem;
+/* Cursadas e cursando ficam cinza e não podem ser escolhidas. */
+.simulacao .cartao.estado-cursada,
+.simulacao .cartao.estado-cursando,
+.simulacao .cartao.tipo-externa {
+  background: #ebe8e3;
+  border-color: #dcd8d1;
 }
 
-.simulacao-item-texto .selo {
-  margin-left: 8px;
+.simulacao .cartao.estado-cursada .cartao-estado,
+.simulacao .cartao.estado-cursando .cartao-estado,
+.simulacao .cartao.tipo-externa .cartao-estado {
+  color: #9a968f;
 }
 
-.simulacao-item-texto small {
-  font-size: 0.72rem;
-  color: var(--apoio);
+.cartao.desabilitada {
+  cursor: not-allowed;
 }
 
-.simulacao-item-texto .simulacao-aviso {
-  color: var(--erro);
+.cartao.desabilitada:hover {
+  transform: none;
+  box-shadow: none;
 }
 
-.simulacao-vazio {
-  padding: 16px;
-  color: var(--apoio);
-  font-size: 0.85rem;
+.simulacao .cartao.estado-bloqueada.desabilitada:not(.destaque-libera) {
+  opacity: 0.6;
 }
 
-.simulacao-desbloqueios {
+.cartao.com-pino {
   background: var(--superficie);
-  border: 1px solid var(--linha);
-  border-radius: 14px;
-  padding: 20px;
+  border-color: var(--cor-pino);
+  box-shadow: inset 4px 0 0 var(--cor-pino);
 }
 
-.icone-desbloqueio {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  background: var(--disponivel-fundo);
-  color: var(--disponivel-texto);
+.cartao.com-pino .cartao-estado {
+  color: var(--cor-pino);
 }
 
-.simulacao-desbloqueios h2 {
-  font-size: 1.5rem;
-  margin: 14px 0 6px;
+.cartao.com-aviso {
+  outline: 2px dashed var(--erro);
+  outline-offset: 2px;
 }
 
-.simulacao-desbloqueios > .texto-apoio {
-  font-size: 0.8rem;
-}
-
-.simulacao-desbloqueios ul {
-  list-style: none;
-  margin: 12px 0 0;
-  padding: 0;
-}
-
-.simulacao-desbloqueios li {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 4px;
-  padding: 12px 0;
-  border-top: 1px solid var(--linha);
-}
-
-.simulacao-desbloqueios li strong {
-  font-weight: 500;
-  font-size: 0.88rem;
-}
-
-.simulacao-desbloqueios li small {
-  font-size: 0.72rem;
-  color: var(--apoio);
+.cartao-pino {
+  position: absolute;
+  top: -9px;
+  right: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  background: var(--cor-pino);
+  color: #fff;
 }
 
 .simulacao-acoes {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 16px;
   margin-top: 28px;
   padding-top: 20px;
   border-top: 1px solid var(--linha);
-}
-
-.simulacao-acoes > div {
-  display: flex;
-  gap: 10px;
 }
 
 .botao-link:disabled {
@@ -4118,18 +4021,31 @@ button.ed-subtitulo.vazio {
 }
 
 @media (max-width: 1100px) {
-  .simulacao-corpo {
+  .plano-resumo {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  /* Matriz e simulação: rótulo do semestre em cima e cartões ocupando a largura. */
+  .linha-semestre {
     grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .linha-semestre .cartao {
+    flex: 1 1 140px;
+    width: auto;
+  }
+
+  .plano-cores .busca {
+    width: 100%;
+    margin-left: 0;
   }
 
   .simulacao-acoes {
-    flex-direction: column-reverse;
-    align-items: stretch;
-    gap: 14px;
-  }
-
-  .simulacao-acoes > div {
     flex-direction: column;
+    align-items: stretch;
   }
 }
 
