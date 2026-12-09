@@ -4,7 +4,7 @@ import { Icone } from '../../componentes/Icone'
 import { formatarHorario, lerHorario } from '../../horarios'
 import type { DadosOferta, Disciplina, FluxoDetalhe, OfertasDoPeriodo, PeriodoMatricula, Usuario } from '../../tipos'
 import { mensagemDe } from '../admin/comum'
-import { CabecalhoCoordenacao, periodoEmDestaque, RodapeCoordenacao, useCursoEFluxos } from './comum'
+import { CabecalhoCoordenacao, periodoEmDestaque, useCursoEFluxos } from './comum'
 
 /** O que a coordenação está editando em cada disciplina. */
 interface Linha {
@@ -226,7 +226,7 @@ export function Ofertas({ usuario }: { usuario: Usuario }) {
       <CabecalhoCoordenacao
         curso={curso}
         titulo="Cadastrar oferta do período"
-        texto="Marque as disciplinas ofertadas e informe os horários e docentes que orientarão o planejamento dos alunos."
+        texto="Marque as disciplinas ofertadas no período e informe horários e professores."
         voltar={{ href: '#/painel', rotulo: 'Painel do coordenador' }}
       />
 
@@ -362,7 +362,7 @@ export function Ofertas({ usuario }: { usuario: Usuario }) {
           {detalhe && salvas && (
             <div className="coord-cartao coord-rodape-oferta">
               <div>
-                <h2>Toda a oferta, em um só lugar.</h2>
+                <h2>Resumo da oferta</h2>
                 <small>
                   {marcadas.length} de {todas.length} disciplinas ofertadas · {obrigatoriasOfertadas}{' '}
                   {obrigatoriasOfertadas === 1 ? 'obrigatória' : 'obrigatórias'} ·{' '}
@@ -391,7 +391,6 @@ export function Ofertas({ usuario }: { usuario: Usuario }) {
         </>
       )}
 
-      <RodapeCoordenacao />
     </main>
   )
 }

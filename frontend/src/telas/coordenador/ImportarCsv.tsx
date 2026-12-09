@@ -4,7 +4,7 @@ import { Icone } from '../../componentes/Icone'
 import { lerParametro } from '../../navegacao'
 import type { DetalheErro, LinhaPrevia, PreviaImportacao, Usuario } from '../../tipos'
 import { MAX_SEMESTRES } from './NovoFluxo'
-import { CabecalhoCoordenacao, proximoSemestre, RodapeCoordenacao, semestreDeHoje, useCursoEFluxos, VIGENCIA } from './comum'
+import { CabecalhoCoordenacao, proximoSemestre, semestreDeHoje, useCursoEFluxos, VIGENCIA } from './comum'
 
 /** Mesmo limite do back-end (spring.servlet.multipart.max-file-size). */
 const TAMANHO_MAXIMO = 5 * 1024 * 1024
@@ -290,7 +290,6 @@ export function ImportarCsv({ usuario }: { usuario: Usuario }) {
         </div>
       </form>
 
-      <RodapeCoordenacao />
     </main>
   )
 }

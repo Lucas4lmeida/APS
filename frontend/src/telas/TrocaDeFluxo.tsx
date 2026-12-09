@@ -71,8 +71,8 @@ export function TrocaDeFluxo({ usuario, aoTrocar }: { usuario: Usuario; aoTrocar
     <div className="cabecalho-pagina">
       <div>
         {curso && <p className="sobretitulo">{curso}</p>}
-        <h1>Um novo fluxo, outras possibilidades.</h1>
-        <p className="texto-apoio">Compare matrizes e entenda o que seu histórico já leva para o próximo caminho.</p>
+        <h1>Troca de fluxo</h1>
+        <p className="texto-apoio">Compare seu fluxo com outro publicado no curso e veja o que é aproveitado.</p>
       </div>
     </div>
   )
@@ -311,7 +311,7 @@ export function TrocaDeFluxo({ usuario, aoTrocar }: { usuario: Usuario; aoTrocar
         </>
       )}
 
-      <p className="rodape-pagina">Seu caminho, com mais clareza. A simulação não substitui a matrícula oficial.</p>
+      <p className="rodape-pagina">A simulação não substitui a matrícula oficial.</p>
     </main>
   )
 }

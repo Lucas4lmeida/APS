@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { api, ErroApi } from '../../api'
 import type { Coordenador, Curso } from '../../tipos'
-import { Busca, Dica, juntarNomes, mensagemDe, Nota, RODAPE, useCursos } from './comum'
+import { Busca, Dica, juntarNomes, mensagemDe, Nota, useCursos } from './comum'
 
 /** HU01: Admin · Cursos. */
 export function AdminCursos() {
@@ -227,7 +227,6 @@ export function AdminCursos() {
         Os coordenadores de cada curso são cadastrados em <a href="#/coordenadores">Coordenadores</a>, e os períodos
         de matrícula, em <a href="#/periodos">Períodos</a>.
       </Nota>
-      <p className="admin-rodape">{RODAPE}</p>
     </main>
   )
 }

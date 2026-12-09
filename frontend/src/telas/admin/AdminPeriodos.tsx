@@ -8,7 +8,6 @@ import {
   hojeIso,
   mensagemDe,
   Nota,
-  RODAPE,
   useCursoEscolhido,
   useCursos,
 } from './comum'
@@ -285,7 +284,6 @@ export function AdminPeriodos() {
         Fora das datas do período, horários e professores ficam ocultos para os alunos. O admin pode corrigir ou
         remover um período.
       </Nota>
-      <p className="admin-rodape">{RODAPE}</p>
     </main>
   )
 }

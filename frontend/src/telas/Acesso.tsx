@@ -18,10 +18,6 @@ export function Acesso({ aoEntrar }: { aoEntrar: (sessao: Sessao) => void }) {
           <Cadastro aoEntrar={aoEntrar} aoVoltar={() => setModo('login')} />
         )}
       </div>
-      <p className="acesso-rodape">
-        Nesta versão o sistema não se integra ao SISACAD: você informa o próprio histórico e a matrícula é só o
-        planejamento.
-      </p>
     </div>
   )
 }
