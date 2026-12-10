@@ -43,7 +43,6 @@ function Login({ aoEntrar, aoCriarConta }: { aoEntrar: (s: Sessao) => void; aoCr
 
   return (
     <form className="formulario" onSubmit={enviar} noValidate>
-      <p className="sobretitulo">Acesso</p>
       <h1>Entrar</h1>
       <p className="texto-apoio">Use o e-mail ou a matrícula e a sua senha.</p>
 
