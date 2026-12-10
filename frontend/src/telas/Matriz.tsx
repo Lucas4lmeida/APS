@@ -123,9 +123,7 @@ export function Matriz({ alunoId, aoAlterarFluxo }: { alunoId: number; aoAlterar
     <main className={`pagina matriz ${selecionada ? 'com-painel' : ''}`}>
       <section className="cabecalho-matriz">
         <div>
-          <p className="sobretitulo">Seu percurso em perspectiva</p>
           <h1>Minha matriz curricular</h1>
-          <p className="texto-apoio">Veja onde você está e quais caminhos já pode seguir.</p>
         </div>
         {semMarcacoes && (
           <button type="button" className="botao secundario" onClick={aoAlterarFluxo}>

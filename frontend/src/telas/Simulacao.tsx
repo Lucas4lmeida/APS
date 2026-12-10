@@ -479,7 +479,7 @@ export function Simulacao({ usuario }: { usuario: Usuario }) {
         </button>
       </div>
 
-      <p className="rodape-pagina">Seu caminho, com mais clareza. A simulação não substitui a matrícula oficial.</p>
+      <p className="rodape-pagina">A simulação não substitui a matrícula oficial.</p>
 
       <DialogoNome
         aberto={pedindoNome}

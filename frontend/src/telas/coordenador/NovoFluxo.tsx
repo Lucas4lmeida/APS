@@ -6,7 +6,6 @@ import {
   CabecalhoCoordenacao,
   Contador,
   proximoSemestre,
-  RodapeCoordenacao,
   semestreDeHoje,
   useCursoEFluxos,
   VIGENCIA,
@@ -251,7 +250,6 @@ export function NovoFluxo({ usuario }: { usuario: Usuario }) {
         </div>
       </form>
 
-      <RodapeCoordenacao />
     </main>
   )
 }

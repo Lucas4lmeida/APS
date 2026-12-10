@@ -67,7 +67,7 @@ export function CabecalhoCoordenacao({
 }: {
   curso: Curso | null
   titulo: string
-  texto: string
+  texto?: string
   voltar?: { href: string; rotulo: string }
   extra?: ReactNode
 }) {
@@ -83,23 +83,8 @@ export function CabecalhoCoordenacao({
         <h1>{titulo}</h1>
         {extra}
       </div>
-      <p className="texto-apoio">{texto}</p>
+      {texto && <p className="texto-apoio">{texto}</p>}
     </header>
-  )
-}
-
-export function RodapeCoordenacao() {
-  return (
-    <footer className="coord-rodape">
-      <span>Dados bem cuidados, percursos mais claros. Área de gestão da coordenação.</span>
-      <a
-        href="https://github.com/Lucas4lmeida/APS/blob/main/docs/historias-de-usuario.md"
-        target="_blank"
-        rel="noreferrer"
-      >
-        Guia da coordenação <Icone nome="seta-diagonal" tamanho={12} />
-      </a>
-    </footer>
   )
 }
 

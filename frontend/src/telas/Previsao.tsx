@@ -76,7 +76,6 @@ export function Previsao({ usuario }: { usuario: Usuario }) {
       <div>
         {curso && <p className="sobretitulo">{curso}</p>}
         <h1>Previsão de formatura</h1>
-        <p className="texto-apoio">Uma visão do caminho até a conclusão — e do que ainda precisa entrar no plano.</p>
       </div>
       {escolhido != null && (
         <a className="botao secundario" href={`${hrefDe('simulacao')}?planejamento=${escolhido}`}>
@@ -281,7 +280,7 @@ export function Previsao({ usuario }: { usuario: Usuario }) {
         </>
       )}
 
-      <p className="rodape-pagina">Seu caminho, com mais clareza. A simulação não substitui a matrícula oficial.</p>
+      <p className="rodape-pagina">A simulação não substitui a matrícula oficial.</p>
     </main>
   )
 }

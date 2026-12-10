@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { api, ErroApi } from '../../api'
 import type { Coordenador } from '../../tipos'
-import { Busca, Dica, mensagemDe, Nota, RODAPE, useCursoEscolhido, useCursos } from './comum'
+import { Busca, Dica, mensagemDe, Nota, useCursoEscolhido, useCursos } from './comum'
 
 /** HU01: Admin · Coordenadores do curso. */
 export function AdminCoordenadores() {
@@ -194,7 +194,6 @@ export function AdminCoordenadores() {
       )}
 
       <Nota>Cada coordenador fica vinculado a um único curso; um curso pode ter mais de um coordenador.</Nota>
-      <p className="admin-rodape">{RODAPE}</p>
     </main>
   )
 }

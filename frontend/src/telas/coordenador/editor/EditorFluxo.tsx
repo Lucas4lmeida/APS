@@ -6,7 +6,7 @@ import { Icone } from '../../../componentes/Icone'
 import { lerParametro } from '../../../navegacao'
 import { NOME_ROTULO } from '../../../rotulos'
 import type { AvisoFluxo, DadosDisciplina, Disciplina, FluxoDetalhe, Usuario } from '../../../tipos'
-import { RodapeCoordenacao, useCursoEFluxos } from '../comum'
+import { useCursoEFluxos } from '../comum'
 import { LinhaEditor, type Destino } from './LinhaEditor'
 import { PainelEdicao, type ModoPainel } from './PainelEdicao'
 import { dadosDe, daLinha, linhaDe, mensagemDeErro, todasDisciplinas, useEditorFluxo, type Linha } from './useEditorFluxo'
@@ -367,7 +367,7 @@ export function EditorFluxo({ usuario }: { usuario: Usuario }) {
           <div className="ed-fluxograma-topo">
             <div>
               <h2>Fluxograma por semestre</h2>
-              <p className="texto-apoio">Arraste cards entre semestres — cada um aceita qualquer quantidade.</p>
+              <p className="texto-apoio">Arraste os cards para mudar a disciplina de semestre.</p>
             </div>
             <label className="coord-busca ed-busca">
               <Icone nome="busca" />
@@ -550,8 +550,6 @@ export function EditorFluxo({ usuario }: { usuario: Usuario }) {
           {publicado ? 'Salvar alterações' : 'Salvar rascunho'}
         </button>
       </div>
-
-      <RodapeCoordenacao />
 
       <Dialogo
         titulo={`Remover ${removendo?.codigo ?? ''}?`}

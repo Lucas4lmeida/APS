@@ -4,7 +4,7 @@ import { Icone, type NomeIcone } from '../../componentes/Icone'
 import { lerParametro } from '../../navegacao'
 import { NOME_ROTULO } from '../../rotulos'
 import type { FluxoResumo, PeriodoMatricula, RotuloFluxo, Usuario } from '../../tipos'
-import { CabecalhoCoordenacao, formatarInstante, periodoEmDestaque, RodapeCoordenacao, useCursoEFluxos } from './comum'
+import { CabecalhoCoordenacao, formatarInstante, periodoEmDestaque, useCursoEFluxos } from './comum'
 
 /** Vigente primeiro, depois prévias, em acompanhamento e rascunhos; dentro de cada um, a vigência mais nova. */
 const ORDEM: Record<RotuloFluxo, number> = { VIGENTE: 0, PREVIA: 1, EM_ACOMPANHAMENTO: 2, RASCUNHO: 3 }
@@ -32,7 +32,6 @@ export function PainelCoordenador({ usuario }: { usuario: Usuario }) {
       <CabecalhoCoordenacao
         curso={curso}
         titulo="Painel do coordenador"
-        texto="Cuide das matrizes, conecte equivalências e prepare o próximo semestre."
         extra={<span className="selo coord-acesso">Acesso da coordenação</span>}
       />
 
@@ -47,14 +46,14 @@ export function PainelCoordenador({ usuario }: { usuario: Usuario }) {
           href="#/fluxos"
           icone="arquivo-envio"
           titulo="Cadastrar Fluxo"
-          texto="Monte a matriz no editor visual, semestre a semestre — ou parta de um fluxo existente ou de um CSV."
+          texto="Monte a matriz no editor, do zero, a partir de outro fluxo ou de um CSV."
           rodape="Editor visual · CSV opcional"
         />
         <Atalho
           href="#/equivalencias"
           icone="trocar"
           titulo="Cadastrar Equivalência"
-          texto="Conecte disciplinas entre matrizes para reconhecer caminhos já percorridos."
+          texto="Ligue disciplinas de fluxos diferentes que valem como a mesma."
           rodape="Relações entre dois fluxos"
         />
         <Atalho
@@ -107,7 +106,6 @@ export function PainelCoordenador({ usuario }: { usuario: Usuario }) {
         realizam matrícula oficial.
       </p>
 
-      <RodapeCoordenacao />
     </main>
   )
 }

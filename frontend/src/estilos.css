@@ -451,14 +451,6 @@ a.destino:focus-visible {
   margin-bottom: 24px;
 }
 
-.acesso-rodape {
-  max-width: 460px;
-  text-align: center;
-  font-size: 0.8rem;
-  color: var(--apoio);
-  margin-top: 20px;
-}
-
 .formulario {
   display: flex;
   flex-direction: column;
@@ -1387,44 +1379,6 @@ a.destino:focus-visible {
   max-width: 520px;
 }
 
-.vazio-planejamentos small {
-  color: var(--apoio);
-  font-size: 0.75rem;
-}
-
-.passos-planejamento {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
-  margin: 32px 0 0;
-  padding: 0 24px;
-  list-style: none;
-  counter-reset: passo;
-}
-
-.passos-planejamento li {
-  display: grid;
-  grid-template-columns: 36px 1fr;
-  row-gap: 4px;
-  counter-increment: passo;
-}
-
-.passos-planejamento li::before {
-  content: '0' counter(passo);
-  grid-row: span 2;
-  font-family: var(--mono);
-  color: var(--primaria);
-}
-
-.passos-planejamento strong {
-  font-size: 0.9rem;
-}
-
-.passos-planejamento span {
-  color: var(--apoio);
-  font-size: 0.8rem;
-}
-
 .rodape-pagina {
   margin: 56px 0 0;
   padding-top: 24px;
@@ -1454,10 +1408,6 @@ a.destino:focus-visible {
   .cabecalho-pagina {
     flex-direction: column;
     align-items: flex-start;
-  }
-
-  .passos-planejamento {
-    grid-template-columns: 1fr;
   }
 }
 
@@ -1658,14 +1608,6 @@ a.destino:focus-visible {
 
 .admin-nota .admin-icone {
   font-weight: 700;
-}
-
-.admin-rodape {
-  margin-top: 36px;
-  padding-top: 16px;
-  border-top: 1px solid var(--linha);
-  font-size: 0.75rem;
-  color: var(--apoio);
 }
 
 @media (max-width: 760px) {
@@ -1937,25 +1879,6 @@ a.destino:focus-visible {
   font-size: 0.88rem;
 }
 
-.coord-rodape {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  margin-top: 40px;
-  padding-top: 24px;
-  border-top: 1px solid var(--linha);
-  color: var(--apoio);
-  font-size: 0.78rem;
-}
-
-.coord-rodape a {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--primaria);
-  text-decoration: none;
-}
-
 @media (max-width: 1100px) {
   .coord-atalhos {
     grid-template-columns: 1fr;
@@ -1978,7 +1901,6 @@ a.destino:focus-visible {
   }
 
   .coord-titulo,
-  .coord-rodape,
   .coord-vazio {
     flex-direction: column;
     align-items: flex-start;

@@ -3,7 +3,7 @@ import { api, ErroApi } from '../../api'
 import { Icone } from '../../componentes/Icone'
 import type { Disciplina, Equivalencia, FluxoDetalhe, FluxoResumo, PaginaEquivalencias, Usuario } from '../../tipos'
 import { mensagemDe } from '../admin/comum'
-import { CabecalhoCoordenacao, RodapeCoordenacao, useCursoEFluxos } from './comum'
+import { CabecalhoCoordenacao, useCursoEFluxos } from './comum'
 
 const POR_PAGINA = 5
 
@@ -237,7 +237,7 @@ export function Equivalencias({ usuario }: { usuario: Usuario }) {
       <CabecalhoCoordenacao
         curso={curso}
         titulo="Cadastrar equivalência"
-        texto="Reconheça o mesmo aprendizado entre fluxos e dê continuidade ao percurso dos alunos."
+        texto="Ligue uma disciplina de um fluxo à disciplina que vale como ela em outro fluxo."
         voltar={{ href: '#/painel', rotulo: 'Painel do coordenador' }}
       />
 
@@ -431,7 +431,6 @@ export function Equivalencias({ usuario }: { usuario: Usuario }) {
         antes do registro; os códigos podem ser iguais em matrizes diferentes.
       </p>
 
-      <RodapeCoordenacao />
     </main>
   )
 }

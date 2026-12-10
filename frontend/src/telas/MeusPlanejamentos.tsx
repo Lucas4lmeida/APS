@@ -128,7 +128,6 @@ export function MeusPlanejamentos({ usuario }: { usuario: Usuario }) {
         <div>
           {curso && <p className="sobretitulo">{curso}</p>}
           <h1>Meus planejamentos</h1>
-          <p className="texto-apoio">Guarde possibilidades, compare caminhos e retome de onde parou.</p>
         </div>
         <a className="botao primario" href={hrefDe('simulacao')}>
           + Novo planejamento
@@ -234,7 +233,7 @@ export function MeusPlanejamentos({ usuario }: { usuario: Usuario }) {
         </p>
       </Dialogo>
 
-      <p className="rodape-pagina">Seu caminho, com mais clareza. A simulação não substitui a matrícula oficial.</p>
+      <p className="rodape-pagina">A simulação não substitui a matrícula oficial.</p>
     </main>
   )
 }
@@ -399,34 +398,14 @@ function DialogoRenomear({
 
 function EstadoVazio() {
   return (
-    <>
-      <section className="vazio-planejamentos">
-        <IlustracaoVazio />
-        <h2>Seu próximo capítulo começa aqui.</h2>
-        <p className="texto-apoio">
-          Você ainda não criou um planejamento. Explore as disciplinas, descubra o que elas desbloqueiam e desenhe seu
-          caminho até a formatura.
-        </p>
-        <a className="botao primario" href={hrefDe('simulacao')}>
-          Criar meu primeiro planejamento →
-        </a>
-        <small>Experimente à vontade. A simulação não altera sua matrícula.</small>
-      </section>
-      <ol className="passos-planejamento">
-        <li>
-          <strong>Escolha seu semestre</strong>
-          <span>Comece pelo período que deseja planejar.</span>
-        </li>
-        <li>
-          <strong>Explore possibilidades</strong>
-          <span>Veja pré-requisitos e próximos desbloqueios.</span>
-        </li>
-        <li>
-          <strong>Salve seu percurso</strong>
-          <span>Retome o plano e acompanhe sua previsão.</span>
-        </li>
-      </ol>
-    </>
+    <section className="vazio-planejamentos">
+      <IlustracaoVazio />
+      <h2>Monte seu primeiro planejamento</h2>
+      <p className="texto-apoio">Na Simulação, escolha as disciplinas de cada semestre e salve.</p>
+      <a className="botao primario" href={hrefDe('simulacao')}>
+        Ir para a Simulação
+      </a>
+    </section>
   )
 }
 

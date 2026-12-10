@@ -117,4 +117,3 @@ export function Busca({ valor, aoMudar, rotulo }: { valor: string; aoMudar: (v: 
   )
 }
 
-export const RODAPE = 'Dados bem cuidados, percursos mais claros. Área da administração institucional.'

@@ -318,7 +318,7 @@ function PeriodoAberto({ base, periodo }: { base: Base; periodo: PeriodoMatricul
       .catch((e) => setAviso({ tipo: 'erro', texto: mensagem(e, 'Erro ao carregar as ofertas') }))
   }, [plano?.id, periodo.id, numero, recarga])
 
-  const subtitulo = `Organize sua seleção para ${periodo.semestreLetivo}. Um semestre que cabe no seu percurso, e na sua agenda.`
+  const subtitulo = `Escolha as disciplinas que vai cursar em ${periodo.semestreLetivo}.`
 
   const calculo = useMemo(() => {
     if (!dados || numero < 1) return null
@@ -624,7 +624,7 @@ function PeriodoAberto({ base, periodo }: { base: Base; periodo: PeriodoMatricul
         A seleção é um rascunho de planejamento. Nenhuma matrícula oficial é realizada por esta tela.
       </p>
       {alterado && <p className="texto-apoio matricula-nota">Há mudanças ainda não salvas.</p>}
-      <p className="rodape-pagina">Seu caminho, com mais clareza. A simulação não substitui a matrícula oficial.</p>
+      <p className="rodape-pagina">A simulação não substitui a matrícula oficial.</p>
     </main>
   )
 }
