@@ -10,6 +10,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.annotation.Order;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
@@ -43,6 +44,7 @@ import br.aps.fluxograma.service.LeitorCsvFluxo;
  */
 @Component
 @Profile("dev")
+@Order(1)
 public class DadosDesenvolvimento implements ApplicationRunner {
 
 	private static final Logger log = LoggerFactory.getLogger(DadosDesenvolvimento.class);
