@@ -24,7 +24,6 @@ import br.aps.fluxograma.model.TipoDisciplina;
 import br.aps.fluxograma.model.regras.CalculoEstados;
 import br.aps.fluxograma.model.regras.EstadoDisciplina;
 import br.aps.fluxograma.model.regras.ResumoProgresso;
-import br.aps.fluxograma.model.regras.RotuloFluxo;
 import br.aps.fluxograma.repository.AlunoRepository;
 import br.aps.fluxograma.repository.CursaRepository;
 import br.aps.fluxograma.repository.DisciplinaRepository;
@@ -61,7 +60,7 @@ public class AlunoService {
 	}
 
 	/**
-	 * Seleção do fluxo inicial (HU06). Só fluxos publicados Vigentes ou Em acompanhamento.
+	 * Seleção do fluxo inicial (HU06): qualquer fluxo publicado do curso (Atual ou Em acompanhamento).
 	 * Enquanto o aluno não marcou nenhuma disciplina (cadastro inicial não confirmado), ele
 	 * pode voltar e escolher outro; depois disso a troca é pela simulação (HU12/HU13).
 	 */
@@ -71,10 +70,6 @@ public class AlunoService {
 		Fluxo fluxo = fluxoRepository.findById(fluxoId)
 			.filter(Fluxo::isPublicado)
 			.orElseThrow(() -> ApiException.naoEncontrado("Fluxo não encontrado"));
-		if (fluxoService.rotuloDe(fluxo) == RotuloFluxo.PREVIA) {
-			throw ApiException.conflito(
-					"O fluxo " + fluxo.getNome() + " ainda está em prévia: ele só aparece na simulação de troca de fluxo");
-		}
 		Fluxo atual = aluno.getFluxo();
 		if (atual != null && !atual.getId().equals(fluxo.getId())
 				&& cursaRepository.existeMarcacaoNoFluxo(aluno.getId(), atual.getId())) {

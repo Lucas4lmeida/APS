@@ -38,6 +38,16 @@ Os dados das telas são de exemplo (aluna Ana Costa, fluxo 2023.1 de Ciência da
 
 Todas as HUs têm tela, e todas as telas do aluno usam a mesma barra de navegação no topo (D10).
 
+## Ajustes pedidos pelo professor (dez/2026), ainda não refletidos no Figma
+
+O sistema e os documentos já seguem estes ajustes; as telas do Figma continuam com os nomes antigos.
+
+| Onde | No Figma | No sistema |
+|---|---|---|
+| Rótulos dos fluxos (Painel do coordenador, Editor, Selecionar fluxo, Troca de fluxo, Matriz) | Vigente, Prévia, Em acompanhamento, Rascunho | Atual, Em acompanhamento, Rascunho (sem Prévia) |
+| Novo fluxo e tela de importação | "Importar CSV" | "Importar matriz" (a planilha continua em CSV) |
+| Editor de fluxo | Botão "Importar CSV" e nota "Tem a matriz em planilha?" | Sem botão: a importação só cria um fluxo novo, pela tela Novo fluxo |
+
 ## Telas que faltam
 
 Desenhar antes de implementar a tela correspondente; as já desenhadas têm o link na última coluna. O comportamento já está definido em [historias-de-usuario.md](historias-de-usuario.md) e [arquitetura.md](arquitetura.md).

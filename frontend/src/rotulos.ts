@@ -9,8 +9,7 @@ export const NOME_ESTADO: Record<EstadoDisciplina, string> = {
 
 export const NOME_ROTULO: Record<RotuloFluxo, string> = {
   RASCUNHO: 'Rascunho',
-  PREVIA: 'Prévia',
-  VIGENTE: 'Vigente',
+  ATUAL: 'Atual',
   EM_ACOMPANHAMENTO: 'Em acompanhamento',
 }
 

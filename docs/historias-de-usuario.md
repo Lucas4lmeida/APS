@@ -24,8 +24,8 @@ O sistema não se integra ao SISACAD nesta versão — os dados de curso do alun
 | Termo | Descrição |
 |---|---|
 | Curso | Curso de graduação ao qual pertencem os fluxos, com um ou mais coordenadores (nesta versão, apenas Computação) |
-| Fluxo | Uma versão da matriz curricular de um curso (ex.: Fluxo 2015.1, Fluxo 2023.1), identificada pelo ano e semestre de início. É montada pelo coordenador no editor visual — do zero, duplicando outro fluxo ou importando um CSV (opcional) — e define os créditos optativos exigidos para a conclusão |
-| Status do fluxo | Rascunho (visível só para a coordenação) ou Publicado. Um fluxo publicado aparece como Prévia (vigência ainda não começou), Vigente (o mais recente já em vigor) ou Em acompanhamento (substituído por um mais novo, mas ainda seguido por alunos) |
+| Fluxo | Uma versão da matriz curricular de um curso (ex.: Fluxo 2015.1, Fluxo 2023.1), identificada pelo ano e semestre de início. É montada pelo coordenador no editor visual — do zero, duplicando outro fluxo ou importando a matriz de uma planilha em CSV (opcional) — e define os créditos optativos exigidos para a conclusão |
+| Status do fluxo | Rascunho (visível só para a coordenação) ou Publicado. Um fluxo publicado aparece como Atual (o de vigência mais recente: publicar uma matriz nova a torna a Atual) ou Em acompanhamento (substituído por um mais novo, mas ainda seguido por alunos) |
 | Semestre do fluxo | Etapa numerada da matriz (1º, 2º, …) com um título (ex.: Fundamentos). Cada semestre aceita qualquer quantidade de disciplinas, exibidas lado a lado na ordem definida pelo coordenador |
 | Disciplina | Possui código, nome, créditos, carga horária, semestre no fluxo, posição no semestre, pré-requisito(s), tipo (obrigatória ou optativa) e quais disciplinas ela desbloqueia |
 | Catálogo de optativas (semestre 99) | Conjunto das optativas do fluxo. Optativas não pertencem a um semestre: no CSV usam o semestre 99 e, no fluxograma, aparecem em uma grade separada, sem setas |
@@ -73,11 +73,11 @@ Como um **admin institucional**, eu quero **definir as datas de início e fim de
 
 #### HU03 — Cadastrar fluxo (matriz curricular)
 
-Como um **coordenador**, eu quero **criar um novo fluxo começando do zero, duplicando um fluxo existente ou importando um arquivo CSV** para **montar a matriz curricular sem precisar digitar tudo de novo a cada nova versão**.
+Como um **coordenador**, eu quero **criar um novo fluxo começando do zero, duplicando um fluxo existente ou importando a matriz de uma planilha (arquivo CSV)** para **montar a matriz curricular sem precisar digitar tudo de novo a cada nova versão**.
 
 **Critérios de aceitação:**
 
-- Ao criar um fluxo, o coordenador escolhe como começar: do zero (editor em branco), duplicando um fluxo já cadastrado do mesmo curso ou importando um arquivo CSV, que é opcional
+- Ao criar um fluxo, o coordenador escolhe como começar: do zero (editor em branco), duplicando um fluxo já cadastrado do mesmo curso ou importando a matriz de uma planilha em CSV (opção "Importar matriz"), que é opcional. A importação só cria um fluxo novo: um fluxo já criado é ajustado no editor (HU20)
 - O coordenador informa o nome do fluxo (ano e semestre de início, ex.: 2027.1), o semestre letivo de início da vigência, a quantidade inicial de semestres e os créditos optativos exigidos para a conclusão
 - O fluxo fica vinculado ao curso do coordenador (HU01) e nasce como rascunho, visível apenas para a coordenação até ser publicado (HU20)
 - O CSV tem uma linha por disciplina com as colunas codigo; nome; semestre (99 para optativas); creditos; carga_horaria; pre_requisitos; optativa (Sim/Não). Vários pré-requisitos são separados por vírgula e um pré-requisito externo usa o prefixo EXT: (ex.: EXT:CT904)
@@ -137,7 +137,7 @@ Como um **aluno**, eu quero **selecionar meu fluxo (matriz curricular) no primei
 **Critérios de aceitação:**
 
 - Quando há mais de um curso cadastrado, o sistema pede primeiro a escolha do curso; com um único curso (caso desta versão), mostra direto a lista de fluxos
-- A lista mostra apenas fluxos publicados e já vigentes ou em acompanhamento, com a quantidade de semestres e de disciplinas obrigatórias; fluxos em prévia aparecem só na simulação de troca (HU12)
+- A lista mostra os fluxos publicados do curso (Atual e Em acompanhamento), com a quantidade de semestres e de disciplinas obrigatórias
 - Após a seleção, o fluxo escolhido fica associado ao aluno, que tem um único fluxo por vez
 - Durante o cadastro inicial, antes de confirmar as disciplinas marcadas (HU07), o aluno pode voltar e alterar o fluxo escolhido
 - Depois do cadastro inicial, o fluxo não é trocado diretamente: a troca é simulada (HU12) e só é efetivada após confirmação (HU13)
@@ -215,7 +215,7 @@ Como um **aluno**, eu quero **simular como ficaria meu progresso em outro fluxo 
 
 **Critérios de aceitação:**
 
-- O aluno escolhe um fluxo publicado do mesmo curso, diferente do seu, inclusive fluxos em prévia
+- O aluno escolhe um fluxo publicado do mesmo curso, diferente do seu
 - O sistema aplica as equivalências cadastradas (HU04) entre o fluxo atual do aluno e o fluxo simulado
 - O sistema exibe quantas e quais disciplinas seriam aproveitadas por equivalência e quantas e quais ainda faltariam no fluxo simulado
 - A partir da simulação de troca, o aluno pode iniciar um planejamento (HU10) já no fluxo simulado, sem que isso altere seu fluxo real até a confirmação (HU13)

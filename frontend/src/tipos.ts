@@ -4,7 +4,7 @@ export type Papel = 'ALUNO' | 'COORDENADOR' | 'ADMIN_INSTITUCIONAL'
 export type EstadoDisciplina = 'CURSADA' | 'CURSANDO' | 'DISPONIVEL' | 'BLOQUEADA'
 export type Situacao = 'CURSADA' | 'CURSANDO'
 export type TipoDisciplina = 'OBRIGATORIA' | 'OPTATIVA' | 'EXTERNA'
-export type RotuloFluxo = 'RASCUNHO' | 'PREVIA' | 'VIGENTE' | 'EM_ACOMPANHAMENTO'
+export type RotuloFluxo = 'RASCUNHO' | 'ATUAL' | 'EM_ACOMPANHAMENTO'
 
 export interface Usuario {
   id: number

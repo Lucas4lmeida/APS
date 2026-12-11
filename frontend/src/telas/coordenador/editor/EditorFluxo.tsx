@@ -287,7 +287,8 @@ export function EditorFluxo({ usuario }: { usuario: Usuario }) {
       ? { tipo: 'editar', disciplina: porId.get(selecionada)! }
       : null
 
-  const origem = resumo?.fluxoBaseNome ? `a partir da Matriz ${resumo.fluxoBaseNome}` : 'do zero'
+  // Sem base pode ter sido do zero ou importado de planilha: o resumo não diz qual, então não afirma
+  const origem = resumo?.fluxoBaseNome ? ` a partir da Matriz ${resumo.fluxoBaseNome}` : ''
 
   return (
     <main className="pagina coord editor">
@@ -305,13 +306,10 @@ export function EditorFluxo({ usuario }: { usuario: Usuario }) {
             <p className="texto-apoio">
               {publicado
                 ? 'Fluxo publicado e visível para os alunos. As alterações valem na hora; disciplinas já marcadas por alunos não podem ser removidas.'
-                : `Rascunho criado ${origem}. Adicione, mova e ajuste disciplinas direto no fluxograma.`}
+                : `Rascunho${origem}. Adicione, mova e ajuste disciplinas direto no fluxograma.`}
             </p>
           </div>
           <div className="ed-botoes">
-            <a className="botao secundario" href="#/fluxos/importar">
-              <Icone nome="arquivo-envio" tamanho={16} /> Importar CSV
-            </a>
             <button type="button" className="botao secundario" onClick={() => setVerComoAluno(true)}>
               <Icone nome="olho" tamanho={16} /> Ver como aluno
             </button>
@@ -526,12 +524,6 @@ export function EditorFluxo({ usuario }: { usuario: Usuario }) {
               aoConfirmarExterna={confirmarExterna}
             />
           )}
-
-          <p className="coord-nota ed-nota">
-            <Icone nome="info" />
-            Tem a matriz em planilha? Use Importar CSV para preencher o fluxograma de uma vez — depois ajuste tudo aqui, sem
-            editar o arquivo.
-          </p>
         </div>
       </div>
 

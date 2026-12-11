@@ -91,7 +91,7 @@ class ApiTrocaFluxoIntegracaoTest {
 
 	private Fluxo novo;
 
-	private Fluxo previa;
+	private Fluxo maisNovo;
 
 	private Fluxo rascunho;
 
@@ -106,7 +106,7 @@ class ApiTrocaFluxoIntegracaoTest {
 		Curso curso = cursoRepository.save(new Curso("TF" + sufixo, "Curso de teste " + sufixo));
 		antigo = importacao.criarFluxo(curso, "2015.1", "2015.1", 0, StatusFluxo.PUBLICADO, LeitorCsvFluxo.ler(CSV_ANTIGO));
 		novo = importacao.criarFluxo(curso, "2023.1", "2023.1", 4, StatusFluxo.PUBLICADO, LeitorCsvFluxo.ler(CSV_NOVO));
-		previa = importacao.criarFluxo(curso, "2099.1", "2099.1", 4, StatusFluxo.PUBLICADO, LeitorCsvFluxo.ler(CSV_NOVO));
+		maisNovo = importacao.criarFluxo(curso, "2099.1", "2099.1", 4, StatusFluxo.PUBLICADO, LeitorCsvFluxo.ler(CSV_NOVO));
 		rascunho = importacao.criarFluxo(curso, "2030.1", "2030.1", 4, StatusFluxo.RASCUNHO, LeitorCsvFluxo.ler(CSV_NOVO));
 		equivaler("AA101", "BB101");
 		equivaler("AA104", "BB104");
@@ -162,10 +162,10 @@ class ApiTrocaFluxoIntegracaoTest {
 	}
 
 	@Test
-	@DisplayName("HU12: fluxo em prévia pode ser simulado; sem equivalências, nada é aproveitado além da externa")
-	void previaSemEquivalencias() throws Exception {
-		autenticado(get(simulacao(previa)), aluno).andExpect(status().isOk())
-			.andExpect(jsonPath("$.fluxoSimulado.rotulo").value("PREVIA"))
+	@DisplayName("HU12: a matriz Atual, com vigência futura, pode ser simulada; sem equivalências, só a externa vale")
+	void atualSemEquivalencias() throws Exception {
+		autenticado(get(simulacao(maisNovo)), aluno).andExpect(status().isOk())
+			.andExpect(jsonPath("$.fluxoSimulado.rotulo").value("ATUAL"))
 			.andExpect(jsonPath("$.aproveitadas[*].disciplina.codigo", contains("MT01")))
 			.andExpect(jsonPath("$.semEquivalencia", hasSize(4)))
 			.andExpect(jsonPath("$.pendentes", hasSize(5)));

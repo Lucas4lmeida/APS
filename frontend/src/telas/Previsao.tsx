@@ -125,7 +125,7 @@ export function Previsao({ usuario }: { usuario: Usuario }) {
         </select>
         {p && <small>Atualizado em {formatarData(p.planejamento.atualizadoEm)}</small>}
         {p && (
-          <span className={p.completo ? 'selo selo-vigente' : 'selo estado-disponivel'}>
+          <span className={p.completo ? 'selo estado-cursada' : 'selo estado-disponivel'}>
             • {p.completo ? 'Planejamento completo' : 'Estimativa com pendências'}
           </span>
         )}

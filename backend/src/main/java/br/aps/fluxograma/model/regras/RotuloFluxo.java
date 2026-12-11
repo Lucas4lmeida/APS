@@ -8,19 +8,18 @@ import java.util.Optional;
 import br.aps.fluxograma.model.StatusFluxo;
 
 /**
- * Rótulo calculado de um fluxo (docs/arquitetura.md, seção 3.1), a partir do semestre
- * letivo atual do curso:
+ * Rótulo calculado de um fluxo (docs/arquitetura.md, seção 3.1):
  * <ul>
- * <li><b>Prévia</b>: publicado, vigência ainda não começou;</li>
- * <li><b>Vigente</b>: publicado, o de vigência mais recente já iniciada;</li>
- * <li><b>Em acompanhamento</b>: os demais publicados;</li>
+ * <li><b>Atual</b>: publicado, o de vigência mais recente;</li>
+ * <li><b>Em acompanhamento</b>: os demais publicados, ainda seguidos por alunos;</li>
  * <li><b>Rascunho</b>: não publicado (só a coordenação vê).</li>
  * </ul>
+ * Publicar uma matriz nova a torna a atual na hora, mesmo que a vigência comece num semestre
+ * futuro: não há rótulo de prévia.
  */
 public enum RotuloFluxo {
 	RASCUNHO,
-	PREVIA,
-	VIGENTE,
+	ATUAL,
 	EM_ACOMPANHAMENTO;
 
 	/** Dados de um fluxo do curso necessários para o cálculo. */
@@ -28,11 +27,10 @@ public enum RotuloFluxo {
 	}
 
 	/** Calcula o rótulo de cada fluxo de um mesmo curso. */
-	public static Map<Long, RotuloFluxo> calcular(Collection<Entrada> fluxosDoCurso, SemestreLetivo atual) {
-		Optional<SemestreLetivo> vigenciaDoVigente = fluxosDoCurso.stream()
+	public static Map<Long, RotuloFluxo> calcular(Collection<Entrada> fluxosDoCurso) {
+		Optional<SemestreLetivo> vigenciaDoAtual = fluxosDoCurso.stream()
 			.filter(f -> f.status() == StatusFluxo.PUBLICADO)
 			.map(Entrada::vigenciaInicio)
-			.filter(v -> v.compareTo(atual) <= 0)
 			.max(SemestreLetivo::compareTo);
 
 		Map<Long, RotuloFluxo> rotulos = new HashMap<>();
@@ -41,11 +39,8 @@ public enum RotuloFluxo {
 			if (f.status() != StatusFluxo.PUBLICADO) {
 				rotulo = RASCUNHO;
 			}
-			else if (f.vigenciaInicio().compareTo(atual) > 0) {
-				rotulo = PREVIA;
-			}
-			else if (vigenciaDoVigente.isPresent() && f.vigenciaInicio().equals(vigenciaDoVigente.get())) {
-				rotulo = VIGENTE;
+			else if (vigenciaDoAtual.isPresent() && f.vigenciaInicio().equals(vigenciaDoAtual.get())) {
+				rotulo = ATUAL;
 			}
 			else {
 				rotulo = EM_ACOMPANHAMENTO;

@@ -58,11 +58,10 @@ Dentro do back-end, cada camada só usa a imediatamente inferior. Microsserviço
   - `EXTERNA` — pré-requisito que não pertence ao fluxo (ex.: CT904, CC091). Não tem semestre, não aparece nas linhas do fluxograma e não conta no progresso. O aluno a marca como `CURSADA` para indicar que cumpriu o pré-requisito (HU09). `pendente = true` quando veio de um código não encontrado no CSV: vira aviso no editor até o coordenador confirmá-la como externa ou corrigir o pré-requisito (HU03, HU20).
 - **Semestre do fluxo.** Entidade fraca (fluxo, número) com título ("Fundamentos", "Bases"…). Aceita qualquer quantidade de disciplinas, exibidas lado a lado na `ordem` definida no editor; o fluxograma do aluno usa a mesma ordem (HU20, comentário do professor).
 - **Carga horária.** Armazenada em `disciplina.carga_horaria` (não é calculada a partir dos créditos).
-- **Fluxo.** `status` = `RASCUNHO` ou `PUBLICADO`; `vigencia_inicio` = semestre letivo em que a matriz passa a valer. Rótulos calculados para fluxos publicados, a partir do *semestre letivo atual* do curso (o do período de matrícula aberto ou, se não houver, o do último período já iniciado):
-  - **Prévia:** vigência ainda não começou;
-  - **Vigente:** o de vigência mais recente já iniciada;
-  - **Em acompanhamento:** os demais.
-  Rascunhos só aparecem para a coordenação. A seleção inicial do aluno (HU06) lista Vigente e Em acompanhamento; a simulação de troca (HU12) lista também Prévia.
+- **Fluxo.** `status` = `RASCUNHO` ou `PUBLICADO`; `vigencia_inicio` = semestre letivo em que a matriz passa a valer. Rótulos calculados para fluxos publicados (`rotulo` na API):
+  - **Atual** (`ATUAL`): o de vigência mais recente, mesmo que ela comece num semestre futuro (publicar uma matriz nova a torna a atual);
+  - **Em acompanhamento** (`EM_ACOMPANHAMENTO`): os demais publicados.
+  Rascunhos (`RASCUNHO`) só aparecem para a coordenação. A seleção inicial do aluno (HU06) e a simulação de troca (HU12) listam todos os publicados. Não há rótulo de prévia (pedido do professor, dez/2026).
 - **Créditos exigidos.** `fluxo.creditos_optativos_exigidos` em créditos. Total exigido = soma dos créditos das obrigatórias + créditos optativos exigidos (fluxo 2023.1: 178 + 16 = 194).
 - **Pré-requisitos e equivalências.** Auto-relacionamentos N:N de DISCIPLINA. Em *exige*, todos os pré-requisitos precisam estar cumpridos (relação "E"). *Equivale* é simétrico, liga disciplinas de fluxos diferentes e não aceita par repetido.
 - **Período de matrícula.** Pertence a um curso; único por (curso, semestre letivo) e sem datas sobrepostas no mesmo curso (restrição de exclusão do PostgreSQL).
@@ -236,14 +235,14 @@ Ofertas (T10):
 
 **Simulação de troca de fluxo (T15), contrato:**
 
-- `GET /alunos/{id}/fluxos/{fluxoId}/simulacao` só consulta: o fluxo do aluno não muda (a troca é a confirmação da HU13). Vale para fluxo publicado do mesmo curso, inclusive em prévia. Rascunho ou inexistente → 404; o próprio fluxo do aluno ou fluxo de outro curso → 422 com `campo: "fluxoId"`; aluno sem fluxo → 404.
+- `GET /alunos/{id}/fluxos/{fluxoId}/simulacao` só consulta: o fluxo do aluno não muda (a troca é a confirmação da HU13). Vale para fluxo publicado do mesmo curso. Rascunho ou inexistente → 404; o próprio fluxo do aluno ou fluxo de outro curso → 422 com `campo: "fluxoId"`; aluno sem fluxo → 404.
 - Devolve `fluxoAtual` (`id`, `nome`, `vigenciaInicio`, `rotulo`), `fluxoSimulado` (mesmo formato de `GET /fluxos/{id}`, com o `estado` de cada disciplina) e `resumo` (o mesmo da Matriz, HU08, calculado no fluxo simulado).
 - `aproveitadas`: disciplinas do fluxo simulado que o aluno já cumpre, com `situacao` (CURSADA se alguma origem está cursada; senão, CURSANDO), `origens` (as do fluxo atual) e `porEquivalencia`. Pré-requisito externo cumprido é a mesma disciplina nos dois fluxos e é aproveitado pelo código (`porEquivalencia: false`).
 - `pendentes`: obrigatórias do fluxo simulado não aproveitadas. `semEquivalencia`: marcadas no fluxo atual sem correspondente no simulado, com a `situacao`; é a lista que a confirmação da troca (HU13) mostra.
 
 **Confirmação da troca (T16), contrato:**
 
-- `PUT /alunos/{id}/fluxo` com `{ "fluxoId", "confirmarTroca": true }` confirma a troca (HU13) com as mesmas regras e o mesmo cálculo da simulação: rascunho ou inexistente → 404; o próprio fluxo ou fluxo de outro curso → 422; aluno sem fluxo → 404. Fluxo em prévia é aceito, como na simulação.
+- `PUT /alunos/{id}/fluxo` com `{ "fluxoId", "confirmarTroca": true }` confirma a troca (HU13) com as mesmas regras e o mesmo cálculo da simulação: rascunho ou inexistente → 404; o próprio fluxo ou fluxo de outro curso → 422; aluno sem fluxo → 404.
 - As `aproveitadas` viram marcações no novo fluxo com a mesma `situacao` (se já houver marcação ali, cursada prevalece sobre cursando), e `aluno.fluxo_id` passa a ser o novo fluxo. As marcações do fluxo anterior ficam guardadas, sem aparecer (seção 3.1).
 - Sem `confirmarTroca`, o `PUT` continua sendo só a seleção do fluxo inicial (HU06): quem já marcou disciplinas recebe 409.
 
@@ -283,7 +282,7 @@ PUT e DELETE são idempotentes.
 
 - **API:** `./mvnw spring-boot:test-run` (Maven Wrapper, sem instalar o Maven) sobe o Spring Boot com um PostgreSQL embutido, o mesmo dos testes de integração, com os dados em `~/.aps-fluxograma/pg-dados`. Com um PostgreSQL próprio: `./mvnw spring-boot:run` e as variáveis `DB_URL`, `DB_USUARIO` e `DB_SENHA`.
 - **Front-end:** `npm run dev` (Vite), que repassa `/api` para a API na porta 8080.
-- **Dados de desenvolvimento:** o perfil `dev`, padrão, cria o curso CC, o fluxo 2023.1 lido de `docs/exemplos/modelo-fluxo.csv`, um coordenador e um aluno de demonstração (o admin vem da migração do primeiro admin, `V2_04`, com a senha do README), com nome genérico, com os semestres 1 a 4 cursados. As senhas valem só para desenvolvimento e estão no README; em produção usa-se o perfil `prod`, sem esses dados. O perfil `demo`, ligado junto com o `dev`, acrescenta os dados de uma apresentação: período de matrícula aberto, segunda matriz em prévia com equivalências, ofertas com conflito de horário, horário indisponível e planejamento do aluno de demonstração (`DadosDemonstracao`, pelos serviços da aplicação).
+- **Dados de desenvolvimento:** o perfil `dev`, padrão, cria o curso CC, o fluxo 2023.1 lido de `docs/exemplos/modelo-fluxo.csv`, um coordenador e um aluno de demonstração (o admin vem da migração do primeiro admin, `V2_04`, com a senha do README), com nome genérico, com os semestres 1 a 4 cursados. As senhas valem só para desenvolvimento e estão no README; em produção usa-se o perfil `prod`, sem esses dados. O perfil `demo`, ligado junto com o `dev`, acrescenta os dados de uma apresentação: período de matrícula aberto, segunda matriz publicada (a Atual) com equivalências, ofertas com conflito de horário, horário indisponível e planejamento do aluno de demonstração (`DadosDemonstracao`, pelos serviços da aplicação).
 - **Windows:** a API guarda os sockets locais do Java em `~/.aps-fluxograma/sockets`, porque em algumas máquinas a pasta temporária do sistema impede o servidor web de subir.
 
 **Produção (perfil `prod`).** Sem os dados de desenvolvimento: o banco começa só com o primeiro admin, criado pela `V2_04` com `ADMIN_EMAIL` e `ADMIN_SENHA`, que cadastra cursos e coordenadores; os fluxos vêm da coordenação. Também exige `JWT_SEGREDO` e as variáveis do banco.
