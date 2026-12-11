@@ -429,22 +429,22 @@ function IconeLampada() {
 function IlustracaoVazio() {
   return (
     <svg className="ilustracao-vazio" viewBox="0 0 220 140" width="220" height="140" aria-hidden>
-      <circle cx="110" cy="70" r="70" fill="#f6f1e8" />
-      <path d="M20 108c20-6 22-40 40-44" fill="none" stroke="#c9c3b8" strokeWidth="1.5" strokeDasharray="3 4" />
-      <circle cx="18" cy="108" r="4.5" fill="#fff" stroke="#2f6b45" strokeWidth="2" />
-      <path d="M150 60c10-6 20-14 32-14" fill="none" stroke="#c9c3b8" strokeWidth="1.5" strokeDasharray="3 4" />
-      <circle cx="192" cy="45" r="9" fill="#fff4e5" stroke="#efcd99" />
-      <path d="M192 40v10M187 45h10" stroke="#965a12" strokeWidth="1.5" strokeLinecap="round" />
-      <rect x="86" y="20" width="80" height="102" rx="4" fill="#eef0f8" stroke="#d6d0c6" transform="rotate(-6 126 71)" />
-      <rect x="78" y="12" width="80" height="102" rx="4" fill="#fff" stroke="#d6d0c6" />
-      <path d="M88 12v102" stroke="#e5e1da" />
-      <rect x="96" y="30" width="32" height="4" rx="2" fill="#3d4f91" />
-      <rect x="96" y="45" width="6" height="6" fill="#2f6b45" />
-      <rect x="108" y="47" width="36" height="2" rx="1" fill="#e5e1da" />
-      <rect x="96" y="60" width="6" height="6" fill="#eef0f8" />
-      <rect x="108" y="62" width="30" height="2" rx="1" fill="#e5e1da" />
-      <rect x="96" y="75" width="6" height="6" fill="#eef0f8" />
-      <rect x="108" y="77" width="36" height="2" rx="1" fill="#e5e1da" />
+      <circle cx="110" cy="70" r="70" fill="var(--ilustracao-fundo)" />
+      <path d="M20 108c20-6 22-40 40-44" fill="none" stroke="var(--ilustracao-traco)" strokeWidth="1.5" strokeDasharray="3 4" />
+      <circle cx="18" cy="108" r="4.5" fill="var(--superficie)" stroke="var(--cursada-texto)" strokeWidth="2" />
+      <path d="M150 60c10-6 20-14 32-14" fill="none" stroke="var(--ilustracao-traco)" strokeWidth="1.5" strokeDasharray="3 4" />
+      <circle cx="192" cy="45" r="9" fill="var(--disponivel-fundo)" stroke="var(--disponivel-borda)" />
+      <path d="M192 40v10M187 45h10" stroke="var(--disponivel-texto)" strokeWidth="1.5" strokeLinecap="round" />
+      <rect x="86" y="20" width="80" height="102" rx="4" fill="var(--primaria-suave)" stroke="var(--linha-forte)" transform="rotate(-6 126 71)" />
+      <rect x="78" y="12" width="80" height="102" rx="4" fill="var(--superficie)" stroke="var(--linha-forte)" />
+      <path d="M88 12v102" stroke="var(--linha)" />
+      <rect x="96" y="30" width="32" height="4" rx="2" fill="var(--primaria)" />
+      <rect x="96" y="45" width="6" height="6" fill="var(--cursada-texto)" />
+      <rect x="108" y="47" width="36" height="2" rx="1" fill="var(--linha)" />
+      <rect x="96" y="60" width="6" height="6" fill="var(--primaria-suave)" />
+      <rect x="108" y="62" width="30" height="2" rx="1" fill="var(--linha)" />
+      <rect x="96" y="75" width="6" height="6" fill="var(--primaria-suave)" />
+      <rect x="108" y="77" width="36" height="2" rx="1" fill="var(--linha)" />
     </svg>
   )
 }
