@@ -462,8 +462,6 @@ export function Simulacao({ usuario }: { usuario: Usuario }) {
         />
       </section>
 
-      <p className="nota">Você pode ajustar o planejamento antes de salvar. Nenhuma matrícula será realizada.</p>
-
       <div className="simulacao-acoes">
         <span className="texto-apoio">
           {planejadas} {planejadas === 1 ? 'disciplina planejada' : 'disciplinas planejadas'} ·{' '}
