@@ -25,7 +25,7 @@ spring:
       admin_senha: ${ADMIN_SENHA:}
   servlet:
     multipart:
-      # Importação de CSV de fluxo (HU03): até 5 MB, como na tela "Importar CSV"
+      # Importação de matriz em CSV (HU03): até 5 MB, como na tela "Importar matriz"
       max-file-size: 5MB
       max-request-size: 6MB
 
