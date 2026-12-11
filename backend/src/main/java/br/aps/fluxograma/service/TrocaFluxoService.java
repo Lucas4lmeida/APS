@@ -32,9 +32,8 @@ import br.aps.fluxograma.repository.EquivalenciaRepository;
 import br.aps.fluxograma.repository.FluxoRepository;
 
 /**
- * HU12: como ficaria o progresso do aluno em outro fluxo publicado do curso (inclusive em
- * prévia), pelas equivalências cadastradas. Só consulta: o fluxo do aluno não muda (a troca é a
- * confirmação da HU13).
+ * HU12: como ficaria o progresso do aluno em outro fluxo publicado do curso, pelas equivalências
+ * cadastradas. Só consulta: o fluxo do aluno não muda (a troca é a confirmação da HU13).
  */
 @Service
 public class TrocaFluxoService {

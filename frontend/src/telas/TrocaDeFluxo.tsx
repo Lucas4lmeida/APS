@@ -31,7 +31,7 @@ export function TrocaDeFluxo({ usuario, aoTrocar }: { usuario: Usuario; aoTrocar
           cursadas: fluxograma.resumo.cursadas,
           marcadas: fluxograma.resumo.cursadas + fluxograma.resumo.cursando,
         })
-        // HU12: fluxos publicados do mesmo curso, diferentes do atual, inclusive em prévia.
+        // HU12: fluxos publicados do mesmo curso, diferentes do atual.
         const lista = (await api.fluxos(fluxograma.fluxo.curso.id)).filter(
           (f) => f.status === 'PUBLICADO' && f.id !== fluxograma.fluxo.id,
         )
@@ -140,9 +140,6 @@ export function TrocaDeFluxo({ usuario, aoTrocar }: { usuario: Usuario; aoTrocar
             ))}
           </select>
         </label>
-        {s?.fluxoSimulado.rotulo === 'PREVIA' && (
-          <span className="selo selo-previa">Prévia liberada pela coordenação · não altera seu vínculo</span>
-        )}
       </section>
 
       {!s ? (

@@ -48,7 +48,7 @@ class DadosDemonstracaoIntegracaoTest {
 	private PeriodoMatriculaRepository periodoRepository;
 
 	@Test
-	@DisplayName("Período aberto, matriz em prévia com equivalências, ofertas com conflito e planejamento do aluno")
+	@DisplayName("Período aberto, matriz nova publicada com equivalências, ofertas com conflito e planejamento do aluno")
 	void dadosDaApresentacao() throws Exception {
 		long curso = cursoRepository.findByCodigo(DadosDesenvolvimento.CURSO_CODIGO).orElseThrow().getId();
 		String aluno = login(DadosDesenvolvimento.ALUNO_MATRICULA, DadosDesenvolvimento.ALUNO_SENHA);
@@ -59,11 +59,12 @@ class DadosDemonstracaoIntegracaoTest {
 		assertThat(JsonPath.<List<Boolean>>read(periodos, "$[*].aberto")).containsExactly(true);
 		long periodoId = ((Number) JsonPath.read(periodos, "$[0].id")).longValue();
 
-		// Coordenação: a matriz nova aparece para o aluno como prévia
+		// Coordenação: a matriz nova é a Atual; a 2023.1, do aluno, fica Em acompanhamento
 		String fluxos = corpo(get("/cursos/" + curso + "/fluxos"), aluno);
-		assertThat(JsonPath.<List<String>>read(fluxos, "$[*].rotulo")).containsExactlyInAnyOrder("VIGENTE", "PREVIA");
-		long nova = ((Number) JsonPath.<List<Number>>read(fluxos, "$[?(@.rotulo == 'PREVIA')].id").get(0)).longValue();
-		long atual = ((Number) JsonPath.<List<Number>>read(fluxos, "$[?(@.rotulo == 'VIGENTE')].id").get(0)).longValue();
+		assertThat(JsonPath.<List<String>>read(fluxos, "$[*].rotulo")).containsExactlyInAnyOrder("ATUAL", "EM_ACOMPANHAMENTO");
+		long nova = ((Number) JsonPath.<List<Number>>read(fluxos, "$[?(@.rotulo == 'ATUAL')].id").get(0)).longValue();
+		long doAluno = ((Number) JsonPath.<List<Number>>read(fluxos, "$[?(@.rotulo == 'EM_ACOMPANHAMENTO')].id").get(0))
+			.longValue();
 
 		// Troca de fluxo: aproveita pelas equivalências, menos CC131 e CC134; CC299 fica pendente
 		String troca = corpo(get("/alunos/" + alunoId + "/fluxos/" + nova + "/simulacao"), aluno);
@@ -73,7 +74,7 @@ class DadosDemonstracaoIntegracaoTest {
 		assertThat(JsonPath.<List<String>>read(troca, "$.pendentes[*].codigo")).contains(DadosDemonstracao.DISCIPLINA_NOVA);
 
 		// Matrícula: ofertas com professor (período aberto) e o planejamento principal com os dois tipos de conflito
-		String ofertas = corpo(get("/periodos-matricula/" + periodoId + "/fluxos/" + atual + "/ofertas"), aluno);
+		String ofertas = corpo(get("/periodos-matricula/" + periodoId + "/fluxos/" + doAluno + "/ofertas"), aluno);
 		assertThat(JsonPath.<List<String>>read(ofertas, "$.ofertas[*].professor")).doesNotContainNull().hasSizeGreaterThan(5);
 		assertThat(JsonPath.<List<Boolean>>read(ofertas, "$.ofertas[*].cargaFlexivel")).contains(true);
 		String planos = corpo(get("/alunos/" + alunoId + "/planejamentos"), aluno);

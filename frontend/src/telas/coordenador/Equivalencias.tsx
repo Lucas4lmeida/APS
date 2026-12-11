@@ -31,11 +31,11 @@ function descricao(d: Disciplina | undefined) {
 }
 
 /**
- * Fluxos sugeridos: B é o vigente e A, a matriz anterior mais recente (o caso comum: da matriz
+ * Fluxos sugeridos: B é o atual e A, a matriz anterior mais recente (o caso comum: da matriz
  * antiga para a atual). Sem matriz anterior, A é qualquer outro fluxo.
  */
 function fluxosIniciais(fluxos: FluxoResumo[]) {
-  const b = fluxos.find((f) => f.rotulo === 'VIGENTE') ?? fluxos[0]
+  const b = fluxos.find((f) => f.rotulo === 'ATUAL') ?? fluxos[0]
   const outros = fluxos.filter((f) => f.id !== b?.id).sort((x, y) => y.vigenciaInicio.localeCompare(x.vigenciaInicio))
   const a = outros.find((f) => b && f.vigenciaInicio < b.vigenciaInicio) ?? outros[0]
   return { a: a?.id ?? null, b: b?.id ?? null }

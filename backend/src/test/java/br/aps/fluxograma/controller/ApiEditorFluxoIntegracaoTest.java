@@ -206,7 +206,7 @@ class ApiEditorFluxoIntegracaoTest {
 		autenticado(get("/fluxos/" + fluxoId + "/avisos"), coordenador).andExpect(jsonPath("$", hasSize(0)));
 		autenticado(post("/fluxos/" + fluxoId + "/publicacao"), coordenador).andExpect(status().isOk())
 			.andExpect(jsonPath("$.status").value("PUBLICADO"))
-			.andExpect(jsonPath("$.rotulo").value("PREVIA"));
+			.andExpect(jsonPath("$.rotulo").value("ATUAL")); // vigência futura não importa: não há prévia
 		// Publicado continua editável
 		editar("A1", disciplina("A1", "OBRIGATORIA", 1, null)).andExpect(status().isOk())
 			.andExpect(jsonPath("$.status").value("PUBLICADO"));
@@ -349,13 +349,7 @@ class ApiEditorFluxoIntegracaoTest {
 			.getContentAsString();
 		String aluno = JsonPath.read(sessao, "$.token");
 		long alunoId = ((Number) JsonPath.read(sessao, "$.usuario.id")).longValue();
-		autenticado(json(put("/alunos/" + alunoId + "/fluxo"), "{\"fluxoId\": " + fluxoId + "}"), aluno)
-			.andExpect(status().isConflict()); // em prévia, o aluno ainda não escolhe
-		autenticado(json(put("/fluxos/" + fluxoId), """
-				{"nome": "2020.1", "vigenciaInicio": "2020.1", "creditosOptativosExigidos": 0}
-				"""), coordenador)
-			.andExpect(jsonPath("$.nome").value("2020.1"))
-			.andExpect(jsonPath("$.rotulo").value("VIGENTE"));
+		// Publicado, o aluno já escolhe, mesmo com a vigência num semestre futuro
 		autenticado(json(put("/alunos/" + alunoId + "/fluxo"), "{\"fluxoId\": " + fluxoId + "}"), aluno)
 			.andExpect(status().isOk());
 		autenticado(json(put("/alunos/" + alunoId + "/disciplinas/" + id("A1")), "{\"situacao\": \"CURSADA\"}"), aluno)

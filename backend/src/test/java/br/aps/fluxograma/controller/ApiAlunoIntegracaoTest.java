@@ -117,7 +117,7 @@ class ApiAlunoIntegracaoTest {
 			.andExpect(jsonPath("$", hasSize(1)))
 			.andExpect(jsonPath("$[0].nome").value("2023.1"))
 			.andExpect(jsonPath("$[0].status").value("PUBLICADO"))
-			.andExpect(jsonPath("$[0].rotulo").value("VIGENTE"))
+			.andExpect(jsonPath("$[0].rotulo").value("ATUAL"))
 			.andExpect(jsonPath("$[0].quantidadeSemestres").value(5))
 			.andExpect(jsonPath("$[0].quantidadeObrigatorias").value(29))
 			.andExpect(jsonPath("$[0].quantidadeOptativas").value(11))

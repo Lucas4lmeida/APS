@@ -6,8 +6,8 @@ import { NOME_ROTULO } from '../../rotulos'
 import type { FluxoResumo, PeriodoMatricula, RotuloFluxo, Usuario } from '../../tipos'
 import { CabecalhoCoordenacao, formatarInstante, periodoEmDestaque, useCursoEFluxos } from './comum'
 
-/** Vigente primeiro, depois prévias, em acompanhamento e rascunhos; dentro de cada um, a vigência mais nova. */
-const ORDEM: Record<RotuloFluxo, number> = { VIGENTE: 0, PREVIA: 1, EM_ACOMPANHAMENTO: 2, RASCUNHO: 3 }
+/** Atual primeiro, depois em acompanhamento e rascunhos; dentro de cada um, a vigência mais nova. */
+const ORDEM: Record<RotuloFluxo, number> = { ATUAL: 0, EM_ACOMPANHAMENTO: 1, RASCUNHO: 2 }
 
 /** HU03, HU04, HU05: Painel do coordenador (Figma, item D11). */
 export function PainelCoordenador({ usuario }: { usuario: Usuario }) {
@@ -46,8 +46,8 @@ export function PainelCoordenador({ usuario }: { usuario: Usuario }) {
           href="#/fluxos"
           icone="arquivo-envio"
           titulo="Cadastrar Fluxo"
-          texto="Monte a matriz no editor, do zero, a partir de outro fluxo ou de um CSV."
-          rodape="Editor visual · CSV opcional"
+          texto="Monte a matriz no editor, do zero, a partir de outro fluxo ou importando de uma planilha."
+          rodape="Editor visual · importação opcional"
         />
         <Atalho
           href="#/equivalencias"
@@ -148,8 +148,8 @@ function CartaoFluxo({ fluxo: f, curso }: { fluxo: FluxoResumo; curso?: string }
     : `Cadastrado em ${formatarInstante(f.criadoEm)} · atualizado em ${formatarInstante(f.atualizadoEm)}`
 
   return (
-    <li className={f.rotulo === 'VIGENTE' ? 'coord-fluxo atual' : 'coord-fluxo'}>
-      <span className={f.rotulo === 'VIGENTE' ? 'coord-icone grande' : 'coord-icone grande neutro'}>
+    <li className={f.rotulo === 'ATUAL' ? 'coord-fluxo atual' : 'coord-fluxo'}>
+      <span className={f.rotulo === 'ATUAL' ? 'coord-icone grande' : 'coord-icone grande neutro'}>
         <Icone nome="caderno" tamanho={22} />
       </span>
       <div className="coord-fluxo-info">

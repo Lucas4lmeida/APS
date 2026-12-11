@@ -35,8 +35,8 @@ export function SelecionarFluxo({
     api
       .fluxos(cursoId)
       .then((lista) =>
-        // Só publicados e já vigentes ou em acompanhamento; prévia fica para a simulação de troca (HU12).
-        setFluxos(lista.filter((f) => f.rotulo === 'VIGENTE' || f.rotulo === 'EM_ACOMPANHAMENTO')),
+        // Só publicados (Atual ou Em acompanhamento); rascunhos nem chegam ao aluno (HU06).
+        setFluxos(lista.filter((f) => f.status === 'PUBLICADO')),
       )
       .catch((e) => setErro(e instanceof ErroApi ? e.message : 'Erro ao carregar os fluxos'))
   }, [cursoId])

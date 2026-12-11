@@ -25,7 +25,7 @@ import { AdminPeriodos } from './telas/admin/AdminPeriodos'
 import { AdminCoordenacao } from './telas/admin/AdminCoordenacao'
 import { PainelCoordenador } from './telas/coordenador/PainelCoordenador'
 import { NovoFluxo } from './telas/coordenador/NovoFluxo'
-import { ImportarCsv } from './telas/coordenador/ImportarCsv'
+import { ImportarMatriz } from './telas/coordenador/ImportarMatriz'
 import { Equivalencias } from './telas/coordenador/Equivalencias'
 import { Ofertas } from './telas/coordenador/Ofertas'
 import { EditorFluxo } from './telas/coordenador/editor/EditorFluxo'
@@ -145,7 +145,7 @@ function TelaCoordenacao({
   caminho: string
   destino: DestinoCoordenador
 }) {
-  if (caminho === 'fluxos/importar') return <ImportarCsv usuario={usuario} />
+  if (caminho === 'fluxos/importar') return <ImportarMatriz usuario={usuario} />
   if (caminho === 'fluxos/editor') return <EditorFluxo usuario={usuario} />
   switch (destino) {
     case 'painel':

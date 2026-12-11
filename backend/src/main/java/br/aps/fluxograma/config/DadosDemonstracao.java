@@ -58,9 +58,9 @@ import br.aps.fluxograma.service.PlanejamentoService;
  * <ul>
  * <li>período de matrícula do próximo semestre letivo, aberto desde 3 dias antes da carga até 25
  * dias depois;</li>
- * <li>uma matriz nova em prévia, duplicada da 2023.1 com uma disciplina a mais (CC299), e as
- * equivalências entre as duas, menos as de CC131 e CC134 (para a troca ter cursadas sem
- * equivalência);</li>
+ * <li>uma matriz nova publicada, duplicada da 2023.1 com uma disciplina a mais (CC299): ela passa a
+ * ser a Atual e a 2023.1, do aluno de demonstração, fica Em acompanhamento; e as equivalências
+ * entre as duas, menos as de CC131 e CC134 (para a troca ter cursadas sem equivalência);</li>
  * <li>ofertas do 5º semestre e de três optativas da 2023.1, com um conflito de horário às terças
  * e quintas e uma atividade de carga flexível;</li>
  * <li>para o aluno de demonstração: um horário indisponível às sextas à tarde, que conflita com uma
@@ -186,11 +186,11 @@ public class DadosDemonstracao implements ApplicationRunner {
 		List<Disciplina> ofertadas = ofertar(periodo.id(), atual, admin);
 		aluno(ofertadas);
 
-		log.info("Dados de demonstração: período {} aberto até {}, matriz {} em prévia com {} equivalências, {} ofertas",
+		log.info("Dados de demonstração: período {} aberto até {}, matriz {} publicada com {} equivalências, {} ofertas",
 				periodo.semestreLetivo(), periodo.dataFim(), nova.getNome(), pares, ofertadas.size());
 	}
 
-	/** Duplica a matriz atual, acrescenta CC299 no 5º semestre e publica (vigência futura = prévia). */
+	/** Duplica a matriz 2023.1, acrescenta CC299 no 5º semestre e publica (vira a Atual do curso). */
 	private Fluxo matrizNova(Curso curso, Fluxo atual, SemestreLetivo vigencia, UsuarioAutenticado admin) {
 		FluxoDetalhe criada = criacaoFluxo.criar(curso.getId(), new NovoFluxoRequest(vigencia.toString(),
 				vigencia.toString(), 1, atual.getCreditosOptativosExigidos(), atual.getId()), admin);

@@ -37,10 +37,10 @@ export function NovoFluxo({ usuario }: { usuario: Usuario }) {
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState<ErroApi | null>(null)
 
-  // Sugestões a partir do fluxo vigente: a base para duplicar e os números da matriz atual
+  // Sugestões a partir do fluxo atual: a base para duplicar e os números da matriz
   useEffect(() => {
     if (!fluxos?.length) return
-    const referencia = fluxos.find((f) => f.rotulo === 'VIGENTE') ?? fluxos[0]
+    const referencia = fluxos.find((f) => f.rotulo === 'ATUAL') ?? fluxos[0]
     setBaseId(referencia.id)
     setSemestres(referencia.quantidadeSemestres || 8)
     setOptativos(referencia.creditosOptativosExigidos)
@@ -104,7 +104,7 @@ export function NovoFluxo({ usuario }: { usuario: Usuario }) {
       <CabecalhoCoordenacao
         curso={curso}
         titulo="Novo fluxo"
-        texto="Escolha como começar. Em qualquer opção, a matriz é montada e ajustada no editor visual — o CSV não é obrigatório."
+        texto="Escolha como começar. Em qualquer opção, a matriz é montada e ajustada no editor visual."
         voltar={{ href: '#/painel', rotulo: 'Painel do coordenador' }}
       />
 
@@ -161,9 +161,9 @@ export function NovoFluxo({ usuario }: { usuario: Usuario }) {
             atual={modo}
             aoEscolher={setModo}
             icone="arquivo-texto"
-            titulo="Importar CSV"
-            texto="Opcional. Use uma planilha para preencher o fluxograma de uma vez; os ajustes depois são feitos no editor."
-            rodape={<span>Modelo CSV com coluna "semestre"</span>}
+            titulo="Importar matriz"
+            texto="Traga a matriz de uma planilha para preencher o fluxograma de uma vez; os ajustes depois são feitos no editor."
+            rodape={<span>Planilha salva em CSV, com coluna "semestre"</span>}
           />
         </div>
 

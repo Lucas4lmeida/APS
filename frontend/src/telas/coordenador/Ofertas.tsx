@@ -73,7 +73,7 @@ export function Ofertas({ usuario }: { usuario: Usuario }) {
 
   useEffect(() => {
     if (!fluxos?.length) return
-    setFluxoId((fluxos.find((f) => f.rotulo === 'VIGENTE') ?? fluxos[0]).id)
+    setFluxoId((fluxos.find((f) => f.rotulo === 'ATUAL') ?? fluxos[0]).id)
   }, [fluxos])
 
   useEffect(() => {

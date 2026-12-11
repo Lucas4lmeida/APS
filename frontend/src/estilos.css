@@ -303,7 +303,7 @@ a.botao-link {
   border: 1px solid var(--linha);
 }
 
-.selo-vigente {
+.selo-atual {
   background: var(--cursada-fundo);
   color: var(--cursada-texto);
 }
@@ -313,7 +313,6 @@ a.botao-link {
   color: var(--apoio);
 }
 
-.selo-previa,
 .selo-rascunho {
   background: var(--disponivel-fundo);
   color: var(--disponivel-texto);
@@ -1708,7 +1707,7 @@ a.destino:focus-visible {
   }
 }
 
-/* ---------- Coordenação do curso (T07): Painel, Novo fluxo e Importar CSV ---------- */
+/* ---------- Coordenação do curso (T07): Painel, Novo fluxo e Importar matriz ---------- */
 .icone {
   flex: none;
 }
@@ -1759,7 +1758,7 @@ a.destino:focus-visible {
   background: currentColor;
 }
 
-.coord .selo-vigente,
+.coord .selo-atual,
 .coord .coord-acesso {
   background: var(--primaria-suave);
   color: var(--primaria);
@@ -2254,7 +2253,7 @@ a.destino:focus-visible {
     no-repeat right 14px center;
 }
 
-/* Importar CSV */
+/* Importar matriz */
 .coord-importacao {
   display: grid;
   grid-template-columns: minmax(0, 2.2fr) minmax(300px, 1fr);
@@ -2952,8 +2951,7 @@ a.destino:focus-visible {
   max-width: 760px;
 }
 
-.coord .ed-selo.selo-rascunho,
-.coord .ed-selo.selo-previa {
+.coord .ed-selo.selo-rascunho {
   background: var(--disponivel-fundo);
   color: var(--disponivel-texto);
 }
@@ -3764,12 +3762,6 @@ button.ed-subtitulo.vazio {
   font: inherit;
   text-decoration: underline;
   cursor: pointer;
-}
-
-.ed-nota {
-  margin: 0;
-  align-items: flex-start;
-  font-size: 0.82rem;
 }
 
 .ed-acoes {

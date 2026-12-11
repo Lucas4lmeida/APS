@@ -96,7 +96,7 @@ PERFIS=dev,demo docker compose up --build                     # com Docker
 ./mvnw spring-boot:test-run -Dspring-boot.run.profiles=dev,demo   # sem Docker, em backend/
 ```
 
-Ele cria, uma vez só e num banco que ainda não tem período de matrícula: o período do próximo semestre letivo, aberto desde 3 dias antes até 25 dias depois do dia em que sobe; uma matriz nova em prévia, duplicada da 2023.1, com equivalências (menos CC131 e CC134); ofertas do 5º semestre e de três optativas, com um conflito de horário; e, para o aluno de demonstração, um horário indisponível às sextas à tarde e um planejamento principal. Num banco que já tem dados, apague-o antes (`docker compose down -v`, ou a pasta `~/.aps-fluxograma/pg-dados` sem Docker).
+Ele cria, uma vez só e num banco que ainda não tem período de matrícula: o período do próximo semestre letivo, aberto desde 3 dias antes até 25 dias depois do dia em que sobe; uma matriz nova publicada, duplicada da 2023.1 (ela vira a Atual e a 2023.1, do aluno de demonstração, fica Em acompanhamento), com equivalências (menos CC131 e CC134); ofertas do 5º semestre e de três optativas, com um conflito de horário; e, para o aluno de demonstração, um horário indisponível às sextas à tarde e um planejamento principal. Num banco que já tem dados, apague-o antes (`docker compose down -v`, ou a pasta `~/.aps-fluxograma/pg-dados` sem Docker).
 
 **Primeiro admin institucional:** é criado pela migração `V2_04` na primeira vez que a API sobe num banco sem admin. No perfil `dev` ele é o `admin@aps.dev` da tabela acima. Fora do perfil `dev`, defina `ADMIN_SENHA` (e, se quiser, `ADMIN_EMAIL` e `ADMIN_NOME`); sem ela a API não sobe num banco sem admin.
 

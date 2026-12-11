@@ -34,8 +34,11 @@ function tamanho(bytes: number) {
   return bytes < 1024 ? `${bytes} B` : bytes < 1024 * 1024 ? `${Math.round(bytes / 1024)} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`
 }
 
-/** HU03: Importar CSV, com pré-visualização e erros por linha (Figma, coluna "Carga horária", item D12). */
-export function ImportarCsv({ usuario }: { usuario: Usuario }) {
+/**
+ * HU03: Importar matriz de uma planilha (arquivo .csv), com pré-visualização e erros por linha (Figma,
+ * coluna "Carga horária", item D12). Só cria um fluxo novo: o editor não importa para um fluxo aberto.
+ */
+export function ImportarMatriz({ usuario }: { usuario: Usuario }) {
   const { curso, fluxos } = useCursoEFluxos(usuario.cursoId)
   const [identificacao] = useState(lerIdentificacao)
   const [nome, setNome] = useState(identificacao.nome)
@@ -125,8 +128,8 @@ export function ImportarCsv({ usuario }: { usuario: Usuario }) {
     <main className="pagina coord">
       <CabecalhoCoordenacao
         curso={curso}
-        titulo="Importar CSV"
-        texto="Opcional: importe uma planilha para preencher o fluxograma de uma vez. Depois, revise e ajuste tudo no editor visual."
+        titulo="Importar matriz"
+        texto="Importe a matriz de uma planilha salva em CSV para preencher o fluxograma de uma vez. Depois, revise e ajuste tudo no editor visual."
         voltar={{ href: '#/fluxos', rotulo: 'Novo fluxo' }}
       />
 
@@ -226,7 +229,7 @@ export function ImportarCsv({ usuario }: { usuario: Usuario }) {
           <>
             <div className="coord-lista-topo">
               <h2>Pré-visualização das disciplinas</h2>
-              <span className={problemas.size ? 'selo coord-selo-erro' : 'selo selo-vigente'}>
+              <span className={problemas.size ? 'selo coord-selo-erro' : 'selo selo-atual'}>
                 {plural(validas, 'válida', 'válidas')}
                 {problemas.size > 0 && ` · ${problemas.size} com erro`}
               </span>

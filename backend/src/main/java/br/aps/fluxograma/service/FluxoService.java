@@ -118,7 +118,7 @@ public class FluxoService {
 		Curso curso = cursoRepository.findById(cursoId)
 			.orElseThrow(() -> ApiException.naoEncontrado("Curso não encontrado"));
 		List<Fluxo> fluxos = fluxoRepository.findByCursoIdOrderByVigenciaInicioDesc(curso.getId());
-		Map<Long, RotuloFluxo> rotulos = rotular(fluxos, curso.getId());
+		Map<Long, RotuloFluxo> rotulos = rotular(fluxos);
 		boolean veRascunhos = podeVerRascunhos(usuario, curso.getId());
 
 		Map<Long, Integer> semestres = new HashMap<>();
@@ -180,14 +180,14 @@ public class FluxoService {
 
 	public RotuloFluxo rotuloDe(Fluxo fluxo) {
 		Long cursoId = fluxo.getCurso().getId();
-		return rotular(fluxoRepository.findByCursoIdOrderByVigenciaInicioDesc(cursoId), cursoId).get(fluxo.getId());
+		return rotular(fluxoRepository.findByCursoIdOrderByVigenciaInicioDesc(cursoId)).get(fluxo.getId());
 	}
 
-	private Map<Long, RotuloFluxo> rotular(List<Fluxo> fluxosDoCurso, Long cursoId) {
+	private Map<Long, RotuloFluxo> rotular(List<Fluxo> fluxosDoCurso) {
 		List<RotuloFluxo.Entrada> entradas = fluxosDoCurso.stream()
 			.map(f -> new RotuloFluxo.Entrada(f.getId(), f.getStatus(), SemestreLetivo.parse(f.getVigenciaInicio())))
 			.toList();
-		return RotuloFluxo.calcular(entradas, semestreLetivoAtual(cursoId));
+		return RotuloFluxo.calcular(entradas);
 	}
 
 	/** Rascunho só é visível para a coordenação do curso e para o admin institucional. */
