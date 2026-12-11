@@ -195,6 +195,8 @@ Como um **aluno**, eu quero **selecionar disciplinas disponíveis e ver quais no
 - Disciplinas marcadas como cursando (HU18) não aparecem como selecionáveis e contam como concluídas para o desbloqueio a partir do primeiro semestre simulado
 - O sistema permite avançar para um novo semestre simulado após a seleção do semestre atual, considerando as disciplinas de semestres anteriores da simulação como "concluídas" para efeito de desbloqueio
 - O aluno pode voltar a um semestre simulado anterior e alterar a seleção antes de finalizar o planejamento
+- Uma disciplina já planejada em um semestre não pode ser escolhida em outro: o sistema avisa e o aluno a retira do semestre onde está antes de escolhê-la de novo
+- Se o aluno retira uma disciplina que é pré-requisito de outras já planejadas nos semestres seguintes, o sistema marca todas as que dependem dela, direta ou indiretamente
 - A seleção feita durante a simulação não representa uma matrícula real no sistema
 
 #### HU11 — Salvar planejamento
@@ -206,7 +208,7 @@ Como um **aluno**, eu quero **salvar o planejamento de semestres que montei** pa
 - O sistema salva, com um nome, a sequência completa de disciplinas por semestre, associada ao aluno e ao fluxo em que o planejamento foi montado
 - O aluno pode ter vários planejamentos salvos, com nomes diferentes, e marcar um deles como principal, usado por padrão na previsão de formatura (HU21) e na matrícula do período (HU14)
 - Após salvar, o aluno recebe confirmação de que o planejamento foi armazenado
-- A lista de planejamentos mostra, para cada um, a conclusão prevista, os créditos planejados em relação aos exigidos e as datas de criação e de última edição; quando não há nenhum, mostra como começar
+- A lista de planejamentos mostra, para cada um, a conclusão prevista (só quando o planejamento cobre todos os créditos exigidos), os créditos planejados em relação aos exigidos e as datas de criação e de última edição; quando não há nenhum, mostra como começar
 - O aluno consegue abrir, alterar, renomear ou remover um planejamento salvo em uma sessão futura
 
 #### HU12 — Simular troca de fluxo
@@ -301,7 +303,7 @@ Como um **aluno**, eu quero **ver a previsão de formatura de um planejamento** 
 
 **Critérios de aceitação:**
 
-- O sistema mostra o semestre letivo de conclusão prevista (o último semestre do planejamento) e a duração do percurso em semestres, deixando claro que é uma estimativa
+- O sistema mostra o semestre letivo de conclusão prevista (o último semestre do planejamento) e a duração do percurso em semestres, deixando claro que é uma estimativa; a conclusão só aparece quando o planejamento cobre todos os créditos exigidos
 - O sistema mostra, semestre a semestre, a quantidade de disciplinas e de créditos concluídos e planejados
 - O sistema mostra os créditos concluídos, planejados e pendentes em relação ao total exigido, que é a soma dos créditos das obrigatórias com os créditos optativos exigidos pelo fluxo (HU03)
 - Quando o planejamento não cobre todo o exigido, o sistema avisa o que falta (ex.: créditos optativos) e leva às disciplinas pendentes

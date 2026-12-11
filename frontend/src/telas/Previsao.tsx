@@ -138,18 +138,27 @@ export function Previsao({ usuario }: { usuario: Usuario }) {
           <div className="previsao-grade">
             <section className="previsao-cartao previsao-conclusao">
               <p className="sobretitulo">Conclusão prevista</p>
-              {p.conclusaoPrevista ? (
+              {p.conclusaoPrevista && p.completo ? (
                 <>
                   <p className="previsao-ano">{p.conclusaoPrevista}</p>
                   <h2>{semestrePorExtenso(p.conclusaoPrevista)}</h2>
+                  <p className="texto-apoio">
+                    Esta é uma estimativa, não uma data garantida. A previsão considera a aprovação nas disciplinas
+                    planejadas.
+                  </p>
                 </>
               ) : (
-                <p className="previsao-ano">—</p>
+                <>
+                  <p className="previsao-ano">—</p>
+                  <p className="texto-apoio">
+                    {!p.conclusaoPrevista
+                      ? 'Nenhuma disciplina planejada.'
+                      : t.creditosPendentes > 0
+                        ? `Faltam ${t.creditosPendentes} créditos no planejamento. A conclusão aparece quando ele cobrir todos os créditos exigidos.`
+                        : 'Faltam disciplinas obrigatórias no planejamento. A conclusão aparece quando ele cobrir todas.'}
+                  </p>
+                </>
               )}
-              <p className="texto-apoio">
-                Esta é uma estimativa, não uma data garantida. A previsão considera a aprovação nas disciplinas e a
-                inclusão dos créditos pendentes.
-              </p>
               <p className="previsao-duracao">
                 <span>Duração do percurso</span>
                 <span>

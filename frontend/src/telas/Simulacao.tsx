@@ -6,7 +6,7 @@ import { QuadroSemestres } from '../componentes/QuadroSemestres'
 import { hrefDe } from '../navegacao'
 import {
   CHAVE_CORES,
-  concluidasAntesDe,
+  concluidasPorSemestre,
   corDoSemestre,
   lerCores,
   liberadas,
@@ -50,6 +50,8 @@ export function Simulacao({ usuario }: { usuario: Usuario }) {
   const [carregando, setCarregando] = useState(true)
   const [salvando, setSalvando] = useState(false)
   const [pedindoNome, setPedindoNome] = useState(false)
+  // Disciplina clicada que já está planejada em outro semestre: o aviso pede para tirá-la de lá primeiro.
+  const [emOutroSemestre, setEmOutroSemestre] = useState<{ disciplina: Disciplina; semestre: number } | null>(null)
 
   useEffect(() => {
     const aoMudar = () => {
@@ -120,10 +122,10 @@ export function Simulacao({ usuario }: { usuario: Usuario }) {
     return mapa
   }, [todas])
 
-  // Concluídas antes de cada semestre planejado (cursadas, cursando e as planejadas nos anteriores).
+  // Concluídas antes de cada semestre planejado (cursadas, cursando e as planejadas válidas nos anteriores).
   const concluidasEm = useMemo(
-    () => selecao.map((_, i) => concluidasAntesDe(i + 1, estados, selecao)),
-    [estados, selecao],
+    () => concluidasPorSemestre(estados, selecao, new Map(todas.map((d) => [d.id, d.preRequisitos]))),
+    [estados, selecao, todas],
   )
 
   // Em que semestre planejado (1 = primeiro) cada disciplina está.
@@ -134,10 +136,10 @@ export function Simulacao({ usuario }: { usuario: Usuario }) {
   }, [selecao])
 
   // HU10: o que a seleção do semestre escolhido libera para o seguinte, recalculado a cada clique.
-  const liberaProximo = useMemo(
-    () => new Set(liberadas(todas, concluidasEm[ativo - 1] ?? new Set(), selecao[ativo - 1] ?? []).map((d) => d.id)),
-    [todas, concluidasEm, selecao, ativo],
-  )
+  const liberaProximo = useMemo(() => {
+    const validas = (selecao[ativo - 1] ?? []).filter((id) => concluidasEm[ativo]?.has(id))
+    return new Set(liberadas(todas, concluidasEm[ativo - 1] ?? new Set(), validas).map((d) => d.id))
+  }, [todas, concluidasEm, selecao, ativo])
 
   const inicial = planejamento?.semestreInicial ?? inicialNovo
   const letivo = (k: number) => somarSemestre(inicial, k - 1)
@@ -168,12 +170,17 @@ export function Simulacao({ usuario }: { usuario: Usuario }) {
   const optativosFaltam = Math.max(0, optativosExigidos - optativosJa - optativosPlanejados)
   const comAviso = [...planejadaEm].filter(([id, k]) => !cabeEm(porId.get(id)!, k)).length
 
-  // Um clique põe a disciplina no semestre escolhido na barra; outro clique tira.
+  // Um clique põe a disciplina no semestre escolhido na barra; outro clique tira. Planejada em outro
+  // semestre não muda de lugar: o aluno vai até aquele semestre e tira de lá primeiro.
   function alternar(d: Disciplina) {
     const k = planejadaEm.get(d.id)
+    if (k && k !== ativo) {
+      setEmOutroSemestre({ disciplina: d, semestre: k })
+      return
+    }
     setSelecao((anterior) => {
       const nova = anterior.map((ids) => ids.filter((x) => x !== d.id))
-      if (k !== ativo) nova[ativo - 1].push(d.id)
+      if (!k) nova[ativo - 1].push(d.id)
       return nova
     })
   }
@@ -250,7 +257,6 @@ export function Simulacao({ usuario }: { usuario: Usuario }) {
     if (k) {
       const faltam = faltamPara(d, k)
       const aviso = faltam.length ? `Pré-requisito pendente em ${letivo(k)}: ${codigos(faltam)}` : undefined
-      const podeMover = k === ativo || cabeEm(d, ativo)
       return (
         <CartaoDisciplina
           key={d.id}
@@ -258,14 +264,7 @@ export function Simulacao({ usuario }: { usuario: Usuario }) {
           disciplina={{ ...d, estado: 'DISPONIVEL' }}
           rotulo="Planejada"
           pino={{ texto: letivo(k), cor: cor(k), aviso }}
-          desabilitada={!podeMover}
-          dica={
-            k === ativo
-              ? 'Clique para tirar deste semestre'
-              : podeMover
-                ? `Clique para passar para ${letivo(ativo)}`
-                : `Escolha ${letivo(k)} na barra para tirar`
-          }
+          dica={k === ativo ? 'Clique para tirar deste semestre' : `Planejada em ${letivo(k)}`}
         />
       )
     }
@@ -478,6 +477,37 @@ export function Simulacao({ usuario }: { usuario: Usuario }) {
       </div>
 
       <p className="rodape-pagina">A simulação não substitui a matrícula oficial.</p>
+
+      <Dialogo
+        titulo="Disciplina já planejada"
+        aberto={emOutroSemestre != null}
+        aoFechar={() => setEmOutroSemestre(null)}
+        acoes={
+          <>
+            <button type="button" className="botao discreto" onClick={() => setEmOutroSemestre(null)}>
+              Fechar
+            </button>
+            <button
+              type="button"
+              className="botao primario"
+              onClick={() => {
+                if (emOutroSemestre) setAtivo(emOutroSemestre.semestre)
+                setEmOutroSemestre(null)
+              }}
+            >
+              Ir para {emOutroSemestre && letivo(emOutroSemestre.semestre)}
+            </button>
+          </>
+        }
+      >
+        {emOutroSemestre && (
+          <p>
+            {emOutroSemestre.disciplina.codigo} {emOutroSemestre.disciplina.nome} já está planejada em{' '}
+            {letivo(emOutroSemestre.semestre)}. Para escolher em {letivo(ativo)}, tire de{' '}
+            {letivo(emOutroSemestre.semestre)} primeiro.
+          </p>
+        )}
+      </Dialogo>
 
       <DialogoNome
         aberto={pedindoNome}
