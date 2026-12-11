@@ -4,8 +4,14 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/icone.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- Só tema claro por enquanto: impede o modo escuro forçado do navegador de inverter as cores. -->
-    <meta name="color-scheme" content="only light" />
+    <!-- O sistema tem tema claro e escuro (botão no topo): o navegador não força o modo escuro dele. -->
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      // Aplica o tema guardado antes da primeira pintura (componentes/Tema.tsx).
+      try {
+        if (localStorage.getItem('aps.tema') === 'escuro') document.documentElement.dataset.tema = 'escuro'
+      } catch (e) {}
+    </script>
     <title>Fluxograma Acadêmico</title>
   </head>
   <body>

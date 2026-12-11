@@ -8,6 +8,7 @@ import {
   type DestinoCoordenador,
 } from '../navegacao'
 import type { Usuario } from '../tipos'
+import { BotaoTema } from './Tema'
 
 export function Marca() {
   return (
@@ -83,6 +84,7 @@ export function Topo({
         </nav>
       )}
       <div className="perfil">
+        <BotaoTema />
         <span className="avatar" aria-hidden>
           {iniciais}
         </span>

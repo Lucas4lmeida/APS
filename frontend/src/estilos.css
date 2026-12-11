@@ -1,6 +1,7 @@
-/* Cores e tipografia do protótipo (Figma "Fluxograma Acadêmico"). */
+/* Cores e tipografia do protótipo (Figma "Fluxograma Acadêmico"). Toda cor passa por uma variável,
+   para o tema escuro (mais abaixo) trocar só os valores. */
 :root {
-  color-scheme: only light;
+  color-scheme: light;
   --fundo: #faf7f2;
   --superficie: #ffffff;
   --linha: #e5e1da;
@@ -29,10 +30,86 @@
   --sucesso: #2f6b45;
   --sucesso-fundo: #e9f2ec;
 
+  /* Texto sobre fundo de cor cheia (botão principal, botão de perigo, numeração) */
+  --sobre-cor: #ffffff;
+  --erro-escuro: #8f1e18;
+  --erro-borda: #efc6c2;
+  --libera: #c77d1a;
+  --primaria-borda: #c9d0e6;
+  --primaria-borda-suave: #d3d8ea;
+  --primaria-suave-forte: #e1e5f3;
+  --optativa-borda: #b08d57;
+  --optativa-texto: #b08d57;
+  --optativa-fundo: #f8ecdb;
+  --optativa-cartao-borda: #9a7fc1;
+  --inativa-fundo: #ebe8e3;
+  --inativa-borda: #dcd8d1;
+  --inativa-texto: #9a968f;
+  --grafico-concluido: #77a085;
+  --grafico-barra: #8a95c4;
+  --grafico-pendente: #b9822f;
+  --ilustracao-fundo: #f6f1e8;
+  --ilustracao-traco: #c9c3b8;
+  --sombra-rgb: 40 43 50;
+
   --serifa: 'Source Serif 4', Georgia, 'Times New Roman', serif;
   --sans: 'Work Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: ui-monospace, 'Cascadia Mono', 'SFMono-Regular', Menlo, Consolas, monospace;
   --raio: 10px;
+}
+
+/* Tema escuro: escolhido no botão do topo (fica guardado no navegador). Mesmos papéis de cor, com os
+   tons claros e escuros invertidos; a cor principal fica mais clara e o texto sobre ela, escuro. */
+:root[data-tema='escuro'] {
+  color-scheme: dark;
+  --fundo: #16171b;
+  --superficie: #1f2126;
+  --linha: #33363d;
+  --linha-forte: #464a53;
+  --texto: #e8e6e1;
+  --apoio: #a8a6a0;
+  --primaria: #9aabea;
+  --primaria-escura: #b6c3f1;
+  --primaria-suave: #262c44;
+
+  --cursada-fundo: #1b2a21;
+  --cursada-borda: #3b6249;
+  --cursada-texto: #92cfa7;
+  --cursando-fundo: #1f2740;
+  --cursando-borda: #46578f;
+  --cursando-texto: #aebcf0;
+  --disponivel-fundo: #33271a;
+  --disponivel-borda: #7d5c2d;
+  --disponivel-texto: #ecb76d;
+  --bloqueada-fundo: #24252a;
+  --bloqueada-borda: #393b42;
+  --bloqueada-texto: #8f8c86;
+
+  --erro: #f2958d;
+  --erro-fundo: #3a1f1d;
+  --sucesso: #92cfa7;
+  --sucesso-fundo: #1b2a21;
+
+  --sobre-cor: #14182a;
+  --erro-escuro: #f7b2ac;
+  --erro-borda: #6e3430;
+  --libera: #eba552;
+  --primaria-borda: #3e4a73;
+  --primaria-borda-suave: #363f62;
+  --primaria-suave-forte: #2f3757;
+  --optativa-borda: #a98757;
+  --optativa-texto: #d6b47e;
+  --optativa-fundo: #33291c;
+  --optativa-cartao-borda: #a991d1;
+  --inativa-fundo: #2a2b30;
+  --inativa-borda: #3b3d44;
+  --inativa-texto: #7f7c77;
+  --grafico-concluido: #6ea883;
+  --grafico-barra: #7e8cc9;
+  --grafico-pendente: #d69c48;
+  --ilustracao-fundo: #23252b;
+  --ilustracao-traco: #4f535c;
+  --sombra-rgb: 0 0 0;
 }
 
 * {
@@ -111,7 +188,7 @@ input {
 
 .botao.primario {
   background: var(--primaria);
-  color: #fff;
+  color: var(--sobre-cor);
 }
 
 .botao.primario:hover:not(:disabled) {
@@ -136,11 +213,11 @@ input {
 
 .botao.perigo {
   background: var(--erro);
-  color: #fff;
+  color: var(--sobre-cor);
 }
 
 .botao.perigo:hover:not(:disabled) {
-  background: #8f1e18;
+  background: var(--erro-escuro);
 }
 
 .botao.perigo-contorno {
@@ -442,7 +519,7 @@ a.destino:focus-visible {
   border: 1px solid var(--linha);
   border-radius: 16px;
   padding: 32px;
-  box-shadow: 0 12px 32px rgba(40, 43, 50, 0.06);
+  box-shadow: 0 12px 32px rgb(var(--sombra-rgb) / 0.06);
 }
 
 .acesso-marca {
@@ -809,7 +886,7 @@ a.destino:focus-visible {
 }
 
 .chave.libera {
-  border-color: #c77d1a;
+  border-color: var(--libera);
 }
 
 .linha-semestre {
@@ -863,7 +940,7 @@ a.destino:focus-visible {
 
 .cartao:hover {
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(40, 43, 50, 0.08);
+  box-shadow: 0 4px 12px rgb(var(--sombra-rgb) / 0.08);
 }
 
 .cartao.estado-cursada {
@@ -929,7 +1006,7 @@ a.destino:focus-visible {
   font-size: 0.62rem;
   font-weight: 600;
   background: var(--primaria);
-  color: #fff;
+  color: var(--sobre-cor);
 }
 
 .cartao.esmaecida {
@@ -952,17 +1029,17 @@ a.destino:focus-visible {
 
 .cartao.destaque-libera,
 .cartao.destaque-libera-indireto {
-  box-shadow: 0 0 0 2px #c77d1a;
+  box-shadow: 0 0 0 2px var(--libera);
 }
 
 .cartao.destaque-libera .cartao-marca,
 .cartao.destaque-libera-indireto .cartao-marca {
-  background: #c77d1a;
+  background: var(--libera);
 }
 
 .cartao.destaque-libera-indireto {
   box-shadow: none;
-  outline: 2px dashed #c77d1a;
+  outline: 2px dashed var(--libera);
   outline-offset: 1px;
 }
 
@@ -976,7 +1053,7 @@ a.destino:focus-visible {
   overflow-y: auto;
   background: var(--superficie);
   border-left: 1px solid var(--linha);
-  box-shadow: -12px 0 32px rgba(40, 43, 50, 0.08);
+  box-shadow: -12px 0 32px rgb(var(--sombra-rgb) / 0.08);
   padding: 20px 24px 32px;
   z-index: 15;
 }
@@ -1169,11 +1246,11 @@ a.destino:focus-visible {
   background: var(--superficie);
   color: var(--texto);
   width: min(440px, calc(100% - 32px));
-  box-shadow: 0 18px 48px rgba(40, 43, 50, 0.18);
+  box-shadow: 0 18px 48px rgb(var(--sombra-rgb) / 0.18);
 }
 
 .dialogo::backdrop {
-  background: rgba(40, 43, 50, 0.35);
+  background: rgb(var(--sombra-rgb) / 0.35);
 }
 
 .dialogo-caixa {
@@ -1747,7 +1824,7 @@ a.destino:focus-visible {
 
 .coord-atalho:hover {
   border-color: var(--primaria);
-  box-shadow: 0 2px 10px rgb(61 79 145 / 0.08);
+  box-shadow: 0 2px 10px rgb(var(--sombra-rgb) / 0.08);
 }
 
 .coord-atalho-topo {
@@ -1817,7 +1894,7 @@ a.destino:focus-visible {
 }
 
 .coord-fluxo.atual {
-  border-color: #c9d0e6;
+  border-color: var(--primaria-borda);
 }
 
 .coord-fluxo h3 {
@@ -1928,7 +2005,7 @@ a.destino:focus-visible {
   height: 22px;
   border-radius: 50%;
   background: var(--primaria);
-  color: #fff;
+  color: var(--sobre-cor);
   font-family: var(--sans);
   font-size: 0.7rem;
   font-weight: 600;
@@ -2035,7 +2112,7 @@ a.destino:focus-visible {
 }
 
 .coord-opcao.escolhida .coord-opcao-rodape {
-  border-top-color: #d3d8ea;
+  border-top-color: var(--primaria-borda-suave);
 }
 
 .coord-base {
@@ -2299,7 +2376,7 @@ a.destino:focus-visible {
   gap: 14px;
   margin-top: 28px;
   padding: 20px;
-  border: 1px solid #efc6c2;
+  border: 1px solid var(--erro-borda);
   border-radius: 10px;
   background: var(--erro-fundo);
   color: var(--erro);
@@ -2468,7 +2545,7 @@ a.destino:focus-visible {
 }
 
 .coord-inverter:hover {
-  background: #e1e5f3;
+  background: var(--primaria-suave-forte);
 }
 
 .coord-conectar-rodape {
@@ -3033,8 +3110,8 @@ a.destino:focus-visible {
 }
 
 .ed-chave.optativa {
-  border: 1px dashed #b08d57;
-  background: #f8ecdb;
+  border: 1px dashed var(--optativa-borda);
+  background: var(--optativa-fundo);
 }
 
 .ed-chave.aviso {
@@ -3082,7 +3159,7 @@ a.destino:focus-visible {
 }
 
 .ed-linha.optativas .ed-rotulo h3 {
-  color: #b08d57;
+  color: var(--optativa-texto);
 }
 
 .ed-subtitulo {
@@ -3209,12 +3286,12 @@ button.ed-subtitulo.vazio {
 }
 
 .ed-cartao.optativa {
-  border: 1px dashed #9a7fc1;
-  background: #f8ecdb;
+  border: 1px dashed var(--optativa-cartao-borda);
+  background: var(--optativa-fundo);
 }
 
 .ed-cartao.optativa code {
-  color: #b08d57;
+  color: var(--optativa-texto);
 }
 
 .ed-cartao.com-aviso {
@@ -3271,7 +3348,7 @@ button.ed-subtitulo.vazio {
   border: 1px solid var(--linha-forte);
   border-radius: 999px;
   background: var(--superficie);
-  box-shadow: 0 2px 6px rgb(0 0 0 / 0.08);
+  box-shadow: 0 2px 6px rgb(var(--sombra-rgb) / 0.08);
   color: var(--primaria);
   font: inherit;
   font-size: 0.8rem;
@@ -3315,8 +3392,8 @@ button.ed-subtitulo.vazio {
 }
 
 .coord .ed-selo-optativas {
-  background: #f8ecdb;
-  color: #b08d57;
+  background: var(--optativa-fundo);
+  color: var(--optativa-texto);
 }
 
 .coord .ed-selo-optativas::before {
@@ -3501,7 +3578,7 @@ button.ed-subtitulo.vazio {
   align-items: center;
   gap: 8px;
   padding: 8px 10px;
-  border: 1px solid #c9d0e6;
+  border: 1px solid var(--primaria-borda);
   border-radius: 6px;
   background: var(--primaria-suave);
   font-size: 0.82rem;
@@ -3636,14 +3713,14 @@ button.ed-subtitulo.vazio {
 }
 
 .ed-painel-acoes .botao.perigo-contorno {
-  border-color: #efc6c2;
+  border-color: var(--erro-borda);
   background: var(--superficie);
   color: var(--erro);
 }
 
 .ed-avisos {
   padding: 18px 20px;
-  border: 1px solid #efc6c2;
+  border: 1px solid var(--erro-borda);
   border-radius: 12px;
   background: var(--erro-fundo);
 }
@@ -3869,7 +3946,7 @@ button.ed-subtitulo.vazio {
 }
 
 .plano-legenda-feita {
-  color: #9a968f;
+  color: var(--inativa-texto);
 }
 
 /* Cursadas e cursando ficam cinza e não podem ser escolhidas. */
@@ -3879,8 +3956,8 @@ button.ed-subtitulo.vazio {
 .matricula .cartao.estado-cursada,
 .matricula .cartao.estado-cursando,
 .matricula .cartao.tipo-externa {
-  background: #ebe8e3;
-  border-color: #dcd8d1;
+  background: var(--inativa-fundo);
+  border-color: var(--inativa-borda);
 }
 
 .simulacao .cartao.estado-cursada .cartao-estado,
@@ -3889,7 +3966,7 @@ button.ed-subtitulo.vazio {
 .matricula .cartao.estado-cursada .cartao-estado,
 .matricula .cartao.estado-cursando .cartao-estado,
 .matricula .cartao.tipo-externa .cartao-estado {
-  color: #9a968f;
+  color: var(--inativa-texto);
 }
 
 .cartao.desabilitada {
@@ -4090,7 +4167,7 @@ button.ed-subtitulo.vazio {
 }
 
 .previsao-legenda .concluido::before {
-  background: #77a085;
+  background: var(--grafico-concluido);
 }
 
 .previsao-legenda .planejado::before {
@@ -4123,11 +4200,11 @@ button.ed-subtitulo.vazio {
   max-width: 44px;
   min-height: 4px;
   border-radius: 4px 4px 0 0;
-  background: #8a95c4;
+  background: var(--grafico-barra);
 }
 
 .previsao-barras .concluido .previsao-barra {
-  background: #77a085;
+  background: var(--grafico-concluido);
 }
 
 .previsao-barras .atual .previsao-barra {
@@ -4176,7 +4253,7 @@ button.ed-subtitulo.vazio {
 }
 
 .previsao-creditos-barra .pendente {
-  background: #b9822f;
+  background: var(--grafico-pendente);
 }
 
 .previsao-numeros {
@@ -4211,7 +4288,7 @@ button.ed-subtitulo.vazio {
 }
 
 .previsao-numeros .pendente dd {
-  color: #b9822f;
+  color: var(--grafico-pendente);
 }
 
 .previsao-aviso {
@@ -5085,4 +5162,46 @@ button.ed-subtitulo.vazio {
 
 .matricula .cartao.estado-bloqueada.desabilitada:not(.com-pino) {
   opacity: 0.6;
+}
+
+/* ---------- Tema ---------- */
+.botao-tema {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--linha-forte);
+  border-radius: 999px;
+  background: var(--superficie);
+  color: var(--apoio);
+  cursor: pointer;
+  flex: none;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.botao-tema:hover {
+  color: var(--primaria);
+  border-color: var(--primaria);
+}
+
+.botao-tema:focus-visible {
+  outline: 2px solid var(--primaria);
+  outline-offset: 2px;
+}
+
+.acesso-tema {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+}
+
+/* No tema escuro, as cores dos semestres (fortes, pensadas para fundo claro) clareiam quando viram texto. */
+:root[data-tema='escuro'] .cartao.com-pino .cartao-estado {
+  color: color-mix(in srgb, var(--cor-pino) 50%, #ffffff);
+}
+
+:root[data-tema='escuro'] .coord .campo select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23a8a6a0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
 }

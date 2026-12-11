@@ -2,12 +2,16 @@ import { useState, type ChangeEvent, type FormEvent, type InputHTMLAttributes } 
 import { api, ErroApi } from '../api'
 import type { Sessao } from '../tipos'
 import { Marca } from '../componentes/Topo'
+import { BotaoTema } from '../componentes/Tema'
 
 export function Acesso({ aoEntrar }: { aoEntrar: (sessao: Sessao) => void }) {
   const [modo, setModo] = useState<'login' | 'cadastro'>('login')
 
   return (
     <div className="acesso">
+      <div className="acesso-tema">
+        <BotaoTema />
+      </div>
       <div className="acesso-cartao">
         <div className="acesso-marca">
           <Marca />
