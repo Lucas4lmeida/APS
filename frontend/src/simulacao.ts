@@ -3,16 +3,27 @@ import type { Disciplina, EstadoDisciplina, PeriodoMatricula } from './tipos'
 // Regra da simulação (docs/arquitetura.md, seção 5), a mesma de SimulacaoPlanejamento no back-end.
 // O front recalcula na hora (HU10) e o back confere de novo ao salvar.
 
-/** Concluídas antes do semestre simulado k (1 = primeiro): cursadas, cursando e selecionadas em 1..k−1. */
-export function concluidasAntesDe(k: number, estados: Map<number, EstadoDisciplina>, selecao: number[][]) {
+/**
+ * Concluídas antes de cada semestre simulado (posição 0 = antes do primeiro): cursadas, cursando e as
+ * selecionadas nos semestres anteriores com os pré-requisitos cumpridos. Uma selecionada com pré-requisito
+ * pendente não conta, então o aviso passa para as que dependem dela, como no back-end.
+ */
+export function concluidasPorSemestre(
+  estados: Map<number, EstadoDisciplina>,
+  selecao: number[][],
+  preRequisitos: Map<number, number[]>,
+) {
   const concluidas = new Set<number>()
   for (const [id, estado] of estados) {
     if (estado === 'CURSADA' || estado === 'CURSANDO') concluidas.add(id)
   }
-  for (let i = 0; i < k - 1 && i < selecao.length; i++) {
-    for (const id of selecao[i]) concluidas.add(id)
+  const porSemestre = [new Set(concluidas)]
+  for (const ids of selecao) {
+    const validas = ids.filter((id) => (preRequisitos.get(id) ?? []).every((r) => concluidas.has(r)))
+    for (const id of validas) concluidas.add(id)
+    porSemestre.push(new Set(concluidas))
   }
-  return concluidas
+  return porSemestre
 }
 
 /** Selecionáveis: não externas, não concluídas e com todos os pré-requisitos concluídos. */

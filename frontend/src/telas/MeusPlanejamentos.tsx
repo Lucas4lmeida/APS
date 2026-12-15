@@ -256,6 +256,8 @@ function CartaoPlanejamento({
 }) {
   const { totalCreditosExigidos, creditosPendentes } = p.totais
   const creditosNoPlano = totalCreditosExigidos - creditosPendentes
+  // A conclusão só aparece quando o plano cobre todos os créditos exigidos.
+  const completo = p.valido && creditosPendentes === 0
   const semestres = `${p.quantidadeSemestres} ${p.quantidadeSemestres === 1 ? 'semestre' : 'semestres'}`
 
   return (
@@ -270,9 +272,11 @@ function CartaoPlanejamento({
           {p.principal && <span className="selo selo-principal">• Principal</span>}
         </h2>
         <p>
-          {p.conclusaoPrevista
-            ? `${semestres}, conclusão prevista ${p.conclusaoPrevista}`
-            : 'Nenhuma disciplina planejada ainda'}
+          {!p.conclusaoPrevista
+            ? 'Nenhuma disciplina planejada ainda'
+            : completo
+              ? `${semestres}, conclusão prevista ${p.conclusaoPrevista}`
+              : `${semestres}, sem conclusão prevista até cobrir os créditos exigidos`}
           {outraMatriz && ` · na matriz ${p.fluxoNome}`}
         </p>
         <small>
