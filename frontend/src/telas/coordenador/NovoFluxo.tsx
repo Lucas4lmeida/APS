@@ -161,7 +161,7 @@ export function NovoFluxo({ usuario }: { usuario: Usuario }) {
             atual={modo}
             aoEscolher={setModo}
             icone="arquivo-texto"
-            titulo="Importar matriz"
+            titulo="Importar de uma planilha"
             texto="Traga a matriz de uma planilha para preencher o fluxograma de uma vez; os ajustes depois são feitos no editor."
             rodape={<span>Planilha salva em CSV, com coluna "semestre"</span>}
           />
