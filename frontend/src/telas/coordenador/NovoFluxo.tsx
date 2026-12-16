@@ -16,11 +16,14 @@ type Modo = 'zero' | 'duplicar' | 'csv'
 /** Mesmo limite do back-end (CriacaoFluxoDtos.MAX_SEMESTRES). */
 export const MAX_SEMESTRES = 30
 
-/** Vigências do seletor: de 10 anos atrás (matrizes antigas) até 3 anos à frente. */
+// O curso ainda tem alunos em matrizes de 2008.1 e 2015.1; o início fixo evita que elas saiam da lista com o passar dos anos.
+const PRIMEIRO_ANO_VIGENCIA = 2000
+
+/** Vigências do seletor: de 2000.1 até 3 anos à frente. */
 function vigencias() {
   const ano = new Date().getFullYear()
   const lista: string[] = []
-  for (let a = ano + 3; a >= ano - 10; a--) lista.push(`${a}.2`, `${a}.1`)
+  for (let a = ano + 3; a >= PRIMEIRO_ANO_VIGENCIA; a--) lista.push(`${a}.2`, `${a}.1`)
   return lista
 }
 
