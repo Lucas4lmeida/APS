@@ -77,7 +77,7 @@ Como um **coordenador**, eu quero **criar um novo fluxo começando do zero, dupl
 
 **Critérios de aceitação:**
 
-- Ao criar um fluxo, o coordenador escolhe como começar: do zero (editor em branco), duplicando um fluxo já cadastrado do mesmo curso ou importando a matriz de uma planilha em CSV (opção "Importar matriz"), que é opcional. A importação só cria um fluxo novo: um fluxo já criado é ajustado no editor (HU20)
+- Ao criar um fluxo, o coordenador escolhe como começar: do zero (editor em branco), duplicando um fluxo já cadastrado do mesmo curso ou importando a matriz de uma planilha em CSV (opção "Importar de uma planilha"), que é opcional. A importação só cria um fluxo novo: um fluxo já criado é ajustado no editor (HU20)
 - O coordenador informa o nome do fluxo (ano e semestre de início, ex.: 2027.1), o semestre letivo de início da vigência, a quantidade inicial de semestres e os créditos optativos exigidos para a conclusão
 - O fluxo fica vinculado ao curso do coordenador (HU01) e nasce como rascunho, visível apenas para a coordenação até ser publicado (HU20)
 - O CSV tem uma linha por disciplina com as colunas codigo; nome; semestre (99 para optativas); creditos; carga_horaria; pre_requisitos; optativa (Sim/Não). Vários pré-requisitos são separados por vírgula e um pré-requisito externo usa o prefixo EXT: (ex.: EXT:CT904)

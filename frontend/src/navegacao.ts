@@ -59,7 +59,7 @@ export function useDestinoAdmin(): DestinoAdmin {
   return useLeituraDoHash(lerDestinoAdmin)
 }
 
-// Área da coordenação (Figma: Painel do coordenador, Novo fluxo, Importar matriz)
+// Área da coordenação (Figma: Painel do coordenador, Novo fluxo, Importar de uma planilha)
 
 export type DestinoCoordenador = 'painel' | 'fluxos' | 'equivalencias' | 'ofertas'
 

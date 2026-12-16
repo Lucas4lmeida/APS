@@ -128,7 +128,7 @@ export function ImportarMatriz({ usuario }: { usuario: Usuario }) {
     <main className="pagina coord">
       <CabecalhoCoordenacao
         curso={curso}
-        titulo="Importar matriz"
+        titulo="Importar de uma planilha"
         texto="Importe a matriz de uma planilha salva em CSV para preencher o fluxograma de uma vez. Depois, revise e ajuste tudo no editor visual."
         voltar={{ href: '#/fluxos', rotulo: 'Novo fluxo' }}
       />
